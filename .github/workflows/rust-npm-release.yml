@@ -1,0 +1,51 @@
+# Builds the Rust `comfy-ai` binary for every platform, packs it together
+# with the JavaScript the package ships (dist/, built here by the same
+# `bun run build` that release.yml runs), and checks on Linux, macOS and
+# Windows (x64 and arm64) that `bun i -g` / `npm i -g` gives a working
+# `comfy-ai` command.
+#
+# Nothing is ported yet: the binary hands every command back to dist/cli.js,
+# and the smoke lines marked [handback] fail on any platform where it does not.
+#
+# It does not publish. Releases still go through release.yml.
+#
+# The pipeline lives in https://github.com/snomiao/rustify.
+
+name: rust-npm-release
+
+on:
+  pull_request:
+    paths:
+      - "rs/**"
+      - "ts/**"
+      - "package.json"
+      - "bun.lock"
+      - ".github/workflows/rust-npm-release.yml"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to build, without a leading v (default: the version in rs/Cargo.toml)"
+        required: false
+        type: string
+
+jobs:
+  build:
+    uses: snomiao/rustify/.github/workflows/rust-npm-build.yml@releases/v1
+    with:
+      manifest: rs/Cargo.toml
+      bins: comfy-ai
+      version: ${{ inputs.version }}
+      # bin is dist/cli.js, a bundle of ts/cli.ts; the package also ships the
+      # extension and userscript builds under dist/. Same build as release.yml.
+      js-build: bun install --frozen-lockfile && bun run build
+      # --help, not --version: installed with bun, yargs may not find the
+      # package and print "unknown". None of these lines reaches the network
+      # or a port: `serve` (the bridge daemon) is never run, an empty command
+      # line is a usage error, and `pair` refuses a non-http URL before it
+      # sends anything.
+      smoke: comfy-ai --help
+      smoke-expect: Claim a pairing code from the SPA modal
+      smoke-extra: |
+        [handback] comfy-ai --help => Start the bridge daemon
+        [handback] [1] comfy-ai => Specify a command
+        [handback] [1] comfy-ai pair not-a-url => error: expected an http(s) URL, got: not-a-url
