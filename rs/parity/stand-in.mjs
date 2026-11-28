@@ -48,6 +48,9 @@
 //
 //   "statePath", "stateText"   a state file written before the command runs
 //                      (@PORT@, @DAEMON@ and @TOKEN@ replaced)
+//
+//   In any string of the scene, @REPEAT:<n>:<text>@ is <text> n times and
+//   @NEST:<n>@ is n nested empty arrays.
 //   "stdin": [{ "line": "hi\n", "after": "send" }, ...]
 //                      the command's standard input is a pipe from here: each
 //                      text is written once the tab has received that many
@@ -70,7 +73,17 @@ import path from "node:path";
 
 const [caseDir, program, ...rawArgs] = process.argv.slice(2);
 const dir = process.env.COMFY_PARITY_DIR;
-const scene = JSON.parse(process.env.COMFY_PARITY_SCENE || "{}");
+// @REPEAT:<n>:<text>@ and @NEST:<n>@ in any string of the scene are <text>
+// n times and n nested empty arrays: payloads too large for a variable.
+const expand = (v) =>
+  typeof v === "string"
+    ? v.replace(/@REPEAT:(\d+):([^@]*)@/g, (_, n, t) => t.repeat(Number(n))).replace(/@NEST:(\d+)@/g, (_, n) => "[".repeat(Number(n)) + "]".repeat(Number(n)))
+    : Array.isArray(v)
+      ? v.map(expand)
+      : v && typeof v === "object"
+        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, expand(x)]))
+        : v;
+const scene = expand(JSON.parse(process.env.COMFY_PARITY_SCENE || "{}"));
 if (!caseDir || !program || !dir) {
   console.error("usage: COMFY_PARITY_DIR=<dir> COMFY_PARITY_SCENE=<json> bun stand-in.mjs <case dir> <command> [args...]");
   process.exit(2);

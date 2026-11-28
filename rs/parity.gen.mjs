@@ -37,9 +37,10 @@
 // 127.0.0.1:7437, where someone's real daemon may run, is never used.
 //
 // A case that the binary hands back after it has asked the daemon something
-// (only reads: a `list`, or a `pair` answered by something that is not a
-// comfy-ai daemon) reaches the stand-in twice on the Rust side; those
-// compare the set of what was asked (`sort -u`), not the count.
+// (only reads: a `list`, or a `pair` whose whole answer shows that no token
+// was given out: not a JSON object, at a status below 500) reaches the
+// stand-in twice on the Rust side; those compare the set of what was asked
+// (`sort -u`), not the count.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -237,7 +238,7 @@ add("pair: no code", ["pair", `${DAEMON}/pair/`], { env: scene(realPair([{ id: "
 add("pair: a code that has expired", ["pair", `${DAEMON}/pair/OLD`], { env: scene(realPair([{ id: "s1", pair: "OLD", ttlMs: 1 }])), after: [LOG] });
 add("pair: a code whose tab has closed", ["pair", `${DAEMON}/pair/GONE`], { env: scene(realPair([{ id: "s1", pair: "GONE" }], { closeTabs: true })), after: [LOG] });
 add("pair: the daemon's /health", ["pair", `${DAEMON}/health`], { env: scene(realPair([{ id: "s1" }])), after: [LOG] });
-add("pair: the daemon's banner (not JSON) goes back", ["pair", `${DAEMON}/`], { env: scene(realPair([])), after: [LOG_SET], handback: "a body that is not JSON: bun's JSON.parse message" });
+add("pair: the daemon's banner (not JSON)", ["pair", `${DAEMON}/`], { env: scene(realPair([])), after: [LOG] });
 add("pair: into the current directory (COMFY_AI_CONFIG_DIR empty)", ["pair", `${DAEMON}/pair/C9`], {
   env: { COMFY_AI_CONFIG_DIR: "", ...scene({ ...realPair([{ id: "s9", title: "Nine", pair: "C9" }]), statePath: "<CWD>/state.json" }) },
   after: [LOG],
@@ -267,11 +268,17 @@ for (const [name, status, body] of [
   add(`pair: a server answering ${name}`, ["pair", `${DAEMON}/pair/x`], { env: fakePair(status, body), after: [LOG] });
 }
 for (const [name, status, body] of [
+  ["not JSON", 200, "not json"],
+  ["a trailing comma", 200, '{"ok":true,}'],
+  ["white space only", 404, " \n"],
+]) {
+  add(`pair: a server answering ${name}`, ["pair", `${DAEMON}/pair/x`], { env: fakePair(status, body), after: [LOG] });
+}
+for (const [name, status, body] of [
   ["an array", 200, "[]"],
   ["null", 404, "null"],
   ["a string", 200, '"x"'],
-  ["not JSON", 200, "not json"],
-  ["a trailing comma", 200, '{"ok":true,}'],
+  ["nothing", 200, ""],
   ["a redirect", 302, ""],
 ]) {
   add(`pair: a server answering ${name} goes back`, ["pair", `${DAEMON}/pair/x`], { env: fakePair(status, body), after: [LOG_SET], handback: "an answer no comfy-ai daemon gives: bun's own words" });
@@ -410,6 +417,256 @@ add("eval: the daemon closes: the timer runs out", ["eval", "ls"], { env: fakeEv
 add("eval: no answer: the timer runs out", ["eval", "ls"], { env: fakeEval([]), after: [LOG], timeout: 150 });
 add("eval: through the TypeScript daemon", ["eval", "echo hi"], { env: realPaired([{ ...TAB, onEval: { stdout: "hi\n", stderr: "warn\n", exitCode: 7 } }]), after: [LOG] });
 add("eval: a session the daemon does not know", ["eval", "ls", "-s", "nope"], { env: realPaired([TAB]), after: [LOG] });
+
+// ═══════════════════════════ the independent verifier's cases ═══════════════════════════
+//
+// Written by the verifier of the port (named "v: …"), against what the
+// author may have missed: depth and size, JavaScript's numbers and bun's
+// words for them, what bun reads before the program, colours, spellings.
+// Marked "handback" where the binary now hands the situation back.
+
+const v = (name, args, o) => add(`v: ${name}`, args, o);
+const nest = (n) => "[".repeat(n) + "]".repeat(n);
+/** The start of each line of the log, and its size: for answers too large to show. */
+const LOG_HEAD = 'cut -c1-300 "<ROOT>/scene/log"; wc -c < "<ROOT>/scene/log"';
+const PID = [["\\(node:[0-9]+\\)", "(node:<PID>)"]];
+const COLOURS_BOTH = "NO_COLOR and FORCE_COLOR together: bun's warning about them";
+
+for (const [name, raw] of [
+  ["the string 0x20000000000000 (2^53)", '"0x20000000000000"'],
+  ["the string 0b1 and 53 zeros", `"0b1${"0".repeat(53)}"`],
+  ["the string é", '"é"'],
+  ["a string with a tab", '"a\\tb"'],
+  ["a 26-character string", '"abcdefghijklmnopqrstuvwxyz"'],
+  ["the string 18446744073709551617", '"18446744073709551617"'],
+  ["1.0000000000000002", "1.0000000000000002"],
+  ["0.30000000000000004", "0.30000000000000004"],
+  ["2147483648", "2147483648"],
+  ["-2147483649", "-2147483649"],
+  ["the string NBSP 5", '"\\u00a05"'],
+  ["the string U+180E 5", '"\\u180e5"'],
+  ["the string -0x5", '"-0x5"'],
+  ["the string +.5e1", '"+.5e1"'],
+  ["the string 00012", '"00012"'],
+  ["1E3", "1E3"],
+  ["the string 1e-7", '"1e-7"'],
+  ["the string -Infinity", '"-Infinity"'],
+  ["the string 0X1F", '"0X1F"'],
+  ["123456789.125", "123456789.125"],
+]) {
+  v(`eval: exit code ${name}`, ["eval", "ls"], { env: fakeEval([result({ stdout: "out\n", exitCode: "%RAW%" }).replace('"%RAW%"', raw)]), after: [LOG] });
+}
+v("eval: exit code an array nested 300 deep", ["eval", "ls"], { env: fakeEval([result({ stdout: "out\n", exitCode: "%RAW%" }).replace('"%RAW%"', nest(300))]), after: [LOG], timeout: 150 });
+v("eval: a result with an extra field nested 300 deep", ["eval", "ls"], { env: fakeEval([result({ stdout: "out\n", exitCode: 0 }).replace(/}$/, `,"extra":${nest(300)}}`)]), after: [LOG], timeout: 150 });
+v("eval: an error message 0.30000000000000004", ["eval", "ls"], { env: fakeEval([msg({ type: "error", message: "%RAW%", opId: "@OPID@" }).replace('"%RAW%"', "0.30000000000000004")]), after: [LOG] });
+v("eval: an error message an object", ["eval", "ls"], { env: fakeEval([msg({ type: "error", message: { a: 1 }, opId: "@OPID@" })]), after: [LOG] });
+v("eval: stdout empty and stderr the string 0", ["eval", "ls"], { env: fakeEval([result({ stdout: "", stderr: "0", exitCode: 0 })]), after: [LOG] });
+// Into regular files: through a pipe bun loses what is still unwritten
+// when process.exit() comes (about 128 KiB arrive), and the binary does
+// not; that is for the owner (see the ledger).
+v("eval: 3 MB of stdout", ["eval", "ls"], { env: fakeEval([result({ stdout: "@REPEAT:300000:0123456789@", exitCode: 0 })]), after: [LOG_HEAD], capture: "files", tty: false, timeout: 150 });
+v("eval: an answer frame over 16 MiB", ["eval", "ls"], { env: fakeEval([result({ stdout: "@REPEAT:1700000:0123456789@", exitCode: 0 })]), after: [LOG_HEAD], capture: "files", tty: false, timeout: 150 });
+v("eval: the daemon drops the connection", ["eval", "ls"], { env: fakeEval(["!terminate"]), after: [LOG], timeout: 150 });
+
+for (const [cmd, args] of [["kill", ["kill"]], ["send", ["send", "hi"]]]) {
+  v(`${cmd}: a state nested 300 deep`, args, { setup: [put(STATE, `{"sessionId":"s1","daemonUrl":"http://127.0.0.1:1","x":${nest(300)}}`)] });
+}
+v("list: a state nested 300 deep names the daemon", ["list"], { env: fakeList([sessions([])], { statePath: STATE, stateText: `{"daemonUrl":"@DAEMON@","x":${nest(300)}}` }), after: [LOG] });
+for (const [name, text] of [
+  ["an empty state file", ""],
+  ["a state of white space", " \n\t"],
+  ["a state with a comment", '{"sessionId":"s1" /* c */}'],
+  ["a state with two byte order marks", '﻿﻿{"sessionId":"s1"}'],
+  ["a sessionId -0", '{"sessionId":-0}'],
+  ["a sessionId true", '{"sessionId":true,"daemonUrl":"http://127.0.0.1:1"}'],
+  ["a __proto__ key with a sessionId", '{"__proto__":{"sessionId":"s1"},"daemonUrl":"http://127.0.0.1:1"}'],
+  ["a sessionId given twice, last empty", '{"sessionId":"s1","sessionId":""}'],
+  ["a sessionId of white space", '{"sessionId":" ","daemonUrl":"http://127.0.0.1:1"}'],
+  ["a token null", '{"sessionId":"s1","token":null,"daemonUrl":"http://127.0.0.1:1"}'],
+  ["a daemonUrl null", '{"sessionId":"s1","daemonUrl":null}'],
+]) {
+  v(`kill: ${name}`, ["kill"], { setup: [put(STATE, text)], ...(name === "a sessionId true" ? { handback: "a state file this port does not read" } : {}) });
+}
+
+v("logout: COMFY_AI_CONFIG_DIR ~", ["logout"], { env: { COMFY_AI_CONFIG_DIR: "~" }, after: ["ls -a '~'", "cat '~/state.json'"] });
+v("logout: COMFY_AI_CONFIG_DIR with a trailing slash", ["logout"], { env: { COMFY_AI_CONFIG_DIR: "cfg/" }, after: ["cat cfg/state.json"] });
+v("logout: COMFY_AI_CONFIG_DIR ./", ["logout"], { env: { COMFY_AI_CONFIG_DIR: "./" }, after: ["cat state.json"], handback: { win32: "bun's mkdirSync('.', { recursive: true }) fails with EEXIST on Windows (bun 1.4.2)" } });
+v("logout: HOME relative", ["logout"], { env: { HOME: "rel" }, after: ["cat rel/.config/comfy-ai/state.json", "ls -a"] });
+v("logout: HOME with trailing slashes", ["logout"], { env: { HOME: "<HOME>//" }, after: [SHOW_STATE] });
+v("logout: COMFY_AI_CONFIG_DIR with a double slash", ["logout"], { env: { COMFY_AI_CONFIG_DIR: "a//b" }, after: ["cat a/b/state.json"] });
+v("logout: COMFY_AI_CONFIG_DIR a link to a directory", ["logout"], { env: { COMFY_AI_CONFIG_DIR: "<CWD>/link" }, setup: ["mkdir real && ln -s real link"], after: ["cat real/state.json"] });
+v("logout: state.json a dangling link", ["logout"], { env: { COMFY_AI_CONFIG_DIR: "<CWD>/cfg" }, setup: ["mkdir cfg && ln -s ../nowhere cfg/state.json"], after: ["cat nowhere 2>&1", "ls -a"], handback: "the port does not follow a dangling link" });
+
+v("startup: a tsconfig.json above whose paths is odd", ["logout"], { setup: [put("<ROOT>/tsconfig.json", '{"compilerOptions":{"paths":{"a":5}}}')], after: [SHOW_STATE], handback: BUN_FILES });
+v("startup: .env in the parent directory", ["logout"], { setup: [put("<ROOT>/.env", "COMFY_AI_CONFIG_DIR=from-parent-env\n")], after: ["ls -a", SHOW_STATE] });
+v("startup: .env in the parent directory with a package.json there", ["logout"], { setup: [put("<ROOT>/.env", "COMFY_AI_CONFIG_DIR=from-parent-env\n"), put("<ROOT>/package.json", '{"name":"p"}')], after: ["ls -a", SHOW_STATE] });
+v("startup: bunfig.toml in the parent directory", ["logout"], { setup: [put("<ROOT>/bunfig.toml", 'preload = ["./nope.js"]\n')], after: [SHOW_STATE] });
+v("startup: $XDG_CONFIG_HOME/bun/bunfig.toml", ["logout"], { env: { XDG_CONFIG_HOME: "<HOME>/xdg" }, setup: [put("<HOME>/xdg/bun/bunfig.toml", 'preload = ["./nope.js"]\n')], after: [SHOW_STATE] });
+v("startup: $XDG_CONFIG_HOME/.bunfig.toml", ["logout"], { env: { XDG_CONFIG_HOME: "<HOME>/xdg" }, setup: [put("<HOME>/xdg/.bunfig.toml", 'preload = ["./nope.js"]\n')], after: [SHOW_STATE], handback: BUN_FILES });
+for (const [name, file, text, back] of [
+  ["a package.json whose name is a number", "package.json", '{"name":5}'],
+  ["a package.json whose workspaces is a number", "package.json", '{"workspaces":5}'],
+  ["a package.json whose main is a number", "package.json", '{"main":5}'],
+  ["a package.json whose browser is a number", "package.json", '{"browser":5}'],
+  ["a package.json whose bin is a number", "package.json", '{"bin":5}'],
+  ["a package.json whose dependencies is a string", "package.json", '{"dependencies":"x"}'],
+  ["a package.json whose sideEffects is a string", "package.json", '{"sideEffects":"x"}'],
+  ["a package.json that is an array", "package.json", "[]"],
+  ["a package.json that is a string", "package.json", '"x"'],
+  ["a tsconfig.json extending a missing file", "tsconfig.json", '{"extends":"./missing.json"}', true],
+  ["a tsconfig.json whose baseUrl is a number", "tsconfig.json", '{"compilerOptions":{"baseUrl":5}}'],
+  ["a tsconfig.json whose paths is odd", "tsconfig.json", '{"compilerOptions":{"paths":{"a":5}}}', true],
+  ["a tsconfig.json whose jsx is odd", "tsconfig.json", '{"compilerOptions":{"jsx":"nope","jsxImportSource":5}}'],
+  ["a jsconfig.json that is null", "jsconfig.json", "null"],
+  ["a tsconfig.json that is a number", "tsconfig.json", "5"],
+  ["a tsconfig.json with a paths pattern of two stars", "tsconfig.json", '{"compilerOptions":{"paths":{"a*b*":["x"]}}}', true],
+  ["a tsconfig.json with a jsxFactory bun cannot read", "tsconfig.json", '{"compilerOptions":{"jsxFactory":"a b"}}', true],
+  ["a tsconfig.json with an odd importsNotUsedAsValues", "tsconfig.json", '{"compilerOptions":{"importsNotUsedAsValues":"bad"}}', true],
+  ["a jsconfig.json whose paths is odd", "jsconfig.json", '{"compilerOptions":{"paths":{"a":5}}}', true],
+  ["a package.json with a browser mapping to a number", "package.json", '{"browser":{"a":5}}', true],
+]) {
+  v(`startup: ${name}`, ["logout"], { files: { [file]: text }, after: [SHOW_STATE], ...(back ? { handback: BUN_FILES } : {}) });
+}
+
+v("colour: TERM=dumb on a terminal", ["pair", "not-a-url"], { tty: true, env: { TERM: "dumb" } });
+v("colour: TERM unset on a terminal", ["pair", "not-a-url"], { tty: true, env: { TERM: null } });
+v("colour: CLICOLOR_FORCE, pipes", ["pair", "not-a-url"], { env: { CLICOLOR_FORCE: "1" } });
+v("colour: CI and GITHUB_ACTIONS, pipes", ["pair", "not-a-url"], { env: { CI: "true", GITHUB_ACTIONS: "true" } });
+v("colour: COLORTERM, stderr a terminal", ["pair", "not-a-url"], { tty: "stderr", env: { COLORTERM: "truecolor" } });
+v("colour: NO_COLOR empty on a terminal", ["pair", "not-a-url"], { tty: true, env: { NO_COLOR: "" } });
+v("colour: FORCE_COLOR empty, pipes", ["pair", "not-a-url"], { env: { FORCE_COLOR: "" } });
+v("colour: NO_COLOR and FORCE_COLOR both, pipes", ["pair", "not-a-url"], { env: { NO_COLOR: "1", FORCE_COLOR: "1" }, normalize: PID, handback: COLOURS_BOTH });
+v("env: NO_COLOR=1 and FORCE_COLOR=1, logout", ["logout"], { env: { NO_COLOR: "1", FORCE_COLOR: "1" }, normalize: PID, after: [SHOW_STATE], handback: COLOURS_BOTH });
+v("env: NO_COLOR=0 and FORCE_COLOR=1, logout", ["logout"], { env: { NO_COLOR: "0", FORCE_COLOR: "1" }, normalize: PID, after: [SHOW_STATE], handback: COLOURS_BOTH });
+v("env: NO_COLOR=true and FORCE_COLOR empty, send", ["send", "hi"], { env: { NO_COLOR: "true", FORCE_COLOR: "", ...scene(paired()) }, normalize: PID, after: [LOG], handback: COLOURS_BOTH });
+v("env: NO_COLOR=1 and FORCE_COLOR=2, kill on a terminal", ["kill"], { env: { NO_COLOR: "1", FORCE_COLOR: "2", ...scene(paired()) }, normalize: PID, after: [LOG], tty: true, handback: COLOURS_BOTH });
+v("colour: NO_COLOR=1 FORCE_COLOR=0 stderr a terminal", ["pair", "not-a-url"], { tty: "stderr", env: { NO_COLOR: "1", FORCE_COLOR: "0" }, handback: COLOURS_BOTH });
+v("colour: stdout a terminal, NO_COLOR=1", ["pair", "not-a-url"], { tty: "stdout", env: { NO_COLOR: "1" } });
+v("colour: stdout a terminal, FORCE_COLOR=0", ["pair", "not-a-url"], { tty: "stdout", env: { FORCE_COLOR: "0" } });
+v("colour: stdout a terminal, FORCE_COLOR=1", ["pair", "not-a-url"], { tty: "stdout", env: { FORCE_COLOR: "1" } });
+v("colour: a multi-line message on a terminal", ["pair", "a\nb\r\nc"], { tty: true });
+v("colour: kill a session with a newline, on a terminal", ["kill", "a\nb"], { env: scene(paired()), after: [LOG], tty: true });
+
+v("argv: send -s before the text", ["send", "-s", "other", "hi"], { env: scene(paired()), after: [LOG] });
+v("argv: send the text help me", ["send", "help me"], { env: scene(paired()), after: [LOG] });
+v("argv: pair HELP", ["pair", "HELP"]);
+v("argv: pair version", ["pair", "version"]);
+v("argv: pair Help", ["pair", "Help"]);
+v("argv: kill version", ["kill", "version"], { env: scene(paired()), after: [LOG] });
+v("argv: kill completion", ["kill", "completion"], { env: scene(paired()), after: [LOG] });
+for (const t of ["0x10", ".5", "1e3", "-0", "1.50", "Infinity", "NaN", "null", "undefined", "true"]) {
+  v(`argv: send the text ${t}`, ["send", t], { env: scene(paired()), after: [LOG], ...(t.startsWith("-") ? { handback: "a word that starts with a dash" } : {}) });
+}
+v("argv: send -s 1e3", ["send", "hi", "-s", "1e3"], { env: scene(paired()), after: [LOG] });
+v("argv: send --s a", ["send", "hi", "--s", "a"], { env: scene(paired()), after: [LOG], handback: "an option spelling yargs reads" });
+v("argv: list --daemon=--x", ["list", "--daemon=--x"], { handback: "a value that starts with a dash" });
+v("argv: send a single space", ["send", " "], { env: scene(paired()), after: [LOG] });
+v("argv: send a newline", ["send", "\n"], { env: scene(paired()), after: [LOG] });
+v("argv: send U+2028 and U+2029", ["send", "a b c"], { env: scene(paired()), after: [LOG] });
+v("argv: send --session=a=b", ["send", "hi", "--session=a=b"], { env: scene(paired()), after: [LOG] });
+v("argv: send 100 KB of text", ["send", "x".repeat(100000)], { env: scene(paired()), after: [LOG_HEAD] });
+v("argv: list --daemon given as ws:", ["list", "--daemon", "ws://127.0.0.1:@PORT@"], { env: fakeList([sessions([])]), after: [LOG], handback: "URL parsing beyond the plain spelling" });
+v("argv: eval --session= empty", ["eval", "ls", "--session="], { handback: "yargs: an empty value" });
+
+v("list: the daemon drops the connection", ["list", "--daemon", DAEMON], { env: fakeList(["!terminate"], { limit: 3000 }), after: [LOG] });
+v("list: the daemon closes with 4000", ["list", "--daemon", DAEMON], { env: fakeList(["!close 4000 odd"], { limit: 3000 }), after: [LOG] });
+v("list: the daemon closes: still waiting after 20 s", ["list", "--daemon", DAEMON], { env: fakeList(["!close 1000 bye"], { limit: 20000 }), after: [LOG], timeout: 60 });
+v("list: a title 0.30000000000000004", ["list", "--daemon", DAEMON], { env: fakeList([sessions([{ id: "a", title: "%RAW%", openedAt: "@NOW-2000@" }]).replace('"%RAW%"', "0.30000000000000004")], { limit: 10000 }), after: [LOG] });
+v("list: a session with a field nested 300 deep", ["list", "--daemon", DAEMON], { env: fakeList([sessions([{ id: "a", title: "T", openedAt: "@NOW-2000@" }]).replace(/}\]}$/, `,"x":${nest(300)}}]}`)], { limit: 3000 }), after: [LOG] });
+v("list: sessions without the list", ["list", "--daemon", DAEMON], { env: fakeList([msg({ type: "sessions" })], { limit: 3000 }), after: [`grep -v "ctl close" "<ROOT>/scene/log" | sort -u`], handback: "an answer no comfy-ai daemon gives" });
+v("list: a sessions frame over 16 MiB", ["list", "--daemon", DAEMON], { env: fakeList([sessions([{ id: "a", title: "@REPEAT:1700000:0123456789@", openedAt: "@NOW-2000@" }])], { limit: 8000 }), after: [LOG_HEAD], capture: "files", tty: false, timeout: 120 });
+v("list: the TypeScript daemon, a tab whose title has U+2028", ["list", "--daemon", DAEMON], { env: scene({ real: true, tabs: [{ id: "s1", title: "a b" }] }), after: [LOG], normalize: [["  \\+[0-9]+s(\\r?\\n)", "  +<AGE>s$1"]] });
+
+const STATE_HEAD = `sed -E 's/"token": "[^"]*"/"token": T/; s/:[0-9]+"/:P"/; s/"pairedAt": [0-9]+/"pairedAt": N/' "${STATE}" | cut -c1-60; wc -c < "${STATE}"`;
+v("pair: a title of 1.1 MB", ["pair", `${DAEMON}/pair/BIG`], { env: scene(realPair([{ id: "s1", title: "@REPEAT:110000:0123456789@", pair: "BIG" }])), after: [LOG_HEAD, STATE_HEAD], capture: "files", tty: false, timeout: 120 });
+v("pair: a title nested 300 deep", ["pair", `${DAEMON}/pair/DEEP`], { env: scene(realPair([{ hello: `{"v":1,"type":"hello","sessionId":"s1","title":${nest(300)}}`, pair: "DEEP" }])), after: [`grep -v "^daemon:" "<ROOT>/scene/log"`] });
+v("pair: a title that is an empty string", ["pair", `${DAEMON}/pair/E`], { env: scene(realPair([{ id: "s1", title: "", pair: "E" }])), after: [LOG] });
+v("pair: a title 0.30000000000000004", ["pair", `${DAEMON}/pair/N`], { env: scene(realPair([{ hello: '{"v":1,"type":"hello","sessionId":"s1","title":0.30000000000000004}', pair: "N" }])), after: [LOG] });
+v("pair: a doubled slash in the path", ["pair", `${DAEMON}//pair/C`], { env: scene(realPair([{ id: "s1", pair: "C" }])), after: [LOG], handback: "a path bun's fetch does not send as written (two slashes at its start)" });
+v("pair: a percent escape in the code", ["pair", `${DAEMON}/pair/C%41`], { env: scene(realPair([{ id: "s1", title: "T", pair: "C%41" }])), after: [LOG] });
+v("pair: a fake answer with a byte order mark", ["pair", `${DAEMON}/pair/x`], { env: scene({ statePath: STATE, http: { "/pair/x": { status: 200, body: '﻿{"ok":true,"sessionId":"s","token":"t"}' } } }), after: [LOG_SET], handback: "a body with a byte order mark" });
+
+// ═══════════════════════════ the repairs after verification ═══════════════════════════
+//
+// Each pins a repair: any depth of nesting as JavaScriptCore reads it (and
+// String()/JSON.stringify to json::MAX_NEST, 1000 levels), messages up to
+// bun's 128 MiB, JavaScript's numbers to the last digit, bun's words for a
+// string exit code, a claim answered whatever the daemon says, and what bun
+// reads before the program.
+
+const DEEP = 100000;
+for (const [name, raw] of [
+  ["the string it's", '"it\'s"'],
+  ['a string with " and \'', '"say \\"hi\\" it\'s"'],
+  ["a string with a backslash and a newline", '"back\\\\slash\\nnext"'],
+  ["a string with an escape sequence", '"\\u001b[31mred"'],
+  ["a 28-character string", '"abcdefghijklmnopqrstuvwxyz01"'],
+  ["a 29-character string", '"abcdefghijklmnopqrstuvwxyz012"'],
+  ["a long string with a quote past the cut", `"${"a".repeat(29)}'"`],
+  ["15 emoji, cut inside a pair", `"${"😀".repeat(15)}"`],
+  ["a string with a lone surrogate", '"x\\udfffy"'],
+  ["the string 0x20000000000003", '"0x20000000000003"'],
+  ["the string 0xfffffffffffffffff", '"0xfffffffffffffffff"'],
+  ["the string 0o and 30 sevens", `"0o${"7".repeat(30)}"`],
+  ["the string 0x and 300 f's", `"0x${"f".repeat(300)}"`],
+  ["the string 0x1fffffffffffff", '"0x1fffffffffffff"'],
+  ["1459077941253781.25 (two nearest, the even one)", "1459077941253781.25"],
+  ["1152921504606847232", "1152921504606847232"],
+  ["5e-324", "5e-324"],
+  ["1.7976931348623157e308", "1.7976931348623157e308"],
+  [`an array nested ${DEEP} deep`, `@NEST:${DEEP}@`],
+]) {
+  add(`eval: exit code ${name}`, ["eval", "ls"], { env: fakeEval([result({ stdout: "out\n", exitCode: "%RAW%" }).replace('"%RAW%"', raw)]), after: [LOG] });
+}
+add(`eval: a result with an extra field nested ${DEEP} deep`, ["eval", "ls"], { env: fakeEval([result({ stdout: "out\n", exitCode: 0 }).replace(/}$/, `,"extra":@NEST:${DEEP}@}`)]), after: [LOG] });
+for (const [name, raw] of [
+  ["an array of numbers", "[0.30000000000000004,1459077941253781.25,1e21]"],
+  ["a string with a lone surrogate", '"a\\ud800b"'],
+  ["an array nested 1000 deep (as deep as this port goes)", nest(1000)],
+]) {
+  add(`eval: an error message ${name}`, ["eval", "ls"], { env: fakeEval([msg({ type: "error", message: "%RAW%", opId: "@OPID@" }).replace('"%RAW%"', raw)]), after: [LOG] });
+}
+add(`kill: a state nested ${DEEP} deep`, ["kill"], { env: scene({ statePath: STATE, stateText: `{"sessionId":"s1","daemonUrl":"http://127.0.0.1:1","x":@NEST:${DEEP}@}` }), after: [LOG] });
+add(`list: a session with a field nested ${DEEP} deep`, ["list", "--daemon", DAEMON], { env: fakeList([sessions([{ id: "a", title: "T", openedAt: "@NOW-2000@" }]).replace(/}\]}$/, `,"x":@NEST:${DEEP}@}]}`)], { limit: 3000 }), after: [LOG] });
+add("list: a title nested 1000 deep (as deep as this port goes)", ["list", "--daemon", DAEMON], { env: fakeList([sessions([{ id: "a", title: "%RAW%", openedAt: "@NOW-2000@" }]).replace('"%RAW%"', nest(1000))], { limit: 3000 }), after: [LOG] });
+add("list: a title nested 1001 deep goes back", ["list", "--daemon", DAEMON], { env: fakeList([sessions([{ id: "a", title: "%RAW%", openedAt: "@NOW-2000@" }]).replace('"%RAW%"', nest(1001))], { limit: 10000 }), after: [LOG_SET], handback: "String() deeper than this port goes (read-only: asked again)" });
+add("list: titles with numbers JavaScript writes to the last digit", ["list", "--daemon", DAEMON], {
+  env: fakeList([sessions([{ id: "%A%", title: "%B%", openedAt: "@NOW-2000@" }]).replace('"%A%"', "1459077941253781.25").replace('"%B%"', "[0.30000000000000004,1152921504606847232]")]),
+  after: [LOG],
+});
+add("list: a sessions frame over 128 MiB: bun drops the connection", ["list", "--daemon", DAEMON], { env: fakeList([sessions([{ id: "a", title: "@REPEAT:13500000:0123456789@", openedAt: "@NOW-2000@" }])], { limit: 8000 }), after: [LOG], tty: false, timeout: 120 });
+
+add("pair: three slashes in the path go back", ["pair", `${DAEMON}///pair/C`], { env: scene(realPair([{ id: "s1", pair: "C" }])), after: [LOG], handback: "a path bun's fetch does not send as written (two slashes at its start)" });
+add("pair: a title with a lone surrogate", ["pair", `${DAEMON}/pair/L`], { env: scene(realPair([{ hello: '{"v":1,"type":"hello","sessionId":"s1","title":"a\\ud800b"}', pair: "L" }])), after: [LOG] });
+add("pair: a title with two nearest numbers", ["pair", `${DAEMON}/pair/T`], { env: scene(realPair([{ hello: '{"v":1,"type":"hello","sessionId":"s1","title":[1459077941253781.25,1152921504606847232,5e-324]}', pair: "T" }])), after: [LOG] });
+add("pair: a title nested 1000 deep (as deep as this port goes)", ["pair", `${DAEMON}/pair/D`], {
+  env: scene(realPair([{ hello: '{"v":1,"type":"hello","sessionId":"s1","title":@NEST:1000@}', pair: "D" }])),
+  // The state file (2 MB of indentation) by its checksum; the log without
+  // its lines and the daemon's.
+  after: [`grep -v -e "^daemon:" -e "^ " "<ROOT>/scene/log" | cut -c1-300`, `sed -E 's/"token": "[^"]*"/"token": T/; s/:[0-9]+"/:P"/; s/"pairedAt": [0-9]+/"pairedAt": N/' "${STATE}" | cksum; wc -c < "${STATE}"`],
+});
+add("pair: a server answering an object with odd keys", ["pair", `${DAEMON}/pair/x`], {
+  env: fakePair(200, '{"ok":true,"sessionId":"s","token":"t","title":{"k\\udc00":1,"b":2,"b":[true],"1":"one","__proto__":null}}'),
+  after: [LOG],
+});
+for (const [name, status] of [["200", 200], ["500, as bun's error page", 500], ["404", 404]]) {
+  add(`pair: a server answering an HTML page with ${name}`, ["pair", `${DAEMON}/pair/x`], { env: scene({ statePath: STATE, http: { "/pair/x": { status, body: "<!doctype html>\n<html><body>Internal Server Error</body></html>\n", type: "text/html;charset=utf-8" } } }), after: [LOG] });
+}
+add("pair: an HTML page from a path that is not a claim", ["pair", `${DAEMON}/other`], { env: scene({ statePath: STATE, http: { "/other": { status: 200, body: "<p>hi</p>", type: "text/html" } } }), after: [LOG] });
+
+for (const [name, file, text, back] of [
+  ["a tsconfig.json with relative paths", "tsconfig.json", '{"compilerOptions":{"paths":{"@/*":["./src/*"],"x":["../x"]},"jsxFactory":"React.createElement","importsNotUsedAsValues":"remove"}}'],
+  ["a tsconfig.json with baseUrl and paths", "tsconfig.json", '{"compilerOptions":{"baseUrl":".","paths":{"@/*":["src/*"]}}}'],
+  ["a tsconfig.json with a path that is not relative and no baseUrl", "tsconfig.json", '{"compilerOptions":{"paths":{"@/*":["src/*"]}}}', true],
+  ["a tsconfig.json with a key twice", "tsconfig.json", '{"compilerOptions":{"strict":true,"strict":false}}', true],
+  ["a package.json with a key twice", "package.json", '{"name":"a","name":"b"}', true],
+  ["a package.json with a key twice deep inside", "package.json", '{"scripts":{"a":"x","a":"y"}}', true],
+  ["a package.json with browser strings and booleans", "package.json", '{"browser":{"./a.js":"./b.js","fs":false}}'],
+  ["a package.json with a browser mapping to null", "package.json", '{"browser":{"a":null}}', true],
+]) {
+  add(`startup: ${name}`, ["logout"], { files: { [file]: text }, after: [SHOW_STATE], ...(back ? { handback: BUN_FILES } : {}) });
+}
+add("startup: NO_COLOR empty and FORCE_COLOR=1 go back too", ["logout"], { env: { NO_COLOR: "", FORCE_COLOR: "1" }, after: [SHOW_STATE], handback: COLOURS_BOTH });
 
 // ═══════════════════════════ systems ═══════════════════════════
 //

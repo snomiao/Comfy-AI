@@ -1533,7 +1533,7 @@
    ]
   },
   {
-   "name": "pair: the daemon's banner (not JSON) goes back",
+   "name": "pair: the daemon's banner (not JSON)",
    "args": [
     "pair",
     "http://127.0.0.1:@PORT@/"
@@ -1543,9 +1543,8 @@
     "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[],\"statePath\":\"<HOME>/.config/comfy-ai/state.json\"}"
    },
    "after": [
-    "sort -u \"<ROOT>/scene/log\""
-   ],
-   "handback": "a body that is not JSON: bun's JSON.parse message"
+    "cat \"<ROOT>/scene/log\""
+   ]
   },
   {
    "name": "pair: into the current directory (COMFY_AI_CONFIG_DIR empty)",
@@ -1806,6 +1805,48 @@
    ]
   },
   {
+   "name": "pair: a server answering not JSON",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/pair/x"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/pair/x\":{\"status\":200,\"body\":\"not json\"}}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "pair: a server answering a trailing comma",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/pair/x"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/pair/x\":{\"status\":200,\"body\":\"{\\\"ok\\\":true,}\"}}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "pair: a server answering white space only",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/pair/x"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/pair/x\":{\"status\":404,\"body\":\" \\n\"}}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
    "name": "pair: a server answering an array goes back",
    "args": [
     "pair",
@@ -1851,29 +1892,14 @@
    "handback": "an answer no comfy-ai daemon gives: bun's own words"
   },
   {
-   "name": "pair: a server answering not JSON goes back",
+   "name": "pair: a server answering nothing goes back",
    "args": [
     "pair",
     "http://127.0.0.1:@PORT@/pair/x"
    ],
    "env": {
     "COMFY_PARITY_DIR": "<ROOT>/scene",
-    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/pair/x\":{\"status\":200,\"body\":\"not json\"}}}"
-   },
-   "after": [
-    "sort -u \"<ROOT>/scene/log\""
-   ],
-   "handback": "an answer no comfy-ai daemon gives: bun's own words"
-  },
-  {
-   "name": "pair: a server answering a trailing comma goes back",
-   "args": [
-    "pair",
-    "http://127.0.0.1:@PORT@/pair/x"
-   ],
-   "env": {
-    "COMFY_PARITY_DIR": "<ROOT>/scene",
-    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/pair/x\":{\"status\":200,\"body\":\"{\\\"ok\\\":true,}\"}}}"
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/pair/x\":{\"status\":200,\"body\":\"\"}}}"
    },
    "after": [
     "sort -u \"<ROOT>/scene/log\""
@@ -3726,6 +3752,2513 @@
    "after": [
     "cat \"<ROOT>/scene/log\""
    ]
+  },
+  {
+   "name": "v: eval: exit code the string 0x20000000000000 (2^53)",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"0x20000000000000\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code the string 0b1 and 53 zeros",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"0b100000000000000000000000000000000000000000000000000000\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code the string é",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"é\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code a string with a tab",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"a\\\\tb\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code a 26-character string",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"abcdefghijklmnopqrstuvwxyz\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code the string 18446744073709551617",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"18446744073709551617\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code 1.0000000000000002",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":1.0000000000000002}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code 0.30000000000000004",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":0.30000000000000004}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code 2147483648",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":2147483648}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code -2147483649",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":-2147483649}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code the string NBSP 5",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"\\\\u00a05\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code the string U+180E 5",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"\\\\u180e5\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code the string -0x5",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"-0x5\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code the string +.5e1",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"+.5e1\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code the string 00012",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"00012\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code 1E3",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":1E3}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code the string 1e-7",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"1e-7\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code the string -Infinity",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"-Infinity\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code the string 0X1F",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"0X1F\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code 123456789.125",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":123456789.125}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: exit code an array nested 300 deep",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "timeout": 150
+  },
+  {
+   "name": "v: eval: a result with an extra field nested 300 deep",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":0,\\\"extra\\\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "timeout": 150
+  },
+  {
+   "name": "v: eval: an error message 0.30000000000000004",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":0.30000000000000004,\\\"opId\\\":\\\"@OPID@\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: an error message an object",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":{\\\"a\\\":1},\\\"opId\\\":\\\"@OPID@\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: stdout empty and stderr the string 0",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"\\\",\\\"stderr\\\":\\\"0\\\",\\\"exitCode\\\":0}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: eval: 3 MB of stdout",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"@REPEAT:300000:0123456789@\\\",\\\"exitCode\\\":0}\"]}}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
+   ],
+   "capture": "files",
+   "tty": false,
+   "timeout": 150
+  },
+  {
+   "name": "v: eval: an answer frame over 16 MiB",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"@REPEAT:1700000:0123456789@\\\",\\\"exitCode\\\":0}\"]}}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
+   ],
+   "capture": "files",
+   "tty": false,
+   "timeout": 150
+  },
+  {
+   "name": "v: eval: the daemon drops the connection",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"!terminate\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "timeout": 150
+  },
+  {
+   "name": "v: kill: a state nested 300 deep",
+   "args": [
+    "kill"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/.config/comfy-ai/state.json\")\" && printf '%s' '{\"sessionId\":\"s1\",\"daemonUrl\":\"http://127.0.0.1:1\",\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}' > \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: send: a state nested 300 deep",
+   "args": [
+    "send",
+    "hi"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/.config/comfy-ai/state.json\")\" && printf '%s' '{\"sessionId\":\"s1\",\"daemonUrl\":\"http://127.0.0.1:1\",\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}' > \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: list: a state nested 300 deep names the daemon",
+   "args": [
+    "list"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"on\":{\"list\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"sessions\\\",\\\"sessions\\\":[]}\"]},\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\\"daemonUrl\\\":\\\"@DAEMON@\\\",\\\"x\\\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: kill: an empty state file",
+   "args": [
+    "kill"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/.config/comfy-ai/state.json\")\" && printf '%s' '' > \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: kill: a state of white space",
+   "args": [
+    "kill"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/.config/comfy-ai/state.json\")\" && printf '%s' ' \n\t' > \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: kill: a state with a comment",
+   "args": [
+    "kill"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/.config/comfy-ai/state.json\")\" && printf '%s' '{\"sessionId\":\"s1\" /* c */}' > \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: kill: a state with two byte order marks",
+   "args": [
+    "kill"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/.config/comfy-ai/state.json\")\" && printf '%s' '﻿﻿{\"sessionId\":\"s1\"}' > \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: kill: a sessionId -0",
+   "args": [
+    "kill"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/.config/comfy-ai/state.json\")\" && printf '%s' '{\"sessionId\":-0}' > \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: kill: a sessionId true",
+   "args": [
+    "kill"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/.config/comfy-ai/state.json\")\" && printf '%s' '{\"sessionId\":true,\"daemonUrl\":\"http://127.0.0.1:1\"}' > \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "a state file this port does not read"
+  },
+  {
+   "name": "v: kill: a __proto__ key with a sessionId",
+   "args": [
+    "kill"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/.config/comfy-ai/state.json\")\" && printf '%s' '{\"__proto__\":{\"sessionId\":\"s1\"},\"daemonUrl\":\"http://127.0.0.1:1\"}' > \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: kill: a sessionId given twice, last empty",
+   "args": [
+    "kill"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/.config/comfy-ai/state.json\")\" && printf '%s' '{\"sessionId\":\"s1\",\"sessionId\":\"\"}' > \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: kill: a sessionId of white space",
+   "args": [
+    "kill"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/.config/comfy-ai/state.json\")\" && printf '%s' '{\"sessionId\":\" \",\"daemonUrl\":\"http://127.0.0.1:1\"}' > \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: kill: a token null",
+   "args": [
+    "kill"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/.config/comfy-ai/state.json\")\" && printf '%s' '{\"sessionId\":\"s1\",\"token\":null,\"daemonUrl\":\"http://127.0.0.1:1\"}' > \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: kill: a daemonUrl null",
+   "args": [
+    "kill"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/.config/comfy-ai/state.json\")\" && printf '%s' '{\"sessionId\":\"s1\",\"daemonUrl\":null}' > \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: logout: COMFY_AI_CONFIG_DIR ~",
+   "args": [
+    "logout"
+   ],
+   "env": {
+    "COMFY_AI_CONFIG_DIR": "~"
+   },
+   "after": [
+    "ls -a '~'",
+    "cat '~/state.json'"
+   ]
+  },
+  {
+   "name": "v: logout: COMFY_AI_CONFIG_DIR with a trailing slash",
+   "args": [
+    "logout"
+   ],
+   "env": {
+    "COMFY_AI_CONFIG_DIR": "cfg/"
+   },
+   "after": [
+    "cat cfg/state.json"
+   ]
+  },
+  {
+   "name": "v: logout: COMFY_AI_CONFIG_DIR ./",
+   "args": [
+    "logout"
+   ],
+   "env": {
+    "COMFY_AI_CONFIG_DIR": "./"
+   },
+   "after": [
+    "cat state.json"
+   ],
+   "handback": {
+    "win32": "bun's mkdirSync('.', { recursive: true }) fails with EEXIST on Windows (bun 1.4.2)"
+   }
+  },
+  {
+   "name": "v: logout: HOME relative",
+   "args": [
+    "logout"
+   ],
+   "env": {
+    "HOME": "rel"
+   },
+   "after": [
+    "cat rel/.config/comfy-ai/state.json",
+    "ls -a"
+   ]
+  },
+  {
+   "name": "v: logout: HOME with trailing slashes",
+   "args": [
+    "logout"
+   ],
+   "env": {
+    "HOME": "<HOME>//"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: logout: COMFY_AI_CONFIG_DIR with a double slash",
+   "args": [
+    "logout"
+   ],
+   "env": {
+    "COMFY_AI_CONFIG_DIR": "a//b"
+   },
+   "after": [
+    "cat a/b/state.json"
+   ]
+  },
+  {
+   "name": "v: logout: COMFY_AI_CONFIG_DIR a link to a directory",
+   "args": [
+    "logout"
+   ],
+   "env": {
+    "COMFY_AI_CONFIG_DIR": "<CWD>/link"
+   },
+   "setup": [
+    "mkdir real && ln -s real link"
+   ],
+   "after": [
+    "cat real/state.json"
+   ],
+   "skip": {
+    "win32": "a symbolic link: Git Bash's ln -s copies instead"
+   }
+  },
+  {
+   "name": "v: logout: state.json a dangling link",
+   "args": [
+    "logout"
+   ],
+   "env": {
+    "COMFY_AI_CONFIG_DIR": "<CWD>/cfg"
+   },
+   "setup": [
+    "mkdir cfg && ln -s ../nowhere cfg/state.json"
+   ],
+   "after": [
+    "cat nowhere 2>&1",
+    "ls -a"
+   ],
+   "handback": "the port does not follow a dangling link",
+   "skip": {
+    "win32": "a symbolic link: Git Bash's ln -s copies instead"
+   }
+  },
+  {
+   "name": "v: startup: a tsconfig.json above whose paths is odd",
+   "args": [
+    "logout"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<ROOT>/tsconfig.json\")\" && printf '%s' '{\"compilerOptions\":{\"paths\":{\"a\":5}}}' > \"<ROOT>/tsconfig.json\""
+   ],
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "bun reads it before the program starts (.env files, bunfig.toml, a package.json or tsconfig.json it would complain about)"
+  },
+  {
+   "name": "v: startup: .env in the parent directory",
+   "args": [
+    "logout"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<ROOT>/.env\")\" && printf '%s' 'COMFY_AI_CONFIG_DIR=from-parent-env\n' > \"<ROOT>/.env\""
+   ],
+   "after": [
+    "ls -a",
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: startup: .env in the parent directory with a package.json there",
+   "args": [
+    "logout"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<ROOT>/.env\")\" && printf '%s' 'COMFY_AI_CONFIG_DIR=from-parent-env\n' > \"<ROOT>/.env\"",
+    "mkdir -p \"$(dirname \"<ROOT>/package.json\")\" && printf '%s' '{\"name\":\"p\"}' > \"<ROOT>/package.json\""
+   ],
+   "after": [
+    "ls -a",
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: startup: bunfig.toml in the parent directory",
+   "args": [
+    "logout"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<ROOT>/bunfig.toml\")\" && printf '%s' 'preload = [\"./nope.js\"]\n' > \"<ROOT>/bunfig.toml\""
+   ],
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: startup: $XDG_CONFIG_HOME/bun/bunfig.toml",
+   "args": [
+    "logout"
+   ],
+   "env": {
+    "XDG_CONFIG_HOME": "<HOME>/xdg"
+   },
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/xdg/bun/bunfig.toml\")\" && printf '%s' 'preload = [\"./nope.js\"]\n' > \"<HOME>/xdg/bun/bunfig.toml\""
+   ],
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: startup: $XDG_CONFIG_HOME/.bunfig.toml",
+   "args": [
+    "logout"
+   ],
+   "env": {
+    "XDG_CONFIG_HOME": "<HOME>/xdg"
+   },
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/xdg/.bunfig.toml\")\" && printf '%s' 'preload = [\"./nope.js\"]\n' > \"<HOME>/xdg/.bunfig.toml\""
+   ],
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "bun reads it before the program starts (.env files, bunfig.toml, a package.json or tsconfig.json it would complain about)"
+  },
+  {
+   "name": "v: startup: a package.json whose name is a number",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "package.json": "{\"name\":5}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: startup: a package.json whose workspaces is a number",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "package.json": "{\"workspaces\":5}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: startup: a package.json whose main is a number",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "package.json": "{\"main\":5}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: startup: a package.json whose browser is a number",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "package.json": "{\"browser\":5}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: startup: a package.json whose bin is a number",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "package.json": "{\"bin\":5}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: startup: a package.json whose dependencies is a string",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "package.json": "{\"dependencies\":\"x\"}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: startup: a package.json whose sideEffects is a string",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "package.json": "{\"sideEffects\":\"x\"}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: startup: a package.json that is an array",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "package.json": "[]"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: startup: a package.json that is a string",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "package.json": "\"x\""
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: startup: a tsconfig.json extending a missing file",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "tsconfig.json": "{\"extends\":\"./missing.json\"}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "bun reads it before the program starts (.env files, bunfig.toml, a package.json or tsconfig.json it would complain about)"
+  },
+  {
+   "name": "v: startup: a tsconfig.json whose baseUrl is a number",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "tsconfig.json": "{\"compilerOptions\":{\"baseUrl\":5}}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: startup: a tsconfig.json whose paths is odd",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "tsconfig.json": "{\"compilerOptions\":{\"paths\":{\"a\":5}}}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "bun reads it before the program starts (.env files, bunfig.toml, a package.json or tsconfig.json it would complain about)"
+  },
+  {
+   "name": "v: startup: a tsconfig.json whose jsx is odd",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "tsconfig.json": "{\"compilerOptions\":{\"jsx\":\"nope\",\"jsxImportSource\":5}}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: startup: a jsconfig.json that is null",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "jsconfig.json": "null"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: startup: a tsconfig.json that is a number",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "tsconfig.json": "5"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "v: startup: a tsconfig.json with a paths pattern of two stars",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "tsconfig.json": "{\"compilerOptions\":{\"paths\":{\"a*b*\":[\"x\"]}}}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "bun reads it before the program starts (.env files, bunfig.toml, a package.json or tsconfig.json it would complain about)"
+  },
+  {
+   "name": "v: startup: a tsconfig.json with a jsxFactory bun cannot read",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "tsconfig.json": "{\"compilerOptions\":{\"jsxFactory\":\"a b\"}}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "bun reads it before the program starts (.env files, bunfig.toml, a package.json or tsconfig.json it would complain about)"
+  },
+  {
+   "name": "v: startup: a tsconfig.json with an odd importsNotUsedAsValues",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "tsconfig.json": "{\"compilerOptions\":{\"importsNotUsedAsValues\":\"bad\"}}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "bun reads it before the program starts (.env files, bunfig.toml, a package.json or tsconfig.json it would complain about)"
+  },
+  {
+   "name": "v: startup: a jsconfig.json whose paths is odd",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "jsconfig.json": "{\"compilerOptions\":{\"paths\":{\"a\":5}}}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "bun reads it before the program starts (.env files, bunfig.toml, a package.json or tsconfig.json it would complain about)"
+  },
+  {
+   "name": "v: startup: a package.json with a browser mapping to a number",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "package.json": "{\"browser\":{\"a\":5}}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "bun reads it before the program starts (.env files, bunfig.toml, a package.json or tsconfig.json it would complain about)"
+  },
+  {
+   "name": "v: colour: TERM=dumb on a terminal",
+   "args": [
+    "pair",
+    "not-a-url"
+   ],
+   "tty": true,
+   "env": {
+    "TERM": "dumb"
+   },
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "v: colour: TERM unset on a terminal",
+   "args": [
+    "pair",
+    "not-a-url"
+   ],
+   "tty": true,
+   "env": {
+    "TERM": null
+   },
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "v: colour: CLICOLOR_FORCE, pipes",
+   "args": [
+    "pair",
+    "not-a-url"
+   ],
+   "env": {
+    "CLICOLOR_FORCE": "1"
+   }
+  },
+  {
+   "name": "v: colour: CI and GITHUB_ACTIONS, pipes",
+   "args": [
+    "pair",
+    "not-a-url"
+   ],
+   "env": {
+    "CI": "true",
+    "GITHUB_ACTIONS": "true"
+   }
+  },
+  {
+   "name": "v: colour: COLORTERM, stderr a terminal",
+   "args": [
+    "pair",
+    "not-a-url"
+   ],
+   "tty": "stderr",
+   "env": {
+    "COLORTERM": "truecolor"
+   },
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "v: colour: NO_COLOR empty on a terminal",
+   "args": [
+    "pair",
+    "not-a-url"
+   ],
+   "tty": true,
+   "env": {
+    "NO_COLOR": ""
+   },
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "v: colour: FORCE_COLOR empty, pipes",
+   "args": [
+    "pair",
+    "not-a-url"
+   ],
+   "env": {
+    "FORCE_COLOR": ""
+   }
+  },
+  {
+   "name": "v: colour: NO_COLOR and FORCE_COLOR both, pipes",
+   "args": [
+    "pair",
+    "not-a-url"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "1"
+   },
+   "normalize": [
+    [
+     "\\(node:[0-9]+\\)",
+     "(node:<PID>)"
+    ]
+   ],
+   "handback": "NO_COLOR and FORCE_COLOR together: bun's warning about them"
+  },
+  {
+   "name": "v: env: NO_COLOR=1 and FORCE_COLOR=1, logout",
+   "args": [
+    "logout"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "1"
+   },
+   "normalize": [
+    [
+     "\\(node:[0-9]+\\)",
+     "(node:<PID>)"
+    ]
+   ],
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "NO_COLOR and FORCE_COLOR together: bun's warning about them"
+  },
+  {
+   "name": "v: env: NO_COLOR=0 and FORCE_COLOR=1, logout",
+   "args": [
+    "logout"
+   ],
+   "env": {
+    "NO_COLOR": "0",
+    "FORCE_COLOR": "1"
+   },
+   "normalize": [
+    [
+     "\\(node:[0-9]+\\)",
+     "(node:<PID>)"
+    ]
+   ],
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "NO_COLOR and FORCE_COLOR together: bun's warning about them"
+  },
+  {
+   "name": "v: env: NO_COLOR=true and FORCE_COLOR empty, send",
+   "args": [
+    "send",
+    "hi"
+   ],
+   "env": {
+    "NO_COLOR": "true",
+    "FORCE_COLOR": "",
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "normalize": [
+    [
+     "\\(node:[0-9]+\\)",
+     "(node:<PID>)"
+    ]
+   ],
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "handback": "NO_COLOR and FORCE_COLOR together: bun's warning about them"
+  },
+  {
+   "name": "v: env: NO_COLOR=1 and FORCE_COLOR=2, kill on a terminal",
+   "args": [
+    "kill"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "2",
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "normalize": [
+    [
+     "\\(node:[0-9]+\\)",
+     "(node:<PID>)"
+    ]
+   ],
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "tty": true,
+   "handback": "NO_COLOR and FORCE_COLOR together: bun's warning about them",
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "v: colour: NO_COLOR=1 FORCE_COLOR=0 stderr a terminal",
+   "args": [
+    "pair",
+    "not-a-url"
+   ],
+   "tty": "stderr",
+   "env": {
+    "NO_COLOR": "1",
+    "FORCE_COLOR": "0"
+   },
+   "handback": "NO_COLOR and FORCE_COLOR together: bun's warning about them",
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "v: colour: stdout a terminal, NO_COLOR=1",
+   "args": [
+    "pair",
+    "not-a-url"
+   ],
+   "tty": "stdout",
+   "env": {
+    "NO_COLOR": "1"
+   },
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "v: colour: stdout a terminal, FORCE_COLOR=0",
+   "args": [
+    "pair",
+    "not-a-url"
+   ],
+   "tty": "stdout",
+   "env": {
+    "FORCE_COLOR": "0"
+   },
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "v: colour: stdout a terminal, FORCE_COLOR=1",
+   "args": [
+    "pair",
+    "not-a-url"
+   ],
+   "tty": "stdout",
+   "env": {
+    "FORCE_COLOR": "1"
+   },
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "v: colour: a multi-line message on a terminal",
+   "args": [
+    "pair",
+    "a\nb\r\nc"
+   ],
+   "tty": true,
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "v: colour: kill a session with a newline, on a terminal",
+   "args": [
+    "kill",
+    "a\nb"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "tty": true,
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "v: argv: send -s before the text",
+   "args": [
+    "send",
+    "-s",
+    "other",
+    "hi"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: send the text help me",
+   "args": [
+    "send",
+    "help me"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: pair HELP",
+   "args": [
+    "pair",
+    "HELP"
+   ]
+  },
+  {
+   "name": "v: argv: pair version",
+   "args": [
+    "pair",
+    "version"
+   ]
+  },
+  {
+   "name": "v: argv: pair Help",
+   "args": [
+    "pair",
+    "Help"
+   ]
+  },
+  {
+   "name": "v: argv: kill version",
+   "args": [
+    "kill",
+    "version"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: kill completion",
+   "args": [
+    "kill",
+    "completion"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: send the text 0x10",
+   "args": [
+    "send",
+    "0x10"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: send the text .5",
+   "args": [
+    "send",
+    ".5"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: send the text 1e3",
+   "args": [
+    "send",
+    "1e3"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: send the text -0",
+   "args": [
+    "send",
+    "-0"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "handback": "a word that starts with a dash"
+  },
+  {
+   "name": "v: argv: send the text 1.50",
+   "args": [
+    "send",
+    "1.50"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: send the text Infinity",
+   "args": [
+    "send",
+    "Infinity"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: send the text NaN",
+   "args": [
+    "send",
+    "NaN"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: send the text null",
+   "args": [
+    "send",
+    "null"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: send the text undefined",
+   "args": [
+    "send",
+    "undefined"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: send the text true",
+   "args": [
+    "send",
+    "true"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: send -s 1e3",
+   "args": [
+    "send",
+    "hi",
+    "-s",
+    "1e3"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: send --s a",
+   "args": [
+    "send",
+    "hi",
+    "--s",
+    "a"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "handback": "an option spelling yargs reads"
+  },
+  {
+   "name": "v: argv: list --daemon=--x",
+   "args": [
+    "list",
+    "--daemon=--x"
+   ],
+   "handback": "a value that starts with a dash"
+  },
+  {
+   "name": "v: argv: send a single space",
+   "args": [
+    "send",
+    " "
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: send a newline",
+   "args": [
+    "send",
+    "\n"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: send U+2028 and U+2029",
+   "args": [
+    "send",
+    "a b c"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: send --session=a=b",
+   "args": [
+    "send",
+    "hi",
+    "--session=a=b"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: send 100 KB of text",
+   "args": [
+    "send",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: argv: list --daemon given as ws:",
+   "args": [
+    "list",
+    "--daemon",
+    "ws://127.0.0.1:@PORT@"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"on\":{\"list\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"sessions\\\",\\\"sessions\\\":[]}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "handback": "URL parsing beyond the plain spelling"
+  },
+  {
+   "name": "v: argv: eval --session= empty",
+   "args": [
+    "eval",
+    "ls",
+    "--session="
+   ],
+   "handback": "yargs: an empty value"
+  },
+  {
+   "name": "v: list: the daemon drops the connection",
+   "args": [
+    "list",
+    "--daemon",
+    "http://127.0.0.1:@PORT@"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"on\":{\"list\":[\"!terminate\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: list: the daemon closes with 4000",
+   "args": [
+    "list",
+    "--daemon",
+    "http://127.0.0.1:@PORT@"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"on\":{\"list\":[\"!close 4000 odd\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: list: the daemon closes: still waiting after 20 s",
+   "args": [
+    "list",
+    "--daemon",
+    "http://127.0.0.1:@PORT@"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"on\":{\"list\":[\"!close 1000 bye\"]},\"limit\":20000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "timeout": 60
+  },
+  {
+   "name": "v: list: a title 0.30000000000000004",
+   "args": [
+    "list",
+    "--daemon",
+    "http://127.0.0.1:@PORT@"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"on\":{\"list\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"sessions\\\",\\\"sessions\\\":[{\\\"id\\\":\\\"a\\\",\\\"title\\\":0.30000000000000004,\\\"openedAt\\\":@NOW-2000@}]}\"]},\"limit\":10000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: list: a session with a field nested 300 deep",
+   "args": [
+    "list",
+    "--daemon",
+    "http://127.0.0.1:@PORT@"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"on\":{\"list\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"sessions\\\",\\\"sessions\\\":[{\\\"id\\\":\\\"a\\\",\\\"title\\\":\\\"T\\\",\\\"openedAt\\\":@NOW-2000@,\\\"x\\\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}]}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: list: sessions without the list",
+   "args": [
+    "list",
+    "--daemon",
+    "http://127.0.0.1:@PORT@"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"on\":{\"list\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"sessions\\\"}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "grep -v \"ctl close\" \"<ROOT>/scene/log\" | sort -u"
+   ],
+   "handback": "an answer no comfy-ai daemon gives"
+  },
+  {
+   "name": "v: list: a sessions frame over 16 MiB",
+   "args": [
+    "list",
+    "--daemon",
+    "http://127.0.0.1:@PORT@"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"on\":{\"list\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"sessions\\\",\\\"sessions\\\":[{\\\"id\\\":\\\"a\\\",\\\"title\\\":\\\"@REPEAT:1700000:0123456789@\\\",\\\"openedAt\\\":@NOW-2000@}]}\"]},\"limit\":8000}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
+   ],
+   "capture": "files",
+   "tty": false,
+   "timeout": 120
+  },
+  {
+   "name": "v: list: the TypeScript daemon, a tab whose title has U+2028",
+   "args": [
+    "list",
+    "--daemon",
+    "http://127.0.0.1:@PORT@"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"id\":\"s1\",\"title\":\"a b\"}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "normalize": [
+    [
+     "  \\+[0-9]+s(\\r?\\n)",
+     "  +<AGE>s$1"
+    ]
+   ]
+  },
+  {
+   "name": "v: pair: a title of 1.1 MB",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/pair/BIG"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"id\":\"s1\",\"title\":\"@REPEAT:110000:0123456789@\",\"pair\":\"BIG\"}],\"statePath\":\"<HOME>/.config/comfy-ai/state.json\"}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\"",
+    "sed -E 's/\"token\": \"[^\"]*\"/\"token\": T/; s/:[0-9]+\"/:P\"/; s/\"pairedAt\": [0-9]+/\"pairedAt\": N/' \"<HOME>/.config/comfy-ai/state.json\" | cut -c1-60; wc -c < \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "capture": "files",
+   "tty": false,
+   "timeout": 120
+  },
+  {
+   "name": "v: pair: a title nested 300 deep",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/pair/DEEP"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"hello\":\"{\\\"v\\\":1,\\\"type\\\":\\\"hello\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"title\\\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}\",\"pair\":\"DEEP\"}],\"statePath\":\"<HOME>/.config/comfy-ai/state.json\"}"
+   },
+   "after": [
+    "grep -v \"^daemon:\" \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: pair: a title that is an empty string",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/pair/E"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"id\":\"s1\",\"title\":\"\",\"pair\":\"E\"}],\"statePath\":\"<HOME>/.config/comfy-ai/state.json\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: pair: a title 0.30000000000000004",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/pair/N"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"hello\":\"{\\\"v\\\":1,\\\"type\\\":\\\"hello\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"title\\\":0.30000000000000004}\",\"pair\":\"N\"}],\"statePath\":\"<HOME>/.config/comfy-ai/state.json\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: pair: a doubled slash in the path",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@//pair/C"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"id\":\"s1\",\"pair\":\"C\"}],\"statePath\":\"<HOME>/.config/comfy-ai/state.json\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "handback": "a path bun's fetch does not send as written (two slashes at its start)"
+  },
+  {
+   "name": "v: pair: a percent escape in the code",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/pair/C%41"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"id\":\"s1\",\"title\":\"T\",\"pair\":\"C%41\"}],\"statePath\":\"<HOME>/.config/comfy-ai/state.json\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "v: pair: a fake answer with a byte order mark",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/pair/x"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/pair/x\":{\"status\":200,\"body\":\"﻿{\\\"ok\\\":true,\\\"sessionId\\\":\\\"s\\\",\\\"token\\\":\\\"t\\\"}\"}}}"
+   },
+   "after": [
+    "sort -u \"<ROOT>/scene/log\""
+   ],
+   "handback": "a body with a byte order mark"
+  },
+  {
+   "name": "eval: exit code the string it's",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"it's\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code a string with \" and '",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"say \\\\\\\"hi\\\\\\\" it's\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code a string with a backslash and a newline",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"back\\\\\\\\slash\\\\nnext\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code a string with an escape sequence",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"\\\\u001b[31mred\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code a 28-character string",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"abcdefghijklmnopqrstuvwxyz01\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code a 29-character string",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"abcdefghijklmnopqrstuvwxyz012\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code a long string with a quote past the cut",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code 15 emoji, cut inside a pair",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code a string with a lone surrogate",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"x\\\\udfffy\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code the string 0x20000000000003",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"0x20000000000003\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code the string 0xfffffffffffffffff",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"0xfffffffffffffffff\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code the string 0o and 30 sevens",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"0o777777777777777777777777777777\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code the string 0x and 300 f's",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code the string 0x1fffffffffffff",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":\\\"0x1fffffffffffff\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code 1459077941253781.25 (two nearest, the even one)",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":1459077941253781.25}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code 1152921504606847232",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":1152921504606847232}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code 5e-324",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":5e-324}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code 1.7976931348623157e308",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":1.7976931348623157e308}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: exit code an array nested 100000 deep",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":@NEST:100000@}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: a result with an extra field nested 100000 deep",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"@OPID@\\\",\\\"stdout\\\":\\\"out\\\\n\\\",\\\"exitCode\\\":0,\\\"extra\\\":@NEST:100000@}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: an error message an array of numbers",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":[0.30000000000000004,1459077941253781.25,1e21],\\\"opId\\\":\\\"@OPID@\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: an error message a string with a lone surrogate",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":\\\"a\\\\ud800b\\\",\\\"opId\\\":\\\"@OPID@\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "eval: an error message an array nested 1000 deep (as deep as this port goes)",
+   "args": [
+    "eval",
+    "ls"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"eval\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\\\"opId\\\":\\\"@OPID@\\\"}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "kill: a state nested 100000 deep",
+   "args": [
+    "kill"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\\"sessionId\\\":\\\"s1\\\",\\\"daemonUrl\\\":\\\"http://127.0.0.1:1\\\",\\\"x\\\":@NEST:100000@}\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "list: a session with a field nested 100000 deep",
+   "args": [
+    "list",
+    "--daemon",
+    "http://127.0.0.1:@PORT@"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"on\":{\"list\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"sessions\\\",\\\"sessions\\\":[{\\\"id\\\":\\\"a\\\",\\\"title\\\":\\\"T\\\",\\\"openedAt\\\":@NOW-2000@,\\\"x\\\":@NEST:100000@}]}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "list: a title nested 1000 deep (as deep as this port goes)",
+   "args": [
+    "list",
+    "--daemon",
+    "http://127.0.0.1:@PORT@"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"on\":{\"list\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"sessions\\\",\\\"sessions\\\":[{\\\"id\\\":\\\"a\\\",\\\"title\\\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\\\"openedAt\\\":@NOW-2000@}]}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "list: a title nested 1001 deep goes back",
+   "args": [
+    "list",
+    "--daemon",
+    "http://127.0.0.1:@PORT@"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"on\":{\"list\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"sessions\\\",\\\"sessions\\\":[{\\\"id\\\":\\\"a\\\",\\\"title\\\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],\\\"openedAt\\\":@NOW-2000@}]}\"]},\"limit\":10000}"
+   },
+   "after": [
+    "sort -u \"<ROOT>/scene/log\""
+   ],
+   "handback": "String() deeper than this port goes (read-only: asked again)"
+  },
+  {
+   "name": "list: titles with numbers JavaScript writes to the last digit",
+   "args": [
+    "list",
+    "--daemon",
+    "http://127.0.0.1:@PORT@"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"on\":{\"list\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"sessions\\\",\\\"sessions\\\":[{\\\"id\\\":1459077941253781.25,\\\"title\\\":[0.30000000000000004,1152921504606847232],\\\"openedAt\\\":@NOW-2000@}]}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "list: a sessions frame over 128 MiB: bun drops the connection",
+   "args": [
+    "list",
+    "--daemon",
+    "http://127.0.0.1:@PORT@"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"on\":{\"list\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"sessions\\\",\\\"sessions\\\":[{\\\"id\\\":\\\"a\\\",\\\"title\\\":\\\"@REPEAT:13500000:0123456789@\\\",\\\"openedAt\\\":@NOW-2000@}]}\"]},\"limit\":8000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "tty": false,
+   "timeout": 120
+  },
+  {
+   "name": "pair: three slashes in the path go back",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@///pair/C"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"id\":\"s1\",\"pair\":\"C\"}],\"statePath\":\"<HOME>/.config/comfy-ai/state.json\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "handback": "a path bun's fetch does not send as written (two slashes at its start)"
+  },
+  {
+   "name": "pair: a title with a lone surrogate",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/pair/L"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"hello\":\"{\\\"v\\\":1,\\\"type\\\":\\\"hello\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"title\\\":\\\"a\\\\ud800b\\\"}\",\"pair\":\"L\"}],\"statePath\":\"<HOME>/.config/comfy-ai/state.json\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "pair: a title with two nearest numbers",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/pair/T"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"hello\":\"{\\\"v\\\":1,\\\"type\\\":\\\"hello\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"title\\\":[1459077941253781.25,1152921504606847232,5e-324]}\",\"pair\":\"T\"}],\"statePath\":\"<HOME>/.config/comfy-ai/state.json\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "pair: a title nested 1000 deep (as deep as this port goes)",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/pair/D"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"hello\":\"{\\\"v\\\":1,\\\"type\\\":\\\"hello\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"title\\\":@NEST:1000@}\",\"pair\":\"D\"}],\"statePath\":\"<HOME>/.config/comfy-ai/state.json\"}"
+   },
+   "after": [
+    "grep -v -e \"^daemon:\" -e \"^ \" \"<ROOT>/scene/log\" | cut -c1-300",
+    "sed -E 's/\"token\": \"[^\"]*\"/\"token\": T/; s/:[0-9]+\"/:P\"/; s/\"pairedAt\": [0-9]+/\"pairedAt\": N/' \"<HOME>/.config/comfy-ai/state.json\" | cksum; wc -c < \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "pair: a server answering an object with odd keys",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/pair/x"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/pair/x\":{\"status\":200,\"body\":\"{\\\"ok\\\":true,\\\"sessionId\\\":\\\"s\\\",\\\"token\\\":\\\"t\\\",\\\"title\\\":{\\\"k\\\\udc00\\\":1,\\\"b\\\":2,\\\"b\\\":[true],\\\"1\\\":\\\"one\\\",\\\"__proto__\\\":null}}\"}}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "pair: a server answering an HTML page with 200",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/pair/x"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/pair/x\":{\"status\":200,\"body\":\"<!doctype html>\\n<html><body>Internal Server Error</body></html>\\n\",\"type\":\"text/html;charset=utf-8\"}}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "pair: a server answering an HTML page with 500, as bun's error page",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/pair/x"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/pair/x\":{\"status\":500,\"body\":\"<!doctype html>\\n<html><body>Internal Server Error</body></html>\\n\",\"type\":\"text/html;charset=utf-8\"}}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "pair: a server answering an HTML page with 404",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/pair/x"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/pair/x\":{\"status\":404,\"body\":\"<!doctype html>\\n<html><body>Internal Server Error</body></html>\\n\",\"type\":\"text/html;charset=utf-8\"}}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "pair: an HTML page from a path that is not a claim",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/other"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/other\":{\"status\":200,\"body\":\"<p>hi</p>\",\"type\":\"text/html\"}}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "startup: a tsconfig.json with relative paths",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "tsconfig.json": "{\"compilerOptions\":{\"paths\":{\"@/*\":[\"./src/*\"],\"x\":[\"../x\"]},\"jsxFactory\":\"React.createElement\",\"importsNotUsedAsValues\":\"remove\"}}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "startup: a tsconfig.json with baseUrl and paths",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "tsconfig.json": "{\"compilerOptions\":{\"baseUrl\":\".\",\"paths\":{\"@/*\":[\"src/*\"]}}}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "startup: a tsconfig.json with a path that is not relative and no baseUrl",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "tsconfig.json": "{\"compilerOptions\":{\"paths\":{\"@/*\":[\"src/*\"]}}}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "bun reads it before the program starts (.env files, bunfig.toml, a package.json or tsconfig.json it would complain about)"
+  },
+  {
+   "name": "startup: a tsconfig.json with a key twice",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "tsconfig.json": "{\"compilerOptions\":{\"strict\":true,\"strict\":false}}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "bun reads it before the program starts (.env files, bunfig.toml, a package.json or tsconfig.json it would complain about)"
+  },
+  {
+   "name": "startup: a package.json with a key twice",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "package.json": "{\"name\":\"a\",\"name\":\"b\"}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "bun reads it before the program starts (.env files, bunfig.toml, a package.json or tsconfig.json it would complain about)"
+  },
+  {
+   "name": "startup: a package.json with a key twice deep inside",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "package.json": "{\"scripts\":{\"a\":\"x\",\"a\":\"y\"}}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "bun reads it before the program starts (.env files, bunfig.toml, a package.json or tsconfig.json it would complain about)"
+  },
+  {
+   "name": "startup: a package.json with browser strings and booleans",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "package.json": "{\"browser\":{\"./a.js\":\"./b.js\",\"fs\":false}}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "startup: a package.json with a browser mapping to null",
+   "args": [
+    "logout"
+   ],
+   "files": {
+    "package.json": "{\"browser\":{\"a\":null}}"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "bun reads it before the program starts (.env files, bunfig.toml, a package.json or tsconfig.json it would complain about)"
+  },
+  {
+   "name": "startup: NO_COLOR empty and FORCE_COLOR=1 go back too",
+   "args": [
+    "logout"
+   ],
+   "env": {
+    "NO_COLOR": "",
+    "FORCE_COLOR": "1"
+   },
+   "after": [
+    "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "handback": "NO_COLOR and FORCE_COLOR together: bun's warning about them"
   }
  ]
 }
