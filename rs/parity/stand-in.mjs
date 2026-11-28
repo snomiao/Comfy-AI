@@ -19,7 +19,9 @@
 //                      to. "tabs" are browser tabs connected to its /spa:
 //     { "id": "s1", "title": "One",          their hello (title left out when absent;
 //       "hello": <raw text>,                   or the hello frame exactly as given)
-//       "pair": "CODE", "ttlMs": 1000,         a pairing code the tab registers
+//       "pair": "CODE", "ttlMs": 1000,         a pairing code the tab registers (a ttlMs
+//                                              under 100 is waited out: that code has
+//                                              expired when the command starts)
 //       "onEval": { "stdout": "x", ... },      the evalResult it answers an eval with
 //                                              (the opId is added; "raw": text instead)
 //       "onSend": [<payload>...],              events it emits on each send it gets
@@ -169,6 +171,11 @@ async function openTab(spec, index) {
     if (health.sessions >= tabs.length) break;
     await wait(10);
   }
+  // A code meant to expire (a ttlMs under 100) has expired before the
+  // command starts: the daemon drops a code once its expiresAt is behind
+  // Date.now(), and the binary, which starts in a few milliseconds, could
+  // otherwise ask within that millisecond where the TypeScript never does.
+  if (spec.pair && spec.ttlMs !== undefined && spec.ttlMs < 100) await wait(spec.ttlMs + 25);
 }
 
 async function startDaemon() {
