@@ -135,9 +135,10 @@ pub fn connect(address: &Address, url: &str) -> Option<Ws> {
     Some(ws)
 }
 
-/// The largest message bun's WebSocket client takes (bun 1.4.0): 128 MiB.
-/// Above it, bun drops the connection without a close frame (its own close
-/// event says 1009 "Message too big"), and fires no `error`.
+/// The largest message bun's WebSocket client takes (bun 1.4.0 and 1.4.4):
+/// 128 MiB. Above it, bun 1.4.0 drops the connection without a close frame
+/// (its own close event says 1009 "Message too big") and fires no `error`;
+/// bun 1.4.4 fires `error`.
 const BUN_MAX_MESSAGE: usize = 128 << 20;
 
 pub fn send_text(ws: &mut Ws, text: String) -> bool {
@@ -152,6 +153,8 @@ pub enum Frame {
     Timeout,
     /// The connection is closed, or broke.
     Gone,
+    /// A message over bun's limit (`BUN_MAX_MESSAGE`).
+    TooBig,
 }
 
 /// The next data frame within `until`, answering pings on the way.
@@ -178,15 +181,16 @@ pub fn next(ws: &mut Ws, until: Instant) -> Frame {
                 let _ = ws.flush();
             }
             Err(tungstenite::Error::Io(err)) if err.kind() == ErrorKind::Interrupted => {}
-            Err(tungstenite::Error::Capacity(_)) => {
-                // As bun's client does with a message over its limit: it
-                // drops the connection, with no close frame.
-                let _ = ws.get_mut().shutdown(std::net::Shutdown::Both);
-                return Frame::Gone;
-            }
+            Err(tungstenite::Error::Capacity(_)) => return Frame::TooBig,
             Err(_) => return Frame::Gone,
         }
     }
+}
+
+/// What bun 1.4.0's client does after a message over its limit: the
+/// connection goes, with no close frame.
+pub fn drop_connection(ws: &mut Ws) {
+    let _ = ws.get_mut().shutdown(std::net::Shutdown::Both);
 }
 
 /// `ws.close()`: a close frame with code 1000 and no reason, then the end of
@@ -196,14 +200,14 @@ pub fn close(ws: &mut Ws, patience: Duration) {
         return;
     }
     let until = Instant::now() + patience;
-    while !matches!(next(ws, until), Frame::Gone | Frame::Timeout) {}
+    while !matches!(next(ws, until), Frame::Gone | Frame::Timeout | Frame::TooBig) {}
 }
 
 /// Lets `ms` milliseconds pass with the connection served (pings answered,
 /// frames read and dropped), as bun's event loop does while it waits.
 pub fn idle(ws: &mut Ws, ms: u64) {
     let until = Instant::now() + Duration::from_millis(ms);
-    while !matches!(next(ws, until), Frame::Timeout | Frame::Gone) {}
+    while !matches!(next(ws, until), Frame::Timeout | Frame::Gone | Frame::TooBig) {}
     // What is left of the time after the connection went.
     let now = Instant::now();
     if now < until {

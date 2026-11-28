@@ -343,9 +343,8 @@ fn pair(url: &str) -> Result<Outcome, HandBack> {
     // JSON.stringify), with bun's HTML error page and status 500. Every
     // answer that may follow a claim is answered here. What goes back after
     // the request is a whole answer that shows that no comfy-ai daemon gave
-    // out a token (JSON that is not an object, an empty body, at a status
-    // below 500; anything to a path that is not a claim): the JavaScript
-    // asks again.
+    // out a token (anything but a JSON object at a status below 500, or to
+    // a path that is not a claim): the JavaScript asks again.
     let claim = address.path.starts_with("/pair/");
     let response = match net::get(&address, &address.path) {
         net::Get::Unreachable | net::Get::Unusual => return Err(HandBack),
@@ -357,16 +356,14 @@ fn pair(url: &str) -> Result<Outcome, HandBack> {
         net::Get::Answer(response) => response,
     };
     let status = response.status;
-    // res.json() reads what JSON.parse reads, and says this for all else;
-    // but it takes an empty body as null, skips a byte order mark and reads
-    // bytes that are not UTF-8 as U+FFFD (none of which a daemon sends).
+    // res.json() reads what JSON.parse reads (it also takes an empty body as
+    // null, skips a byte order mark and reads bytes that are not UTF-8 as
+    // U+FFFD, none of which a daemon sends); what it throws for the rest is
+    // in words that change with bun's version ("Failed to parse JSON" in
+    // 1.4.0, JavaScriptCore's "JSON Parse error: …" in 1.4.4 and 1.4.2).
     let text = String::from_utf8(response.body).ok().filter(|text| !text.is_empty() && !text.starts_with('\u{feff}'));
-    let mut body = match text.as_deref().map(json::parse) {
-        Some(None) => {
-            js_fallback::commit();
-            return Ok(Outcome::failed(red, "Failed to parse JSON"));
-        }
-        Some(Some(body @ Value::Obj(_))) => body,
+    let mut body = match text.as_deref().and_then(json::parse) {
+        Some(body @ Value::Obj(_)) => body,
         _ if claim && status >= 500 => {
             js_fallback::commit();
             return Ok(stopped("the daemon answered the pairing request with a server error that is not a JSON object"));
@@ -449,7 +446,10 @@ fn list(flag: Option<&str>) -> Result<Outcome, HandBack> {
                 net::close(&mut ws, Duration::from_millis(500));
                 return Ok(Outcome::out(&out?));
             }
-            Frame::Timeout => return Err(HandBack),
+            // bun 1.4.0's client drops the connection and the TypeScript
+            // waits for ever; 1.4.4's fires `error`, and it fails with
+            // `list failed`. The JavaScript asks again (read-only).
+            Frame::TooBig | Frame::Timeout => return Err(HandBack),
             // Nothing in the TypeScript listens for the end: it waits for
             // ever. So does this.
             Frame::Gone => loop {
@@ -555,9 +555,10 @@ fn eval(script: &str, named: Option<&str>) -> Result<Outcome, HandBack> {
     js_fallback::commit();
     net::send_text(&mut ws, frame(&[("type", "eval"), ("sessionId", &session.id), ("opId", &op_id), ("script", script)]));
     loop {
-        match net::next(&mut ws, deadline) {
-            Frame::Text(text) => {
-                let Some(msg) = daemon_message(&text) else { continue };
+        let frame = net::next(&mut ws, deadline);
+        match frame {
+            Frame::Text(ref text) => {
+                let Some(msg) = daemon_message(text) else { continue };
                 let ours = msg.get("opId").and_then(Value::as_str) == Some(op_id.as_str());
                 if is_type(&msg, "evalResult") && ours {
                     let outcome = eval_result(red, &msg);
@@ -576,8 +577,14 @@ fn eval(script: &str, named: Option<&str>) -> Result<Outcome, HandBack> {
                     });
                 }
             }
-            Frame::Gone => {
-                // Nothing listens for the end: the timer still runs.
+            Frame::Gone | Frame::TooBig => {
+                // Nothing listens for the end, nor for an `error` after the
+                // connection opened (bun 1.4.4 fires one for a message over
+                // its limit, 1.4.0 drops the connection): the timer still
+                // runs.
+                if matches!(frame, Frame::TooBig) {
+                    net::drop_connection(&mut ws);
+                }
                 let now = Instant::now();
                 if now < deadline {
                     std::thread::sleep(deadline - now);
