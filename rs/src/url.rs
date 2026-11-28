@@ -76,12 +76,15 @@ fn loopback_ipv4(host: &str) -> bool {
 }
 
 /// A path that fetch sends as it is written: no dot segment (also not
-/// percent-encoded), nothing it would encode.
+/// percent-encoded), nothing it would encode, and not two slashes at its
+/// start (bun's fetch sends `//pair/x` and `///pair/x` as `/pair/x`).
 pub fn plain_path(path: &str) -> bool {
-    path.split('/').all(|segment| {
-        let lower = segment.to_ascii_lowercase();
-        segment != "." && segment != ".." && !lower.contains("%2e")
-    }) && path.bytes().all(|b| b.is_ascii_alphanumeric() || b"/-._~%!$&'()*+,;=:".contains(&b))
+    !path.starts_with("//")
+        && path.split('/').all(|segment| {
+            let lower = segment.to_ascii_lowercase();
+            segment != "." && segment != ".." && !lower.contains("%2e")
+        })
+        && path.bytes().all(|b| b.is_ascii_alphanumeric() || b"/-._~%!$&'()*+,;=:".contains(&b))
         && percent_escapes_whole(path)
 }
 
@@ -136,7 +139,8 @@ mod tests {
         assert!(plain_path("/pair/abc-DEF_1"));
         assert!(plain_path(""));
         assert!(plain_path("/pair/a%20b"));
-        for bad in ["/pair/../x", "/pair/./x", "/pair/%2e%2E", "/pair/%zz", "/pair/%2", "/pair/a b", "/pair/é"] {
+        assert!(plain_path("/pair//x/"));
+        for bad in ["/pair/../x", "/pair/./x", "/pair/%2e%2E", "/pair/%zz", "/pair/%2", "/pair/a b", "/pair/é", "//pair/x", "///pair/x", "//"] {
             assert!(!plain_path(bad), "{bad}");
         }
     }

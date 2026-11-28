@@ -6,7 +6,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use crate::bun;
 use crate::js_fallback::{self, HandBack};
-use crate::json::{self, Value};
+use crate::json::{self, JsStr, Value};
 use crate::net::{self, Frame};
 use crate::state;
 use crate::url::{self, Address};
@@ -159,9 +159,9 @@ fn resolve_session(named: Option<&str>) -> Result<Result<Session, String>, HandB
         Some(id) => id.to_string(),
         None => match state.get("sessionId") {
             None | Some(Value::Null) | Some(Value::Bool(false)) => return Ok(Err(NO_SESSION.to_string())),
-            Some(Value::Str(s)) if s.text.is_empty() && !s.lone => return Ok(Err(NO_SESSION.to_string())),
+            Some(Value::Str(s)) if s.text.is_empty() => return Ok(Err(NO_SESSION.to_string())),
             Some(Value::Num(n)) if *n == 0.0 || n.is_nan() => return Ok(Err(NO_SESSION.to_string())),
-            Some(Value::Str(s)) if !s.lone => s.text.clone(),
+            Some(Value::Str(s)) if s.lone.is_none() => s.text.clone(),
             Some(_) => return Err(HandBack),
         },
     };
@@ -337,54 +337,74 @@ fn pair(url: &str) -> Result<Outcome, HandBack> {
     // The claim cannot be taken back: whatever would keep the state from
     // being written goes back before it.
     can_write(&path)?;
-    // From here on the daemon may have given out a token. The answers it
-    // gives (JSON, with a length) are all answered here; a server that
-    // answers otherwise is not a comfy-ai daemon, and the JavaScript asks
-    // it again (see the ledger).
+    // A comfy-ai daemon gives out a token for GET /pair/<code> and answers
+    // with a JSON object (Response.json, with a length), or, where its
+    // handler throws after the claim (a title too deep for its
+    // JSON.stringify), with bun's HTML error page and status 500. Every
+    // answer that may follow a claim is answered here. What goes back after
+    // the request is a whole answer that shows that no comfy-ai daemon gave
+    // out a token (JSON that is not an object, an empty body, at a status
+    // below 500; anything to a path that is not a claim): the JavaScript
+    // asks again.
+    let claim = address.path.starts_with("/pair/");
     let response = match net::get(&address, &address.path) {
-        net::Get::Answer(response) => response,
         net::Get::Unreachable | net::Get::Unusual => return Err(HandBack),
+        net::Get::Broken if claim => {
+            js_fallback::commit();
+            return Ok(stopped("the connection to the daemon broke before its answer to the pairing request was complete"));
+        }
+        net::Get::Broken => return Err(HandBack),
+        net::Get::Answer(response) => response,
     };
-    let text = String::from_utf8(response.body).map_err(|_| HandBack)?;
-    if text.starts_with('\u{feff}') {
-        return Err(HandBack);
-    }
-    let body = json::parse(&text).ok_or(HandBack)?;
-    if !matches!(body, Value::Obj(_)) {
-        return Err(HandBack);
-    }
-    let ok = (200..300).contains(&response.status);
-    if !ok || !body.get("ok").is_some_and(Value::truthy) {
+    let status = response.status;
+    // res.json() reads what JSON.parse reads, and says this for all else;
+    // but it takes an empty body as null, skips a byte order mark and reads
+    // bytes that are not UTF-8 as U+FFFD (none of which a daemon sends).
+    let text = String::from_utf8(response.body).ok().filter(|text| !text.is_empty() && !text.starts_with('\u{feff}'));
+    let mut body = match text.as_deref().map(json::parse) {
+        Some(None) => {
+            js_fallback::commit();
+            return Ok(Outcome::failed(red, "Failed to parse JSON"));
+        }
+        Some(Some(body @ Value::Obj(_))) => body,
+        _ if claim && status >= 500 => {
+            js_fallback::commit();
+            return Ok(stopped("the daemon answered the pairing request with a server error that is not a JSON object"));
+        }
+        _ => return Err(HandBack),
+    };
+    if !(200..300).contains(&status) || !body.get("ok").is_some_and(Value::truthy) {
+        // No token was given out: a hand-back only asks again.
         let reason = match body.get("error") {
             Some(error) => json::js_string(error).ok_or(HandBack)?,
-            None => format!("HTTP {}", response.status),
+            None => format!("HTTP {status}"),
         };
         return Ok(Outcome::failed(red, &format!("pairing failed: {reason}")));
     }
     js_fallback::commit();
     let daemon_url = address.origin();
-    let mut fields: Vec<(String, Value)> = Vec::new();
-    let str_value = |text: &str| Value::Str(json::JsStr { text: text.to_string(), lone: false });
-    if let Some(v) = body.get("sessionId") {
-        fields.push(("sessionId".into(), v.clone()));
-    }
-    if let Some(v) = body.get("token") {
-        fields.push(("token".into(), v.clone()));
-    }
-    fields.push(("daemonUrl".into(), str_value(&daemon_url)));
-    if let Some(v) = body.get("title") {
-        fields.push(("title".into(), v.clone()));
-    }
-    fields.push(("pairedAt".into(), Value::Num(now_ms())));
-    let name = match body.get("title") {
+    let (session_id, token, title) = (body.take("sessionId"), body.take("token"), body.take("title"));
+    let name = match &title {
         Some(title) if *title != Value::Null => json::js_string(title),
-        _ => match body.get("sessionId") {
+        _ => match &session_id {
             Some(id) => json::js_string(id),
             None => Some("undefined".to_string()),
         },
     };
+    let mut fields: Vec<(JsStr, Value)> = Vec::new();
+    if let Some(v) = session_id {
+        fields.push((JsStr::plain("sessionId"), v));
+    }
+    if let Some(v) = token {
+        fields.push((JsStr::plain("token"), v));
+    }
+    fields.push((JsStr::plain("daemonUrl"), Value::Str(JsStr::plain(daemon_url))));
+    if let Some(v) = title {
+        fields.push((JsStr::plain("title"), v));
+    }
+    fields.push((JsStr::plain("pairedAt"), Value::Num(now_ms())));
     let (Some(text), Some(name)) = (json::pretty(&Value::Obj(fields), 0), name) else {
-        return Ok(stopped("the daemon paired this session with values that are not plain text or numbers"));
+        return Ok(stopped(&format!("the daemon paired this session with a value nested deeper than {} levels", json::MAX_NEST)));
     };
     if write_state(&path, &format!("{text}\n")).is_err() {
         return Ok(stopped(&format!("the session was paired, but {} could not be written", path.display())));
@@ -459,7 +479,7 @@ fn sessions_text(msg: &Value) -> Result<String, HandBack> {
         };
         let age = match s.get("openedAt") {
             None => "NaN".to_string(),
-            Some(Value::Num(opened)) => to_fixed_0((now_ms() - opened) / 1000.0).ok_or(HandBack)?,
+            Some(Value::Num(opened)) => to_fixed_0((now_ms() - opened) / 1000.0),
             Some(_) => return Err(HandBack),
         };
         out.push_str(&format!("{id}  {title}  +{age}s\n"));
@@ -468,17 +488,17 @@ fn sessions_text(msg: &Value) -> Result<String, HandBack> {
 }
 
 /// Number.prototype.toFixed(0).
-fn to_fixed_0(x: f64) -> Option<String> {
+fn to_fixed_0(x: f64) -> String {
     if x.is_nan() {
-        return Some("NaN".into());
+        return "NaN".into();
     }
     let (sign, x) = if x < 0.0 { ("-", -x) } else { ("", x) };
     if x >= 1e21 {
-        return json::number_text(if sign.is_empty() { x } else { -x });
+        return format!("{sign}{}", json::number_text(x));
     }
     let whole = x.floor();
     let n = if x - whole >= 0.5 { whole + 1.0 } else { whole };
-    Some(format!("{sign}{}", n as u128))
+    format!("{sign}{}", n as u128)
 }
 
 // ───────────────────────────── send, kill ─────────────────────────────
@@ -552,7 +572,7 @@ fn eval(script: &str, named: Option<&str>) -> Result<Outcome, HandBack> {
                     };
                     return Ok(match message {
                         Some(message) => Outcome::failed(red, &message),
-                        None => stopped("the daemon answered the eval with an error that is not text"),
+                        None => stopped(&format!("the daemon answered the eval with an error message nested deeper than {} levels", json::MAX_NEST)),
                     });
                 }
             }
@@ -582,14 +602,9 @@ fn eval_result(red: bool, msg: &Value) -> Outcome {
         }
     }
     match exit_status(msg.get("exitCode")) {
-        Some(Ok(code)) => outcome.code = code,
-        Some(Err(message)) => {
+        Ok(code) => outcome.code = code,
+        Err(message) => {
             outcome.stderr.extend_from_slice(bun::error_line(red, &format!("error: {message}")).as_bytes());
-            outcome.code = 1;
-        }
-        None => {
-            let mut stop = stopped("the tab answered the eval with an exit code this build cannot read");
-            outcome.stderr.append(&mut stop.stderr);
             outcome.code = 1;
         }
     }
@@ -597,24 +612,19 @@ fn eval_result(red: bool, msg: &Value) -> Outcome {
 }
 
 /// What process.exit(code) does under bun with a code from JSON: the exit
-/// status, or the message of the error it throws; `None` where that is not
-/// known. A string that is not empty is taken as Number() reads it, unless
-/// that is NaN.
-fn exit_status(code: Option<&Value>) -> Option<Result<i32, String>> {
+/// status, or the message of the error it throws. A string that is not
+/// empty is taken as Number() reads it, unless that is NaN.
+fn exit_status(code: Option<&Value>) -> Result<i32, String> {
     const MAX: f64 = 9_007_199_254_740_991.0;
-    if let Some(Value::Str(s)) = code {
-        if s.lone {
-            return None;
-        }
-        if let Some(n) = string_to_number(&s.text).filter(|n| !s.text.is_empty() && !n.is_nan()) {
-            return exit_status(Some(&Value::Num(n)));
-        }
-        // inspect() of the string, as far as its quoting is plain.
-        let simple = s.text.len() <= 25 && s.text.bytes().all(|b| (b' '..=b'~').contains(&b) && b != b'\\' && b != b'\'' && b != b'"' && b != b'`');
-        return simple.then(|| Err(format!("The \"code\" argument must be of type number. Received type string ('{}')", s.text)));
-    }
-    Some(match code {
+    match code {
         None | Some(Value::Null) => Ok(0),
+        Some(Value::Str(s)) => {
+            let n = string_to_number(&s.text);
+            if s.text.is_empty() || n.is_nan() {
+                return Err(format!("The \"code\" argument must be of type number. Received type string ({})", inspect_string(s)));
+            }
+            exit_status(Some(&Value::Num(n)))
+        }
         Some(Value::Num(n)) if n.is_finite() && n.fract() == 0.0 && n.abs() <= MAX => {
             let n = *n as i64;
             // The status a parent sees: the low byte on Unix; on Windows
@@ -622,35 +632,46 @@ fn exit_status(code: Option<&Value>) -> Option<Result<i32, String>> {
             Ok(if cfg!(windows) { n as i32 } else { n.rem_euclid(256) as i32 })
         }
         Some(Value::Num(n)) if n.is_finite() && n.fract() == 0.0 => {
-            Err(format!("The value of \"code\" is out of range. It must be >= -9007199254740991 && <= 9007199254740991. Received {}", separated(&json::number_text(*n)?)))
+            Err(format!("The value of \"code\" is out of range. It must be >= -9007199254740991 && <= 9007199254740991. Received {}", separated(&json::number_text(*n))))
         }
-        Some(Value::Num(n)) => Err(format!("The value of \"code\" is out of range. It must be an integer. Received {}", json::number_text(*n)?)),
+        Some(Value::Num(n)) => Err(format!("The value of \"code\" is out of range. It must be an integer. Received {}", json::number_text(*n))),
         Some(Value::Bool(b)) => Err(format!("The \"code\" argument must be of type number. Received type boolean ({b})")),
         Some(Value::Obj(_)) => Err("The \"code\" argument must be of type number. Received an instance of Object".into()),
         Some(Value::Arr(_)) => Err("The \"code\" argument must be of type number. Received an instance of Array".into()),
-        Some(Value::Str(_)) => return None,
-    })
+    }
 }
 
-/// Number(text) for a string: JavaScript's StringToNumber.
-fn string_to_number(text: &str) -> Option<f64> {
+/// A string as bun writes it in "Received type string (…)": as it is,
+/// control characters and all, in single quotes; where it holds a single
+/// quote, in double quotes with `"` written `\"`. One longer than 28 UTF-16
+/// code units is cut to 25 and `...` added (half of a pair cut off is
+/// written as U+FFFD, as a lone surrogate is).
+fn inspect_string(s: &JsStr) -> String {
+    let quote = if s.text.contains('\'') { '"' } else { '\'' };
+    let units: Vec<u16> = s.text.encode_utf16().collect();
+    let (shown, more) = if units.len() > 28 { (String::from_utf16_lossy(&units[..25]), "...") } else { (s.text.clone(), "") };
+    let shown = if quote == '"' { shown.replace('"', "\\\"") } else { shown };
+    format!("{quote}{shown}{more}{quote}")
+}
+
+/// Number(text) for a string: JavaScript's StringToNumber, as
+/// JavaScriptCore computes it.
+fn string_to_number(text: &str) -> f64 {
     let t = json::js_trim(text);
     if t.is_empty() {
-        return Some(0.0);
+        return 0.0;
     }
     match t {
-        "Infinity" | "+Infinity" => return Some(f64::INFINITY),
-        "-Infinity" => return Some(f64::NEG_INFINITY),
+        "Infinity" | "+Infinity" => return f64::INFINITY,
+        "-Infinity" => return f64::NEG_INFINITY,
         _ => {}
     }
     for (prefix, radix) in [("0x", 16), ("0X", 16), ("0o", 8), ("0O", 8), ("0b", 2), ("0B", 2)] {
         if let Some(digits) = t.strip_prefix(prefix) {
             if digits.is_empty() || !digits.chars().all(|c| c.is_digit(radix)) {
-                return Some(f64::NAN);
+                return f64::NAN;
             }
-            // Exact while it fits; beyond that, rounding would have to be
-            // JavaScript's.
-            return u64::from_str_radix(digits, radix).ok().filter(|n| *n < (1 << 53)).map(|n| n as f64);
+            return radix_number(digits, radix);
         }
     }
     let unsigned = t.strip_prefix(['+', '-']).unwrap_or(t);
@@ -665,9 +686,38 @@ fn string_to_number(text: &str) -> Option<f64> {
         !e.is_empty() && e.bytes().all(|b| b.is_ascii_digit())
     });
     if !digits_ok || !exponent_ok {
-        return Some(f64::NAN);
+        return f64::NAN;
     }
-    t.parse::<f64>().ok()
+    // Rust rounds a decimal to the nearest double, as JavaScriptCore does.
+    t.parse::<f64>().unwrap_or(f64::NAN)
+}
+
+/// The digits after 0x, 0o or 0b as JavaScriptCore reads them: digit by
+/// digit in doubles, and where that reaches 2^53, again from the last digit
+/// on (its parseIntOverflow), which rounds as it goes.
+fn radix_number(digits: &str, radix: u32) -> f64 {
+    let r = f64::from(radix);
+    let digit = |c: char| f64::from(c.to_digit(radix).unwrap_or(0));
+    let mut number = 0.0;
+    for c in digits.chars() {
+        number = number * r + digit(c);
+    }
+    if number < 9_007_199_254_740_992.0 {
+        return number;
+    }
+    let mut number = 0.0;
+    let mut multiplier = 1.0;
+    for c in digits.chars().rev() {
+        if multiplier == f64::INFINITY {
+            if c != '0' {
+                return f64::INFINITY;
+            }
+        } else {
+            number += digit(c) * multiplier;
+        }
+        multiplier *= r;
+    }
+    number
 }
 
 /// node's addNumericalSeparator.
@@ -708,44 +758,102 @@ mod tests {
 
     #[test]
     fn javascript_numbers() {
-        assert_eq!(to_fixed_0(1.5).as_deref(), Some("2"));
-        assert_eq!(to_fixed_0(2.4999).as_deref(), Some("2"));
-        assert_eq!(to_fixed_0(-0.4).as_deref(), Some("-0"));
-        assert_eq!(to_fixed_0(-0.0).as_deref(), Some("0"));
-        assert_eq!(to_fixed_0(-1.5).as_deref(), Some("-2"));
-        assert_eq!(to_fixed_0(f64::NAN).as_deref(), Some("NaN"));
-        assert_eq!(to_fixed_0(1e21).as_deref(), Some("1e+21"));
+        assert_eq!(to_fixed_0(1.5), "2");
+        assert_eq!(to_fixed_0(2.4999), "2");
+        assert_eq!(to_fixed_0(-0.4), "-0");
+        assert_eq!(to_fixed_0(-0.0), "0");
+        assert_eq!(to_fixed_0(-1.5), "-2");
+        assert_eq!(to_fixed_0(f64::NAN), "NaN");
+        assert_eq!(to_fixed_0(1e21), "1e+21");
+        assert_eq!(to_fixed_0(-1e300), "-1e+300");
         assert_eq!(separated("1e+300"), "1e+_300");
         assert_eq!(separated("1e+21"), "1e_+21");
         assert_eq!(separated("9007199254740992"), "9_007_199_254_740_992");
+        assert_eq!(separated("1.2379400392853803e+27"), "1_.23_794_003_928_538_03e_+27");
+        assert_eq!(separated("1.7976931348623157e+308"), "1._797_693_134_862_315_7e+_308");
         assert_eq!(separated("-1234"), "-1_234");
         assert_eq!(separated("123"), "123");
         if cfg!(unix) {
-            assert_eq!(exit_status(Some(&Value::Num(300.0))), Some(Ok(44)));
-            assert_eq!(exit_status(Some(&Value::Num(-255.0))), Some(Ok(1)));
+            assert_eq!(exit_status(Some(&Value::Num(300.0))), Ok(44));
+            assert_eq!(exit_status(Some(&Value::Num(-255.0))), Ok(1));
         }
-        assert_eq!(exit_status(Some(&Value::Num(1e21))), Some(Err("The value of \"code\" is out of range. It must be >= -9007199254740991 && <= 9007199254740991. Received 1e_+21".into())));
-        assert_eq!(exit_status(Some(&Value::Num(f64::INFINITY))), Some(Err("The value of \"code\" is out of range. It must be an integer. Received Infinity".into())));
+        assert_eq!(exit_status(Some(&Value::Num(1e21))), Err("The value of \"code\" is out of range. It must be >= -9007199254740991 && <= 9007199254740991. Received 1e_+21".into()));
+        assert_eq!(exit_status(Some(&Value::Num(f64::INFINITY))), Err("The value of \"code\" is out of range. It must be an integer. Received Infinity".into()));
+        assert_eq!(exit_status(Some(&Value::Num(0.1 + 0.2))), Err("The value of \"code\" is out of range. It must be an integer. Received 0.30000000000000004".into()));
+        assert_eq!(exit_status(Some(&Value::Num("1459077941253781.25".parse().unwrap()))), Err("The value of \"code\" is out of range. It must be an integer. Received 1459077941253781.2".into()));
     }
 
+    /// bun 1.4.0's messages for these, read off `process.exit(<string>)`.
     #[test]
     fn string_exit_codes_as_bun_takes_them() {
-        let code = |text: &str| exit_status(Some(&Value::Str(json::JsStr { text: text.into(), lone: false })));
+        let code = |text: &str| exit_status(Some(&Value::Str(JsStr::plain(text))));
+        let not_a_number = |shown: &str| Err(format!("The \"code\" argument must be of type number. Received type string ({shown})"));
+        let out_of_range = |shown: &str| Err(format!("The value of \"code\" is out of range. It must be >= -9007199254740991 && <= 9007199254740991. Received {shown}"));
         if cfg!(unix) {
-            for (text, status) in [("3", 3), ("  ", 0), ("1e3", 232), ("0b11", 3), ("-0", 0), ("+5", 5), ("0o7", 7), (" -2 ", 254), ("1.0e0", 1), ("0x10", 16), ("1.", 1), (".5e1", 5)] {
-                assert_eq!(code(text), Some(Ok(status)), "{text:?}");
+            for (text, status) in [("3", 3), ("  ", 0), ("1e3", 232), ("0b11", 3), ("-0", 0), ("+5", 5), ("0o7", 7), (" -2 ", 254), ("1.0e0", 1), ("0x10", 16), ("1.", 1), (".5e1", 5), (" 0x10 ", 16), ("\u{a0}5", 5), ("0x1fffffffffffff", 255)] {
+                assert_eq!(code(text), Ok(status), "{text:?}");
             }
         }
-        assert_eq!(code(""), Some(Err("The \"code\" argument must be of type number. Received type string ('')".into())));
-        assert_eq!(code("5px"), Some(Err("The \"code\" argument must be of type number. Received type string ('5px')".into())));
-        assert_eq!(code("1_000"), Some(Err("The \"code\" argument must be of type number. Received type string ('1_000')".into())));
-        assert_eq!(code("1.5"), Some(Err("The value of \"code\" is out of range. It must be an integer. Received 1.5".into())));
-        assert_eq!(code("Infinity"), Some(Err("The value of \"code\" is out of range. It must be an integer. Received Infinity".into())));
-        assert_eq!(code("1e21"), Some(Err("The value of \"code\" is out of range. It must be >= -9007199254740991 && <= 9007199254740991. Received 1e_+21".into())));
-        assert_eq!(code("it's"), None);
-        assert_eq!(code("abcdefghijklmnopqrstuvwxyz0123456789"), None);
-        assert_eq!(code("inf"), Some(Err("The \"code\" argument must be of type number. Received type string ('inf')".into())));
-        assert_eq!(code("0x"), Some(Err("The \"code\" argument must be of type number. Received type string ('0x')".into())));
+        let fourteen = "😀".repeat(14);
+        let fifteen = "😀".repeat(15);
+        let fourteen_shown = format!("'{fourteen}'");
+        let fifteen_shown = format!("'{}\u{FFFD}...'", "😀".repeat(12));
+        for (text, shown) in [
+            ("", "''"),
+            ("5px", "'5px'"),
+            ("1_000", "'1_000'"),
+            ("inf", "'inf'"),
+            ("0x", "'0x'"),
+            ("-0x5", "'-0x5'"),
+            ("+0x5", "'+0x5'"),
+            ("e5", "'e5'"),
+            (".", "'.'"),
+            ("é", "'é'"),
+            ("\u{180e}5", "'\u{180e}5'"),
+            ("5\u{180e}", "'5\u{180e}'"),
+            ("a\tb", "'a\tb'"),
+            ("new\nline", "'new\nline'"),
+            ("\u{0}", "'\u{0}'"),
+            ("\u{1b}[31m", "'\u{1b}[31m'"),
+            ("back\\slash", "'back\\slash'"),
+            ("a`b", "'a`b'"),
+            ("say \"hi\"", "'say \"hi\"'"),
+            ("\"\\", "'\"\\'"),
+            ("it's", "\"it's\""),
+            ("'", "\"'\""),
+            ("\"'", "\"\\\"'\""),
+            ("'\"`", "\"'\\\"`\""),
+            ("\\'", "\"\\'\""),
+            ("'\t\\x", "\"'\t\\x\""),
+            ("abcdefghijklmnopqrstuvwxyz01", "'abcdefghijklmnopqrstuvwxyz01'"),
+            ("abcdefghijklmnopqrstuvwxyz012", "'abcdefghijklmnopqrstuvwxy...'"),
+            ("aaaaaaaaaaaaaaaaaaaaaaaaaaaaa'", "\"aaaaaaaaaaaaaaaaaaaaaaaaa...\""),
+            ("aaaaaaaaaaaaaaaaaaaaaaaa\"aaaa'", "\"aaaaaaaaaaaaaaaaaaaaaaaa\\\"...\""),
+            (&fourteen, &fourteen_shown),
+            (&fifteen, &fifteen_shown),
+        ] {
+            assert_eq!(code(text), not_a_number(shown), "{text:?}");
+        }
+        let lone = json::parse("\"x\\udfffy\"").unwrap();
+        assert_eq!(exit_status(Some(&lone)), not_a_number("'x\u{FFFD}y'"));
+        let two_to_53 = format!("0b1{}", "0".repeat(53));
+        for (text, shown) in [
+            ("0x20000000000000", "9_007_199_254_740_992"),
+            (&two_to_53, "9_007_199_254_740_992"),
+            ("0x20000000000001", "9_007_199_254_740_992"),
+            ("0x20000000000003", "9_007_199_254_740_996"),
+            ("0xfffffffffffffffff", "295_147_905_179_352_830_000"),
+            ("0o777777777777777777777777777777", "1_.23_794_003_928_538_03e_+27"),
+            ("18446744073709551617", "18_446_744_073_709_552_000"),
+            ("1e21", "1e_+21"),
+        ] {
+            assert_eq!(code(text), out_of_range(shown), "{text:?}");
+        }
+        let integer = |shown: &str| Err(format!("The value of \"code\" is out of range. It must be an integer. Received {shown}"));
+        for (text, shown) in [("1.5", "1.5"), ("Infinity", "Infinity"), ("1e1000", "Infinity"), ("-1e1000", "-Infinity"), ("0.30000000000000004", "0.30000000000000004"), ("1.0000000000000002", "1.0000000000000002")] {
+            assert_eq!(code(text), integer(shown), "{text:?}");
+        }
+        assert_eq!(code(&format!("0x{}", "f".repeat(300))), integer("Infinity"));
     }
 
     #[test]

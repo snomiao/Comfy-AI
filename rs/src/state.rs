@@ -92,7 +92,7 @@ pub fn normalize_posix(path: &str) -> String {
 
 /// `readState()`: what `Bun.file(path).json()` gives, `{}` for a file that
 /// is missing or not JSON. Bun's reader takes exactly what JSON.parse takes,
-/// after a byte order mark.
+/// after a byte order mark, at any depth.
 pub fn read() -> Result<Value, HandBack> {
     let path = path()?;
     let bytes = match fs::metadata(&path) {
@@ -118,7 +118,7 @@ pub fn read() -> Result<Value, HandBack> {
 pub fn text_field(state: &Value, key: &str) -> Result<Option<String>, HandBack> {
     match state.get(key) {
         None | Some(Value::Null) => Ok(None),
-        Some(Value::Str(s)) if !s.lone => Ok(Some(s.text.clone())),
+        Some(Value::Str(s)) if s.lone.is_none() => Ok(Some(s.text.clone())),
         Some(_) => Err(HandBack),
     }
 }

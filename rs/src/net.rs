@@ -7,7 +7,7 @@ use std::net::TcpStream;
 use std::time::{Duration, Instant};
 
 use tungstenite::protocol::frame::coding::CloseCode;
-use tungstenite::protocol::CloseFrame;
+use tungstenite::protocol::{CloseFrame, WebSocketConfig};
 use tungstenite::{Message, WebSocket};
 
 use crate::url::Address;
@@ -19,17 +19,23 @@ pub struct Response {
 }
 
 pub enum Get {
-    /// Nothing reached the server: no connection.
+    /// Nothing reached the server: no connection, or the request could not
+    /// be sent whole.
     Unreachable,
-    /// A response this port reads as bun would.
+    /// A whole response this port reads as bun would.
     Answer(Response),
-    /// Anything else after the request was sent: a redirect (fetch follows
-    /// it), an encoded or truncated body, a connection that broke.
+    /// A whole response fetch() treats otherwise: a redirect (fetch follows
+    /// it), a status without a body, an encoded or chunked body, two
+    /// lengths, or bytes that are not HTTP.
     Unusual,
+    /// The request was sent, and the connection ended or failed before the
+    /// whole response had come.
+    Broken,
 }
 
 /// GET `path` from the server at `address`, with the connection closed after
-/// the answer.
+/// the answer. The answer ends at its Content-Length, or else where the
+/// server closes the connection.
 pub fn get(address: &Address, path: &str) -> Get {
     let Ok(mut stream) = TcpStream::connect((address.host.as_str(), address.port_or_default())) else {
         return Get::Unreachable;
@@ -40,58 +46,81 @@ pub fn get(address: &Address, path: &str) -> Get {
     };
     let target = if path.is_empty() { "/" } else { path };
     let request = format!("GET {target} HTTP/1.1\r\nHost: {host}\r\nAccept: */*\r\nConnection: close\r\n\r\n");
+    // A request that did not go out whole cannot have been answered.
     if stream.write_all(request.as_bytes()).is_err() {
-        return Get::Unusual;
+        return Get::Unreachable;
     }
     let mut raw = Vec::new();
-    let mut chunk = [0u8; 8192];
+    let mut chunk = vec![0u8; 64 * 1024];
+    let mut head: Option<(usize, u16, Option<usize>)> = None;
     loop {
+        if head.is_none() {
+            match parse_head(&raw) {
+                Head::Partial => {}
+                Head::Unusual => return Get::Unusual,
+                Head::Complete { size, status, length } => head = Some((size, status, length)),
+            }
+        }
+        if let Some((size, status, Some(length))) = head {
+            if raw.len() >= size + length {
+                raw.truncate(size + length);
+                raw.drain(..size);
+                return Get::Answer(Response { status, body: raw });
+            }
+        }
         match stream.read(&mut chunk) {
             Ok(0) => break,
-            Ok(n) => {
-                raw.extend_from_slice(&chunk[..n]);
-                if raw.len() > 1 << 20 {
-                    return Get::Unusual;
-                }
-            }
+            Ok(n) => raw.extend_from_slice(&chunk[..n]),
             Err(err) if err.kind() == ErrorKind::Interrupted => {}
-            Err(_) => return Get::Unusual,
+            Err(_) => return Get::Broken,
         }
     }
-    parse_response(&raw).map_or(Get::Unusual, Get::Answer)
+    match head {
+        Some((size, status, None)) => {
+            raw.drain(..size);
+            Get::Answer(Response { status, body: raw })
+        }
+        // Short of its length, or of the end of its head.
+        _ => Get::Broken,
+    }
 }
 
-fn parse_response(raw: &[u8]) -> Option<Response> {
+enum Head {
+    Partial,
+    Unusual,
+    Complete { size: usize, status: u16, length: Option<usize> },
+}
+
+fn parse_head(raw: &[u8]) -> Head {
     let mut headers = [httparse::EMPTY_HEADER; 64];
     let mut response = httparse::Response::new(&mut headers);
-    let httparse::Status::Complete(head) = response.parse(raw).ok()? else { return None };
-    let status = response.code?;
-    if !matches!(status, 200..=299 | 400..=599) {
-        return None;
+    let size = match response.parse(raw) {
+        Ok(httparse::Status::Complete(size)) => size,
+        Ok(httparse::Status::Partial) => return Head::Partial,
+        Err(_) => return Head::Unusual,
+    };
+    let Some(status) = response.code else { return Head::Unusual };
+    if !matches!(status, 200..=203 | 206..=299 | 400..=599) {
+        return Head::Unusual;
     }
     let mut length = None;
     for header in response.headers.iter() {
         let name = header.name.to_ascii_lowercase();
-        let value = std::str::from_utf8(header.value).ok()?.trim();
+        let Ok(value) = std::str::from_utf8(header.value) else { return Head::Unusual };
         match name.as_str() {
             "content-length" => {
+                let Ok(n) = value.trim().parse::<usize>() else { return Head::Unusual };
                 if length.is_some() {
-                    return None;
+                    return Head::Unusual;
                 }
-                length = Some(value.parse::<usize>().ok()?);
+                length = Some(n);
             }
             // fetch decodes these; nothing here does.
-            "transfer-encoding" | "content-encoding" => return None,
+            "transfer-encoding" | "content-encoding" => return Head::Unusual,
             _ => {}
         }
     }
-    let body = &raw[head..];
-    let body = match length {
-        Some(n) if body.len() == n => body,
-        Some(_) => return None,
-        None => body,
-    };
-    Some(Response { status, body: body.to_vec() })
+    Head::Complete { size, status, length }
 }
 
 pub type Ws = WebSocket<TcpStream>;
@@ -101,9 +130,15 @@ pub type Ws = WebSocket<TcpStream>;
 pub fn connect(address: &Address, url: &str) -> Option<Ws> {
     let stream = TcpStream::connect((address.host.as_str(), address.port_or_default())).ok()?;
     let _ = stream.set_nodelay(true);
-    let (ws, _) = tungstenite::client::client(url, stream).ok()?;
+    let config = WebSocketConfig::default().max_message_size(Some(BUN_MAX_MESSAGE)).max_frame_size(Some(BUN_MAX_MESSAGE));
+    let (ws, _) = tungstenite::client::client_with_config(url, stream, Some(config)).ok()?;
     Some(ws)
 }
+
+/// The largest message bun's WebSocket client takes (bun 1.4.0): 128 MiB.
+/// Above it, bun drops the connection without a close frame (its own close
+/// event says 1009 "Message too big"), and fires no `error`.
+const BUN_MAX_MESSAGE: usize = 128 << 20;
 
 pub fn send_text(ws: &mut Ws, text: String) -> bool {
     ws.send(Message::text(text)).is_ok()
@@ -143,6 +178,12 @@ pub fn next(ws: &mut Ws, until: Instant) -> Frame {
                 let _ = ws.flush();
             }
             Err(tungstenite::Error::Io(err)) if err.kind() == ErrorKind::Interrupted => {}
+            Err(tungstenite::Error::Capacity(_)) => {
+                // As bun's client does with a message over its limit: it
+                // drops the connection, with no close frame.
+                let _ = ws.get_mut().shutdown(std::net::Shutdown::Both);
+                return Frame::Gone;
+            }
             Err(_) => return Frame::Gone,
         }
     }
