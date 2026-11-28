@@ -7,12 +7,22 @@ use std::io::{ErrorKind, IsTerminal};
 use std::path::{Path, PathBuf};
 
 use crate::js_fallback::HandBack;
+use crate::json::{self, Value};
 
 /// Hands back what bun would answer differently from a plain run of the
-/// program: variables meant for bun itself, `.env` files it would load,
-/// bunfig.toml, and a package.json, tsconfig.json or jsconfig.json in the
-/// current directory or above it that bun would complain about.
+/// program: variables meant for bun itself, NO_COLOR and FORCE_COLOR
+/// together, `.env` files it would load, bunfig.toml, and a package.json,
+/// tsconfig.json or jsconfig.json in the current directory or above it that
+/// bun would complain about.
 pub fn startup() -> Result<(), HandBack> {
+    // The bundle imports node's assert, whose colour check makes bun print
+    // `(node:<pid>) Warning: The 'NO_COLOR' env is ignored due to the
+    // 'FORCE_COLOR' env being set.` (bun 1.4.0: NO_COLOR not empty and
+    // FORCE_COLOR "", 1, 2, 3 or true). Both set, whatever their values,
+    // go back.
+    if std::env::var_os("NO_COLOR").is_some() && std::env::var_os("FORCE_COLOR").is_some() {
+        return Err(HandBack);
+    }
     for (name, _) in std::env::vars_os() {
         let Some(name) = name.to_str() else { return Err(HandBack) };
         let upper = name.to_ascii_uppercase();
@@ -45,7 +55,7 @@ pub fn startup() -> Result<(), HandBack> {
     for dir in cwd.ancestors() {
         for name in ["package.json", "tsconfig.json", "jsconfig.json"] {
             let file = dir.join(name);
-            if exists(&file)? && !quiet_for_bun(&file, name == "package.json") {
+            if exists(&file)? && !quiet_for_bun(&file, name) {
                 return Err(HandBack);
             }
         }
@@ -62,15 +72,27 @@ fn exists(path: &Path) -> Result<bool, HandBack> {
     }
 }
 
-/// A file bun reads without a word: strict JSON (bun takes more, but says
-/// nothing about what JSON.parse takes too), and for a package.json no field
-/// that bun checks and warns about ("type" other than "module" or "commonjs",
-/// "exports" and "imports" of any shape).
-fn quiet_for_bun(file: &Path, package: bool) -> bool {
+/// A file bun reads without a word, by what bun 1.4.0 was seen to warn
+/// about, and narrower where that was not tried: strict JSON (bun reads
+/// comments and trailing commas too, but says nothing about what JSON.parse
+/// takes) with no key twice in any object (bun warns about that), and
+/// - in a package.json: no "type" other than "module" or "commonjs", no
+///   "exports" or "imports" of any shape, and a "browser" object only of
+///   strings and booleans;
+/// - in a tsconfig.json or jsconfig.json: no "extends" (bun reads that file
+///   too), and in compilerOptions a jsxFactory and jsxFragmentFactory that
+///   are dotted names, an importsNotUsedAsValues of remove, preserve or
+///   error, and paths an object of arrays of strings with at most one `*`
+///   in each pattern and substitution, every substitution relative (./ or
+///   ../) unless baseUrl is a string.
+fn quiet_for_bun(file: &Path, name: &str) -> bool {
     let Ok(bytes) = fs::read(file) else { return false };
     let Ok(text) = String::from_utf8(bytes) else { return false };
-    let Some(value) = crate::json::parse(&text) else { return false };
-    if package {
+    let Some((value, twice)) = json::parse_noting_duplicates(&text) else { return false };
+    if twice {
+        return false;
+    }
+    if name == "package.json" {
         if let Some(kind) = value.get("type") {
             if !matches!(kind.as_str(), Some("module" | "commonjs")) {
                 return false;
@@ -79,8 +101,55 @@ fn quiet_for_bun(file: &Path, package: bool) -> bool {
         if value.has("exports") || value.has("imports") {
             return false;
         }
+        if let Some(Value::Obj(mappings)) = value.get("browser") {
+            if !mappings.iter().all(|(_, v)| matches!(v, Value::Str(_) | Value::Bool(_))) {
+                return false;
+            }
+        }
+        return true;
+    }
+    if value.has("extends") {
+        return false;
+    }
+    let Some(options @ Value::Obj(_)) = value.get("compilerOptions") else { return true };
+    for key in ["jsxFactory", "jsxFragmentFactory"] {
+        if let Some(v) = options.get(key) {
+            if !v.as_str().is_some_and(dotted_name) {
+                return false;
+            }
+        }
+    }
+    if let Some(v) = options.get("importsNotUsedAsValues") {
+        if !matches!(v.as_str(), Some("remove" | "preserve" | "error")) {
+            return false;
+        }
+    }
+    if let Some(paths) = options.get("paths") {
+        let Value::Obj(patterns) = paths else { return false };
+        let base_url = matches!(options.get("baseUrl"), Some(Value::Str(_)));
+        for (pattern, substitutions) in patterns {
+            let Value::Arr(substitutions) = substitutions else { return false };
+            if pattern.lone.is_some() || pattern.text.matches('*').count() > 1 {
+                return false;
+            }
+            for substitution in substitutions {
+                let Some(text) = substitution.as_str() else { return false };
+                if text.matches('*').count() > 1 || !(base_url || text.starts_with("./") || text.starts_with("../")) {
+                    return false;
+                }
+            }
+        }
     }
     true
+}
+
+/// `a`, `React.createElement`: names of ASCII letters, digits, `_` and `$`,
+/// not starting with a digit, joined by dots.
+fn dotted_name(text: &str) -> bool {
+    text.split('.').all(|part| {
+        let mut chars = part.chars();
+        chars.next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_' || c == '$') && chars.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '$')
+    })
 }
 
 /// Variables bun's fetch and WebSocket may route a connection through.
@@ -159,5 +228,53 @@ mod tests {
         assert_eq!(error_colour(None, Some("1"), false, false), Some(true));
         assert_eq!(error_colour(Some("maybe"), None, false, false), None);
         assert_eq!(error_line(true, "x"), "\x1b[0m\x1b[31mx\x1b[0m\n");
+    }
+
+    /// What bun 1.4.0 says nothing about, and what it warns about.
+    #[test]
+    fn files_bun_reads_quietly() {
+        let dir = std::env::temp_dir().join(format!("comfy-ai-quiet-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let quiet = |name: &str, text: &str| {
+            let file = dir.join(name);
+            fs::write(&file, text).unwrap();
+            quiet_for_bun(&file, name)
+        };
+        for (name, text) in [
+            ("package.json", r#"{"name":"x","type":"module","browser":{"./a.js":"./b.js","fs":false}}"#),
+            ("package.json", r#"{"browser":5,"main":5,"sideEffects":"x","workspaces":5}"#),
+            ("package.json", "[]"),
+            ("tsconfig.json", r#"{"compilerOptions":{"strict":true,"paths":{"@/*":["./src/*"]},"jsxFactory":"React.createElement","importsNotUsedAsValues":"remove"}}"#),
+            ("tsconfig.json", r#"{"compilerOptions":{"baseUrl":"","paths":{"@/*":["src/*"]}}}"#),
+            ("tsconfig.json", r#"{"compilerOptions":5}"#),
+            ("jsconfig.json", "null"),
+        ] {
+            assert!(quiet(name, text), "{name} {text}");
+        }
+        for (name, text) in [
+            ("package.json", r#"{"type":"Module"}"#),
+            ("package.json", r#"{"type":null}"#),
+            ("package.json", r#"{"exports":{}}"#),
+            ("package.json", r#"{"browser":{"a":5}}"#),
+            ("package.json", r#"{"browser":{"a":null}}"#),
+            ("package.json", r#"{"type":"module","type":"module"}"#),
+            ("package.json", r#"{"a":{"b":1,"b":1}}"#),
+            ("package.json", "{bad"),
+            ("tsconfig.json", r#"{"compilerOptions":{"paths":{"a":5}}}"#),
+            ("tsconfig.json", r#"{"compilerOptions":{"paths":{"@/*":["src/*"]}}}"#),
+            ("tsconfig.json", r#"{"compilerOptions":{"baseUrl":5,"paths":{"@/*":["src/*"]}}}"#),
+            ("tsconfig.json", r#"{"compilerOptions":{"paths":{"a*b*":["./x"]}}}"#),
+            ("tsconfig.json", r#"{"compilerOptions":{"paths":{"a":["./x/*/*"]}}}"#),
+            ("tsconfig.json", r#"{"compilerOptions":{"jsxFactory":"a b"}}"#),
+            ("tsconfig.json", r#"{"compilerOptions":{"jsxFragmentFactory":"a..b"}}"#),
+            ("tsconfig.json", r#"{"compilerOptions":{"importsNotUsedAsValues":"Remove"}}"#),
+            ("tsconfig.json", r#"{"extends":"./base.json"}"#),
+            ("tsconfig.json", r#"{"compilerOptions":{},"compilerOptions":{}}"#),
+            ("jsconfig.json", "// c
+{}"),
+        ] {
+            assert!(!quiet(name, text), "{name} {text}");
+        }
+        fs::remove_dir_all(&dir).unwrap();
     }
 }
