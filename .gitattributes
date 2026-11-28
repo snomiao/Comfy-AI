@@ -1,0 +1,5 @@
+# rs/ is checked out with LF everywhere, also where core.autocrlf would
+# write CR LF (GitHub's Windows runners): Git Bash cannot run
+# rs/parity/run.sh with CR in it, and `node rs/parity.gen.mjs --check`
+# compares rs/parity.json byte for byte.
+rs/** text=auto eol=lf
