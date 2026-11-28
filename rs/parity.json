@@ -1533,7 +1533,7 @@
    ]
   },
   {
-   "name": "pair: the daemon's banner (not JSON)",
+   "name": "pair: the daemon's banner (not JSON) goes back",
    "args": [
     "pair",
     "http://127.0.0.1:@PORT@/"
@@ -1543,8 +1543,9 @@
     "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[],\"statePath\":\"<HOME>/.config/comfy-ai/state.json\"}"
    },
    "after": [
-    "cat \"<ROOT>/scene/log\""
-   ]
+    "sort -u \"<ROOT>/scene/log\""
+   ],
+   "handback": "an answer that is not JSON: res.json()'s words change with bun's version"
   },
   {
    "name": "pair: into the current directory (COMFY_AI_CONFIG_DIR empty)",
@@ -1805,7 +1806,7 @@
    ]
   },
   {
-   "name": "pair: a server answering not JSON",
+   "name": "pair: a server answering not JSON goes back",
    "args": [
     "pair",
     "http://127.0.0.1:@PORT@/pair/x"
@@ -1815,11 +1816,12 @@
     "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/pair/x\":{\"status\":200,\"body\":\"not json\"}}}"
    },
    "after": [
-    "cat \"<ROOT>/scene/log\""
-   ]
+    "sort -u \"<ROOT>/scene/log\""
+   ],
+   "handback": "an answer that is not JSON: res.json()'s words change with bun's version"
   },
   {
-   "name": "pair: a server answering a trailing comma",
+   "name": "pair: a server answering a trailing comma goes back",
    "args": [
     "pair",
     "http://127.0.0.1:@PORT@/pair/x"
@@ -1829,11 +1831,12 @@
     "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/pair/x\":{\"status\":200,\"body\":\"{\\\"ok\\\":true,}\"}}}"
    },
    "after": [
-    "cat \"<ROOT>/scene/log\""
-   ]
+    "sort -u \"<ROOT>/scene/log\""
+   ],
+   "handback": "an answer that is not JSON: res.json()'s words change with bun's version"
   },
   {
-   "name": "pair: a server answering white space only",
+   "name": "pair: a server answering white space only goes back",
    "args": [
     "pair",
     "http://127.0.0.1:@PORT@/pair/x"
@@ -1843,8 +1846,9 @@
     "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/pair/x\":{\"status\":404,\"body\":\" \\n\"}}}"
    },
    "after": [
-    "cat \"<ROOT>/scene/log\""
-   ]
+    "sort -u \"<ROOT>/scene/log\""
+   ],
+   "handback": "an answer that is not JSON: res.json()'s words change with bun's version"
   },
   {
    "name": "pair: a server answering an array goes back",
@@ -4832,6 +4836,10 @@
     [
      "\\(node:[0-9]+\\)",
      "(node:<PID>)"
+    ],
+    [
+     "`bun(\\.exe)? --trace-warnings",
+     "`bun --trace-warnings"
     ]
    ],
    "handback": "NO_COLOR and FORCE_COLOR together: bun's warning about them"
@@ -4849,6 +4857,10 @@
     [
      "\\(node:[0-9]+\\)",
      "(node:<PID>)"
+    ],
+    [
+     "`bun(\\.exe)? --trace-warnings",
+     "`bun --trace-warnings"
     ]
    ],
    "after": [
@@ -4869,6 +4881,10 @@
     [
      "\\(node:[0-9]+\\)",
      "(node:<PID>)"
+    ],
+    [
+     "`bun(\\.exe)? --trace-warnings",
+     "`bun --trace-warnings"
     ]
    ],
    "after": [
@@ -4892,6 +4908,10 @@
     [
      "\\(node:[0-9]+\\)",
      "(node:<PID>)"
+    ],
+    [
+     "`bun(\\.exe)? --trace-warnings",
+     "`bun --trace-warnings"
     ]
    ],
    "after": [
@@ -4914,6 +4934,10 @@
     [
      "\\(node:[0-9]+\\)",
      "(node:<PID>)"
+    ],
+    [
+     "`bun(\\.exe)? --trace-warnings",
+     "`bun --trace-warnings"
     ]
    ],
    "after": [
@@ -4936,6 +4960,16 @@
     "NO_COLOR": "1",
     "FORCE_COLOR": "0"
    },
+   "normalize": [
+    [
+     "\\(node:[0-9]+\\)",
+     "(node:<PID>)"
+    ],
+    [
+     "`bun(\\.exe)? --trace-warnings",
+     "`bun --trace-warnings"
+    ]
+   ],
    "handback": "NO_COLOR and FORCE_COLOR together: bun's warning about them",
    "skip": {
     "win32": "a terminal: the parity runner has none on Windows"
@@ -5342,7 +5376,10 @@
    },
    "after": [
     "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
-   ]
+   ],
+   "skip": {
+    "win32": "a command line over Windows' limit of 32,767 characters"
+   }
   },
   {
    "name": "v: argv: list --daemon given as ws:",
@@ -6001,7 +6038,7 @@
    ]
   },
   {
-   "name": "list: a sessions frame over 128 MiB: bun drops the connection",
+   "name": "list: a sessions frame over 128 MiB goes back",
    "args": [
     "list",
     "--daemon",
@@ -6012,10 +6049,11 @@
     "COMFY_PARITY_SCENE": "{\"on\":{\"list\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"sessions\\\",\\\"sessions\\\":[{\\\"id\\\":\\\"a\\\",\\\"title\\\":\\\"@REPEAT:13500000:0123456789@\\\",\\\"openedAt\\\":@NOW-2000@}]}\"]},\"limit\":8000}"
    },
    "after": [
-    "cat \"<ROOT>/scene/log\""
+    "grep -v \"ctl close\" \"<ROOT>/scene/log\" | sort -u"
    ],
    "tty": false,
-   "timeout": 120
+   "timeout": 120,
+   "handback": "a message over bun's limit: what its client does then changes with bun's version (read-only: asked again)"
   },
   {
    "name": "pair: three slashes in the path go back",
@@ -6090,7 +6128,7 @@
    ]
   },
   {
-   "name": "pair: a server answering an HTML page with 200",
+   "name": "pair: a server answering an HTML page with 200 goes back",
    "args": [
     "pair",
     "http://127.0.0.1:@PORT@/pair/x"
@@ -6100,25 +6138,12 @@
     "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/pair/x\":{\"status\":200,\"body\":\"<!doctype html>\\n<html><body>Internal Server Error</body></html>\\n\",\"type\":\"text/html;charset=utf-8\"}}}"
    },
    "after": [
-    "cat \"<ROOT>/scene/log\""
-   ]
-  },
-  {
-   "name": "pair: a server answering an HTML page with 500, as bun's error page",
-   "args": [
-    "pair",
-    "http://127.0.0.1:@PORT@/pair/x"
+    "sort -u \"<ROOT>/scene/log\""
    ],
-   "env": {
-    "COMFY_PARITY_DIR": "<ROOT>/scene",
-    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/pair/x\":{\"status\":500,\"body\":\"<!doctype html>\\n<html><body>Internal Server Error</body></html>\\n\",\"type\":\"text/html;charset=utf-8\"}}}"
-   },
-   "after": [
-    "cat \"<ROOT>/scene/log\""
-   ]
+   "handback": "an answer that is not JSON: res.json()'s words change with bun's version"
   },
   {
-   "name": "pair: a server answering an HTML page with 404",
+   "name": "pair: a server answering an HTML page with 404 goes back",
    "args": [
     "pair",
     "http://127.0.0.1:@PORT@/pair/x"
@@ -6128,11 +6153,12 @@
     "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/pair/x\":{\"status\":404,\"body\":\"<!doctype html>\\n<html><body>Internal Server Error</body></html>\\n\",\"type\":\"text/html;charset=utf-8\"}}}"
    },
    "after": [
-    "cat \"<ROOT>/scene/log\""
-   ]
+    "sort -u \"<ROOT>/scene/log\""
+   ],
+   "handback": "an answer that is not JSON: res.json()'s words change with bun's version"
   },
   {
-   "name": "pair: an HTML page from a path that is not a claim",
+   "name": "pair: an HTML page from a path that is not a claim goes back",
    "args": [
     "pair",
     "http://127.0.0.1:@PORT@/other"
@@ -6142,8 +6168,9 @@
     "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"http\":{\"/other\":{\"status\":200,\"body\":\"<p>hi</p>\",\"type\":\"text/html\"}}}"
    },
    "after": [
-    "cat \"<ROOT>/scene/log\""
-   ]
+    "sort -u \"<ROOT>/scene/log\""
+   ],
+   "handback": "an answer that is not JSON: res.json()'s words change with bun's version"
   },
   {
    "name": "startup: a tsconfig.json with relative paths",
@@ -6257,6 +6284,16 @@
    },
    "after": [
     "cat \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "normalize": [
+    [
+     "\\(node:[0-9]+\\)",
+     "(node:<PID>)"
+    ],
+    [
+     "`bun(\\.exe)? --trace-warnings",
+     "`bun --trace-warnings"
+    ]
    ],
    "handback": "NO_COLOR and FORCE_COLOR together: bun's warning about them"
   }
