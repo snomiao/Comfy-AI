@@ -5,7 +5,15 @@
 //! TypeScript; until then it is handed back to the JavaScript the package
 //! still ships, so nothing changes for users.
 
+mod bun;
+mod cli;
 mod js_fallback;
+mod json;
+mod net;
+mod state;
+mod url;
+
+use std::io::Write;
 
 /// The package's JavaScript entry, relative to the package root.
 const JS_ENTRY: &str = "dist/cli.js";
@@ -20,29 +28,20 @@ fn main() {
     // Arguments that are not valid UTF-8 are for the JavaScript to deal with.
     let args: Option<Vec<String>> = std::env::args_os().skip(1).map(|arg| arg.into_string().ok()).collect();
     if let Some(args) = args.filter(|_| native()) {
-        // Ported commands go here, one arm each, once their parity cases pass.
-        // Everything the binary answers itself belongs in this match,
-        // `--version` included, so that `COMFY_AI_NO_NATIVE=1` switches it off.
-        //
-        // An arm takes only the invocations it implements exactly. For the
-        // rest it falls out of the match, before it has printed or changed
-        // anything, and the JavaScript answers. `js_fallback::attempt` is the
-        // guard for that: the command works out its whole answer first and
+        // Everything the binary answers itself is in cli.rs: the command
+        // lines it takes (`cli::parse`) and the situations it implements.
+        // The rest falls through, before anything has been printed, written
+        // or sent, and the JavaScript answers. `js_fallback::attempt` is the
+        // guard for that: a command works out its whole answer first and
         // returns it, or returns `Err(js_fallback::HandBack)`; and should it
-        // panic, the invocation is handed back just the same.
-        //
-        //   Some("status") => {
-        //       if let Some(text) = js_fallback::attempt(|| status::answer(&args[1..])) {
-        //           // A reader that has gone away (`| head`) is not an error.
-        //           let _ = std::io::Write::write_all(&mut std::io::stdout(), text.as_bytes());
-        //           return;
-        //       }
-        //   }
-        // Until the match has two arms of its own, clippy would rather see no
-        // match, or an `if let`.
-        #[allow(clippy::match_single_binding, clippy::single_match)]
-        match args.first().map(String::as_str) {
-            _ => {}
+        // panic before it has sent anything, the invocation is handed back
+        // just the same.
+        if let Some(outcome) = js_fallback::attempt(|| cli::parse(&args).and_then(cli::run)) {
+            // A reader that has gone away (`| head`) is not an error.
+            let _ = std::io::stdout().write_all(&outcome.stdout);
+            let _ = std::io::stdout().flush();
+            let _ = std::io::stderr().write_all(&outcome.stderr);
+            std::process::exit(outcome.code);
         }
     }
     js_fallback::run(JS_ENTRY)
