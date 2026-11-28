@@ -5511,7 +5511,7 @@
     "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"id\":\"s1\",\"title\":\"@REPEAT:110000:0123456789@\",\"pair\":\"BIG\"}],\"statePath\":\"<HOME>/.config/comfy-ai/state.json\"}"
    },
    "after": [
-    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\"",
+    "grep -v \"^daemon:\" \"<ROOT>/scene/log\" | cut -c1-300; grep -v \"^daemon:\" \"<ROOT>/scene/log\" | wc -c",
     "sed -E 's/\"token\": \"[^\"]*\"/\"token\": T/; s/:[0-9]+\"/:P\"/; s/\"pairedAt\": [0-9]+/\"pairedAt\": N/' \"<HOME>/.config/comfy-ai/state.json\" | cut -c1-60; wc -c < \"<HOME>/.config/comfy-ai/state.json\""
    ],
    "capture": "files",

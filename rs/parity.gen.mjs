@@ -578,7 +578,10 @@ v("list: a sessions frame over 16 MiB", ["list", "--daemon", DAEMON], { env: fak
 v("list: the TypeScript daemon, a tab whose title has U+2028", ["list", "--daemon", DAEMON], { env: scene({ real: true, tabs: [{ id: "s1", title: "a b" }] }), after: [LOG], normalize: [["  \\+[0-9]+s(\\r?\\n)", "  +<AGE>s$1"]] });
 
 const STATE_HEAD = `sed -E 's/"token": "[^"]*"/"token": T/; s/:[0-9]+"/:P"/; s/"pairedAt": [0-9]+/"pairedAt": N/' "${STATE}" | cut -c1-60; wc -c < "${STATE}"`;
-v("pair: a title of 1.1 MB", ["pair", `${DAEMON}/pair/BIG`], { env: scene(realPair([{ id: "s1", title: "@REPEAT:110000:0123456789@", pair: "BIG" }])), after: [LOG_HEAD, STATE_HEAD], capture: "files", tty: false, timeout: 120 });
+// Without the daemon's own log: its 1.1 MB line may still be on its way out
+// when the stand-in stops it, and what follows it is then lost or not.
+const LOG_HEAD_NOT_DAEMON = 'grep -v "^daemon:" "<ROOT>/scene/log" | cut -c1-300; grep -v "^daemon:" "<ROOT>/scene/log" | wc -c';
+v("pair: a title of 1.1 MB", ["pair", `${DAEMON}/pair/BIG`], { env: scene(realPair([{ id: "s1", title: "@REPEAT:110000:0123456789@", pair: "BIG" }])), after: [LOG_HEAD_NOT_DAEMON, STATE_HEAD], capture: "files", tty: false, timeout: 120 });
 v("pair: a title nested 300 deep", ["pair", `${DAEMON}/pair/DEEP`], { env: scene(realPair([{ hello: `{"v":1,"type":"hello","sessionId":"s1","title":${nest(300)}}`, pair: "DEEP" }])), after: [`grep -v "^daemon:" "<ROOT>/scene/log"`] });
 v("pair: a title that is an empty string", ["pair", `${DAEMON}/pair/E`], { env: scene(realPair([{ id: "s1", title: "", pair: "E" }])), after: [LOG] });
 v("pair: a title 0.30000000000000004", ["pair", `${DAEMON}/pair/N`], { env: scene(realPair([{ hello: '{"v":1,"type":"hello","sessionId":"s1","title":0.30000000000000004}', pair: "N" }])), after: [LOG] });
