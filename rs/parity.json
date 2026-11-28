@@ -5514,7 +5514,13 @@
    ],
    "capture": "files",
    "tty": false,
-   "timeout": 120
+   "timeout": 120,
+   "normalize": [
+    [
+     "  \\+[0-9]+s(\\r?\\n)",
+     "  +<AGE>s$1"
+    ]
+   ]
   },
   {
    "name": "v: list: the TypeScript daemon, a tab whose title has U+2028",

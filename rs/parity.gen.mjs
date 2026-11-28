@@ -580,7 +580,8 @@ v("list: the daemon closes: still waiting after 20 s", ["list", "--daemon", DAEM
 v("list: a title 0.30000000000000004", ["list", "--daemon", DAEMON], { env: fakeList([sessions([{ id: "a", title: "%RAW%", openedAt: "@NOW-2000@" }]).replace('"%RAW%"', "0.30000000000000004")], { limit: 10000 }), after: [LOG] });
 v("list: a session with a field nested 300 deep", ["list", "--daemon", DAEMON], { env: fakeList([sessions([{ id: "a", title: "T", openedAt: "@NOW-2000@" }]).replace(/}\]}$/, `,"x":${nest(300)}}]}`)], { limit: 3000 }), after: [LOG] });
 v("list: sessions without the list", ["list", "--daemon", DAEMON], { env: fakeList([msg({ type: "sessions" })], { limit: 3000 }), after: [`grep -v "ctl close" "<ROOT>/scene/log" | sort -u`], handback: "an answer no comfy-ai daemon gives" });
-v("list: a sessions frame over 16 MiB", ["list", "--daemon", DAEMON], { env: fakeList([sessions([{ id: "a", title: "@REPEAT:1700000:0123456789@", openedAt: "@NOW-2000@" }])], { limit: 8000 }), after: [LOG_HEAD], capture: "files", tty: false, timeout: 120 });
+// The age: 17 MB take a while to send on a busy machine.
+v("list: a sessions frame over 16 MiB", ["list", "--daemon", DAEMON], { env: fakeList([sessions([{ id: "a", title: "@REPEAT:1700000:0123456789@", openedAt: "@NOW-2000@" }])], { limit: 8000 }), after: [LOG_HEAD], capture: "files", tty: false, timeout: 120, normalize: [["  \\+[0-9]+s(\\r?\\n)", "  +<AGE>s$1"]] });
 v("list: the TypeScript daemon, a tab whose title has U+2028", ["list", "--daemon", DAEMON], { env: scene({ real: true, tabs: [{ id: "s1", title: "a b" }] }), after: [LOG], normalize: [["  \\+[0-9]+s(\\r?\\n)", "  +<AGE>s$1"]] });
 
 const STATE_HEAD = `sed -E 's/"token": "[^"]*"/"token": T/; s/:[0-9]+"/:P"/; s/"pairedAt": [0-9]+/"pairedAt": N/' "${STATE}" | cut -c1-60; wc -c < "${STATE}"`;
