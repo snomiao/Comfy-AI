@@ -1,11 +1,14 @@
-# Builds the Rust `comfy-ai` binary for every platform, packs it together
-# with the JavaScript the package ships (dist/, built here by the same
-# `bun run build` that release.yml runs), and checks on Linux, macOS and
-# Windows (x64 and arm64) that `bun i -g` / `npm i -g` gives a working
-# `comfy-ai` command.
+# Builds the Rust `comfy-ai` binary for every platform, proves on Linux,
+# macOS and Windows that it behaves like the TypeScript npm publishes
+# (dist/cli.js under bun), packs it together with the JavaScript the package
+# ships (dist/, built here by the same `bun run build` that release.yml
+# runs), and checks on Linux, macOS and Windows (x64 and arm64) that
+# `bun i -g` / `npm i -g` gives a working `comfy-ai` command.
 #
-# Nothing is ported yet: the binary hands every command back to dist/cli.js,
-# and the smoke lines marked [handback] fail on any platform where it does not.
+# The binary answers logout, pair, list, send, kill and eval itself, in
+# their plain spellings, and a bare `comfy-ai`; it hands everything else
+# back to dist/cli.js (serve, tail, attach, --help, --version, yargs's usage
+# errors, and the situations rs/parity.gen.mjs marks "handback").
 #
 # It does not publish. Releases still go through release.yml.
 #
@@ -20,6 +23,7 @@ on:
       - "ts/**"
       - "package.json"
       - "bun.lock"
+      - ".gitattributes"
       - ".github/workflows/rust-npm-release.yml"
   workflow_dispatch:
     inputs:
@@ -29,6 +33,16 @@ on:
         type: string
 
 jobs:
+  # The crate's own tests: JSON, numbers and paths as JavaScript and node
+  # have them, the command lines it takes, bun's colour rule.
+  unit:
+    name: cargo test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --release --locked --manifest-path rs/Cargo.toml
+
   build:
     uses: snomiao/rustify/.github/workflows/rust-npm-build.yml@releases/v1
     with:
@@ -38,14 +52,39 @@ jobs:
       # bin is dist/cli.js, a bundle of ts/cli.ts; the package also ships the
       # extension and userscript builds under dist/. Same build as release.yml.
       js-build: bun install --frozen-lockfile && bun run build
+      # Proof that the binary behaves like the TypeScript, on Linux x64,
+      # macOS arm64 and Windows x64, each with the binary just built for it.
+      # dist/cli.js is both the TypeScript side and what the binary hands
+      # back to, so it is built first. rs/parity/proof.sh checks that
+      # rs/parity.json is what rs/parity.gen.mjs writes, then runs in lanes
+      # side by side the cases TypeScript against the binary, the check of
+      # which cases the binary hands back (exactly those marked "handback"
+      # for that system), and on Linux and macOS the comparison again with
+      # stdout and stderr a terminal; on macOS and Windows cargo test beside
+      # them. No case reaches a real daemon, browser or the network: a case
+      # that talks to a daemon runs the TypeScript's own daemon or a fake one
+      # on a free port of 127.0.0.1, with stand-in browser tabs
+      # (rs/parity/stand-in.mjs).
+      parity-platforms: '["linux-x64", "darwin-arm64", "win32-x64"]'
+      # Two cases wait out eval's 60 s timer, on each side and in each run.
+      parity-timeout-minutes: 60
+      parity: >-
+        bun install --frozen-lockfile
+        && bun run build:cli
+        && sh rs/parity/proof.sh "$RUSTIFY_PARITY" "$RUSTIFY_BIN_DIR/comfy-ai"
       # --help, not --version: installed with bun, yargs may not find the
       # package and print "unknown". None of these lines reaches the network
-      # or a port: `serve` (the bridge daemon) is never run, an empty command
-      # line is a usage error, and `pair` refuses a non-http URL before it
-      # sends anything.
+      # or a daemon: `serve` is never run, `list` asks a port of this machine
+      # that nothing listens on, and the others need no daemon. --help is
+      # yargs's and goes back to dist/cli.js everywhere; the binary answers
+      # the rest itself on every system (logout writes the smoke test's own
+      # home, and send then finds no paired session there).
       smoke: comfy-ai --help
       smoke-expect: Claim a pairing code from the SPA modal
       smoke-extra: |
         [handback] comfy-ai --help => Start the bridge daemon
-        [handback] [1] comfy-ai => Specify a command
-        [handback] [1] comfy-ai pair not-a-url => error: expected an http(s) URL, got: not-a-url
+        [1] [native] comfy-ai => Specify a command
+        [1] [native] comfy-ai pair not-a-url => error: expected an http(s) URL, got: not-a-url
+        [native] comfy-ai logout => cleared local pairing state.
+        [1] [native] comfy-ai send hello => error: no paired session
+        [1] [native] comfy-ai list --daemon http://127.0.0.1:1 => error: cannot reach daemon at http://127.0.0.1:1
