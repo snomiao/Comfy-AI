@@ -1955,6 +1955,21 @@
    ]
   },
   {
+   "name": "list: format codes and a lone surrogate in the lines",
+   "args": [
+    "list",
+    "--daemon",
+    "http://127.0.0.1:@PORT@"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"on\":{\"list\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"sessions\\\",\\\"sessions\\\":[{\\\"id\\\":\\\"%s %d %% %c\\\",\\\"title\\\":\\\"%o %j\\\",\\\"openedAt\\\":@NOW-2000@},{\\\"id\\\":\\\"x\\\\ud800y\\\",\\\"title\\\":\\\"\\\\udfff\\\",\\\"openedAt\\\":@NOW-2000@}]}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
    "name": "list: an openedAt far away",
    "args": [
     "list",
@@ -2265,8 +2280,8 @@
    ],
    "normalize": [
     [
-     "  \\+[01]s\\n",
-     "  +<AGE>s\n"
+     "  \\+[0-9]+s(\\r?\\n)",
+     "  +<AGE>s$1"
     ]
    ]
   },
@@ -2892,6 +2907,41 @@
    },
    "after": [
     "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "kill: format codes in the session",
+   "args": [
+    "kill",
+    "%s %d %%"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "send: text with white space around it is sent as it is",
+   "args": [
+    "send",
+    "  two  words \t"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "pair: format codes in the message",
+   "args": [
+    "pair",
+    "%s %d %%"
    ]
   },
   {

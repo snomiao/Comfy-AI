@@ -290,6 +290,10 @@ add("list: odd values", ["list", "--daemon", DAEMON], {
   env: fakeList([sessions([{ id: 7, title: 5.5, openedAt: "@NOW-2000@" }, { title: true, openedAt: "@NOW-2000@" }, { id: [1, [2, null]], title: { x: 1 } }, { id: "é😀 ", title: "a\tb", openedAt: "@NOW-100@" }])]),
   after: [LOG],
 });
+add("list: format codes and a lone surrogate in the lines", ["list", "--daemon", DAEMON], {
+  env: fakeList([sessions([{ id: "%s %d %% %c", title: "%o %j", openedAt: "@NOW-2000@" }]).replace(/\]\}$/, ',{"id":"x\\ud800y","title":"\\udfff","openedAt":@NOW-2000@}]}')]),
+  after: [LOG],
+});
 add("list: an openedAt far away", ["list", "--daemon", DAEMON], { env: fakeList([sessions([{ id: "z", openedAt: -1e300 }, { id: "y", openedAt: 1e300 }])]), after: [LOG] });
 add("list: frames it ignores first", ["list", "--daemon", DAEMON], {
   env: fakeList(["not json", "null", "[]", "5", msg({ type: "event" }), JSON.stringify({ v: 2, type: "sessions", sessions: [{ id: "wrong" }] }), JSON.stringify({ type: "sessions", sessions: [{ id: "nov" }] }), JSON.stringify({ v: "1", type: "sessions", sessions: [] }), sessions([{ id: "right", openedAt: "@NOW-2000@" }])]),
@@ -318,8 +322,9 @@ add("list: a daemon elsewhere goes back", ["list", "--daemon", "http://0.0.0.0:1
 add("list: the TypeScript daemon with two tabs", ["list", "--daemon", DAEMON], {
   env: scene({ real: true, tabs: [{ id: "s1", title: "First" }, { id: "s2" }] }),
   after: [LOG],
-  // The tabs opened a moment before: seconds 0 or 1.
-  normalize: [["  \\+[01]s\\n", "  +<AGE>s\n"]],
+  // The tabs opened a moment before: how many seconds, on a busy machine,
+  // is not the command's. (A terminal ends the line with CR LF.)
+  normalize: [["  \\+[0-9]+s(\\r?\\n)", "  +<AGE>s$1"]],
 });
 add("list: the TypeScript daemon, no tabs", ["list", "--daemon", DAEMON], { env: scene({ real: true, tabs: [] }), after: [LOG] });
 
@@ -353,6 +358,9 @@ add("send: text that looks like a number", ["send", "42"], { env: scene(paired()
 add("send: text that looks like true", ["send", "true", "-s", "0x10"], { env: scene(paired()), after: [LOG] });
 add("kill: names the session", ["kill", "other"], { env: scene(paired()), after: [LOG] });
 add("kill: a session that looks like a number", ["kill", "007"], { env: scene(paired()), after: [LOG] });
+add("kill: format codes in the session", ["kill", "%s %d %%"], { env: scene(paired()), after: [LOG] });
+add("send: text with white space around it is sent as it is", ["send", "  two  words \t"], { env: scene(paired()), after: [LOG] });
+add("pair: format codes in the message", ["pair", "%s %d %%"]);
 
 // Against the TypeScript daemon, with a tab paired the way `pair` does it.
 const realPaired = (tabs, o = {}) => scene({ real: true, tabs, claim: "PAIR", statePath: STATE, stateText: JSON.stringify({ sessionId: "tab-1", token: "@TOKEN@", daemonUrl: "@DAEMON@", title: "Tab", pairedAt: 1700000000000 }, null, 2) + "\n", ...o });
