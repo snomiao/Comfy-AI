@@ -261,6 +261,11 @@ fn write_state(path: &std::path::Path, text: &str) -> Result<(), HandBack> {
 /// is there now.
 fn can_write(path: &std::path::Path) -> Result<(), HandBack> {
     let dir = path.parent().filter(|d| !d.as_os_str().is_empty()).unwrap_or(std::path::Path::new("."));
+    // On Windows bun's mkdirSync('.', { recursive: true }) throws EEXIST
+    // (bun 1.4.2): a state file in the current directory goes back there.
+    if cfg!(windows) && dir == std::path::Path::new(".") {
+        return Err(HandBack);
+    }
     match std::fs::symlink_metadata(path) {
         Ok(_) => {
             // There (through any link): a regular file this user may write.

@@ -294,7 +294,12 @@ function startServer() {
         if (scene.on?.[type]) await play(ws, scene.on[type], String(raw));
       },
       close(ws, code, reason) {
-        log(`ctl close ${code} ${JSON.stringify(reason)}`);
+        // ws.close() in bun sends code 1000 or a close frame without a code
+        // (1005 here), by version and timing (1.4.0 on Linux always 1000;
+        // 1.4.4 on macOS 1005; 1.4.5 on Linux either): both are the normal
+        // end.
+        const normal = (code === 1000 || code === 1005) && !reason;
+        log(normal ? "ctl close normal" : `ctl close ${code} ${JSON.stringify(reason)}`);
         try {
           ws.data.upstream?.close();
         } catch {}

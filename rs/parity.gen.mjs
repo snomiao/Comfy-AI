@@ -150,7 +150,12 @@ add("startup: BUN_CONFIG_VERBOSE_FETCH", ["list", "--daemon", DAEMON], { env: { 
 add("startup: NODE_DEBUG", ["logout"], { env: { NODE_DEBUG: "fs" }, handback: BUN_VARS });
 add("startup: BUN_INSTALL is the installer's", ["logout"], { env: { BUN_INSTALL: "<HOME>/.bun" }, after: [SHOW_STATE] });
 add("startup: a proxy variable", ["list", "--daemon", DAEMON], { env: { HTTP_PROXY: "http://127.0.0.1:1", ...scene({ on: { list: [sessions([])] } }) }, after: [LOG], handback: "bun's fetch and WebSocket may use a proxy" });
-add("startup: no_proxy", ["send", "hi", "-s", "s1"], { env: { no_proxy: "*", COMFY_AI_DAEMON: DAEMON, ...scene({}) }, after: [LOG], handback: "bun's fetch and WebSocket may use a proxy" });
+add("startup: no_proxy", ["send", "hi", "-s", "s1"], {
+  env: { no_proxy: "*", COMFY_AI_DAEMON: DAEMON, ...scene({}) },
+  after: [LOG],
+  handback: "bun's fetch and WebSocket may use a proxy",
+  skip: { win32: "bun on Windows keeps no_proxy to itself: the stand-in, a bun, does not pass it on to the command" },
+});
 
 // ═══════════════════════════ logout and the state file ═══════════════════════════
 
@@ -158,7 +163,17 @@ add("logout: no state yet", ["logout"], { after: [SHOW_STATE, 'ls -a "<HOME>/.co
 add("logout: over a paired state", ["logout"], { setup: [put(STATE, JSON.stringify({ sessionId: "s1", token: "t", daemonUrl: "http://127.0.0.1:1", pairedAt: 1 }, null, 2) + "\n")], after: [SHOW_STATE] });
 add("logout: over a file that is not JSON", ["logout"], { setup: [put(STATE, "not json at all, and longer than {}\n")], after: [SHOW_STATE] });
 add("logout: COMFY_AI_CONFIG_DIR, made", ["logout"], { env: { COMFY_AI_CONFIG_DIR: "<CWD>/cfg/deeper" }, after: ["cat cfg/deeper/state.json", "ls -a cfg cfg/deeper", 'ls -a "<HOME>"/.config 2>&1 | grep -c comfy || true'] });
-add("logout: COMFY_AI_CONFIG_DIR empty is the current directory", ["logout"], { env: { COMFY_AI_CONFIG_DIR: "" }, after: ["cat state.json"] });
+add("logout: COMFY_AI_CONFIG_DIR empty is the current directory", ["logout"], {
+  env: { COMFY_AI_CONFIG_DIR: "" },
+  after: ["cat state.json"],
+  handback: { win32: "bun's mkdirSync('.', { recursive: true }) fails with EEXIST on Windows (bun 1.4.2)" },
+});
+add("logout: COMFY_AI_CONFIG_DIR an existing relative directory", ["logout"], { env: { COMFY_AI_CONFIG_DIR: "cfg" }, files: { "cfg/keep": "x" }, after: ["cat cfg/state.json", "ls -a cfg"] });
+add("logout: COMFY_AI_CONFIG_DIR that ends at the current directory", ["logout"], {
+  env: { COMFY_AI_CONFIG_DIR: "a/.." },
+  after: ["cat state.json", "ls -a"],
+  handback: { win32: "bun's mkdirSync('.', { recursive: true }) fails with EEXIST on Windows (bun 1.4.2)" },
+});
 add("logout: COMFY_AI_CONFIG_DIR relative", ["logout"], { env: { COMFY_AI_CONFIG_DIR: "a/../b/./c" }, after: ["cat b/c/state.json", "ls -a"] });
 add("logout: COMFY_AI_CONFIG_DIR with .. through a directory that is not there", ["logout"], { env: { COMFY_AI_CONFIG_DIR: "gone/../here" }, after: ["cat here/state.json", "ls -a"] });
 add("logout: COMFY_AI_CONFIG_DIR a file", ["logout"], { env: { COMFY_AI_CONFIG_DIR: "<CWD>/afile" }, files: { afile: "x" }, after: ["cat afile"], handback: "mkdir fails: bun's own words" });
@@ -223,6 +238,11 @@ add("pair: a code that has expired", ["pair", `${DAEMON}/pair/OLD`], { env: scen
 add("pair: a code whose tab has closed", ["pair", `${DAEMON}/pair/GONE`], { env: scene(realPair([{ id: "s1", pair: "GONE" }], { closeTabs: true })), after: [LOG] });
 add("pair: the daemon's /health", ["pair", `${DAEMON}/health`], { env: scene(realPair([{ id: "s1" }])), after: [LOG] });
 add("pair: the daemon's banner (not JSON) goes back", ["pair", `${DAEMON}/`], { env: scene(realPair([])), after: [LOG_SET], handback: "a body that is not JSON: bun's JSON.parse message" });
+add("pair: into the current directory (COMFY_AI_CONFIG_DIR empty)", ["pair", `${DAEMON}/pair/C9`], {
+  env: { COMFY_AI_CONFIG_DIR: "", ...scene({ ...realPair([{ id: "s9", title: "Nine", pair: "C9" }]), statePath: "<CWD>/state.json" }) },
+  after: [LOG],
+  handback: { win32: "bun's mkdirSync('.', { recursive: true }) fails with EEXIST on Windows (bun 1.4.2)" },
+});
 add("pair: no state directory yet, made", ["pair", `${DAEMON}/pair/C8`], { env: { COMFY_AI_CONFIG_DIR: "<CWD>/a/b/c", ...scene({ ...realPair([{ id: "s8", title: "Eight", pair: "C8" }]), statePath: "<CWD>/a/b/c/state.json" }) }, after: [LOG, "ls -a a/b"] });
 
 const fakePair = (status, body, o = {}) => scene({ statePath: STATE, http: { "/pair/x": { status, body } }, ...o });

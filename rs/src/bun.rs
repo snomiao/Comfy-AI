@@ -17,7 +17,9 @@ pub fn startup() -> Result<(), HandBack> {
         let Some(name) = name.to_str() else { return Err(HandBack) };
         let upper = name.to_ascii_uppercase();
         let name = if cfg!(windows) { upper.as_str() } else { name };
-        if (name.starts_with("BUN_") && name != "BUN_INSTALL") || ["NODE_", "MIMALLOC_", "ICU_"].iter().any(|p| name.starts_with(p)) {
+        // BUN_INSTALL (and BUN_INSTALL_*) only say where bun and its
+        // packages live; every bun user's profile sets the first.
+        if (name.starts_with("BUN_") && !name.starts_with("BUN_INSTALL")) || ["NODE_", "MIMALLOC_", "ICU_"].iter().any(|p| name.starts_with(p)) {
             return Err(HandBack);
         }
     }

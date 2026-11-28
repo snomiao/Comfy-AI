@@ -562,7 +562,10 @@
    "after": [
     "cat \"<ROOT>/scene/log\""
    ],
-   "handback": "bun's fetch and WebSocket may use a proxy"
+   "handback": "bun's fetch and WebSocket may use a proxy",
+   "skip": {
+    "win32": "bun on Windows keeps no_proxy to itself: the stand-in, a bun, does not pass it on to the command"
+   }
   },
   {
    "name": "logout: no state yet",
@@ -622,7 +625,42 @@
    },
    "after": [
     "cat state.json"
+   ],
+   "handback": {
+    "win32": "bun's mkdirSync('.', { recursive: true }) fails with EEXIST on Windows (bun 1.4.2)"
+   }
+  },
+  {
+   "name": "logout: COMFY_AI_CONFIG_DIR an existing relative directory",
+   "args": [
+    "logout"
+   ],
+   "env": {
+    "COMFY_AI_CONFIG_DIR": "cfg"
+   },
+   "files": {
+    "cfg/keep": "x"
+   },
+   "after": [
+    "cat cfg/state.json",
+    "ls -a cfg"
    ]
+  },
+  {
+   "name": "logout: COMFY_AI_CONFIG_DIR that ends at the current directory",
+   "args": [
+    "logout"
+   ],
+   "env": {
+    "COMFY_AI_CONFIG_DIR": "a/.."
+   },
+   "after": [
+    "cat state.json",
+    "ls -a"
+   ],
+   "handback": {
+    "win32": "bun's mkdirSync('.', { recursive: true }) fails with EEXIST on Windows (bun 1.4.2)"
+   }
   },
   {
    "name": "logout: COMFY_AI_CONFIG_DIR relative",
@@ -1508,6 +1546,24 @@
     "sort -u \"<ROOT>/scene/log\""
    ],
    "handback": "a body that is not JSON: bun's JSON.parse message"
+  },
+  {
+   "name": "pair: into the current directory (COMFY_AI_CONFIG_DIR empty)",
+   "args": [
+    "pair",
+    "http://127.0.0.1:@PORT@/pair/C9"
+   ],
+   "env": {
+    "COMFY_AI_CONFIG_DIR": "",
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"id\":\"s9\",\"title\":\"Nine\",\"pair\":\"C9\"}],\"statePath\":\"<CWD>/state.json\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "handback": {
+    "win32": "bun's mkdirSync('.', { recursive: true }) fails with EEXIST on Windows (bun 1.4.2)"
+   }
   },
   {
    "name": "pair: no state directory yet, made",
