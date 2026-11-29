@@ -1,0 +1,20 @@
+[package]
+name = "comfy-ai"
+version = "0.0.0"
+edition = "2021"
+description = "Comfy AI terminal — floating xterm.js panel (Chrome extension, userscript) + WebSocket PTY server CLI"
+license = "MIT"
+
+[[bin]]
+name = "comfy-ai"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+
+[dependencies]
+getrandom = "0.4"
+httparse = "1"
+tungstenite = { version = "0.30.0", default-features = false, features = ["handshake"] }
