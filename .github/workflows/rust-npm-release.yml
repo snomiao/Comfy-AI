@@ -2,15 +2,19 @@
 # macOS and Windows that it behaves like the TypeScript npm publishes
 # (dist/cli.js under bun), packs it together with the JavaScript the package
 # ships (dist/, built here by the same `bun run build` that release.yml
-# runs), and checks on Linux, macOS and Windows (x64 and arm64) that
-# `bun i -g` / `npm i -g` gives a working `comfy-ai` command.
+# ran before it called this file), and checks on Linux, macOS and Windows
+# (x64 and arm64) that `bun i -g` / `npm i -g` gives a working `comfy-ai`
+# command.
 #
 # The binary answers logout, pair, list, send, kill and eval itself, in
 # their plain spellings, and a bare `comfy-ai`; it hands everything else
 # back to dist/cli.js (serve, tail, attach, --help, --version, yargs's usage
 # errors, and the situations rs/parity.gen.mjs marks "handback").
 #
-# It does not publish. Releases still go through release.yml.
+# It does not publish. release.yml calls it to build a release, so that a
+# release is tested, built, proven and install-tested exactly as a pull
+# request is; release.yml's own publish job then publishes what this run
+# packed.
 #
 # The pipeline lives in https://github.com/snomiao/rustify.
 
@@ -31,6 +35,24 @@ on:
         description: "Version to build, without a leading v (default: the version in rs/Cargo.toml)"
         required: false
         type: string
+  # From release.yml, for the build of a release.
+  workflow_call:
+    inputs:
+      version:
+        description: "Version to build, without a leading v (default: the version in rs/Cargo.toml)"
+        required: false
+        default: ""
+        type: string
+      npm_tag:
+        description: "npm dist-tag the packages are packed for"
+        required: false
+        default: latest
+        type: string
+      publish:
+        description: "Kept from rustify's template, and has no effect here: this file has no publish job. release.yml publishes what this run packed, in a job of its own, since npm checks the filename of the workflow a run starts from."
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   # The crate's own tests: JSON, numbers and paths as JavaScript and node
@@ -49,8 +71,10 @@ jobs:
       manifest: rs/Cargo.toml
       bins: comfy-ai
       version: ${{ inputs.version }}
+      npm-tag: ${{ inputs.npm_tag || 'latest' }}
       # bin is dist/cli.js, a bundle of ts/cli.ts; the package also ships the
-      # extension and userscript builds under dist/. Same build as release.yml.
+      # extension and userscript builds under dist/. A release builds it here
+      # too, at the version being released.
       js-build: bun install --frozen-lockfile && bun run build
       # Proof that the binary behaves like the TypeScript, on Linux x64,
       # macOS arm64 and Windows x64, each with the binary just built for it.
