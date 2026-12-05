@@ -1,3 +1,9 @@
+## [1.2.3](https://github.com/snomiao/Comfy-AI/compare/v1.2.2...v1.2.3) (2026-12-05)
+
+### Performance Improvements
+
+* comfy-ai is a native binary when installed from npm ([#3](https://github.com/snomiao/Comfy-AI/issues/3)) ([b46bc62](https://github.com/snomiao/Comfy-AI/commit/b46bc62168b4dfa54c335563c1428bf51a5c2a29))
+
 ## [1.2.2](https://github.com/snomiao/Comfy-AI/compare/v1.2.1...v1.2.2) (2026-04-29)
 
 ### Bug Fixes
