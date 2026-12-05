@@ -1,5 +1,12 @@
-//! rustify JS fallback v6 — copy into the crate as `src/js_fallback.rs`.
-//! (v2: waits for the JavaScript on Ctrl+C on Windows. v3: starts the
+//! rustify JS fallback v7 — copy into the crate as `src/js_fallback.rs`.
+//! (v7: the package is also found from a commands directory. The npm launcher
+//! (v5) keeps the commands outside the package manager's tree where it has
+//! to, as `<cache>/<package>/bin/<version>/commands-<hash>/<command>`, with a
+//! file `package-root` beside them that holds the package's directory, and
+//! `package_root` reads it. Every name of v6 is kept, so this file replaces a
+//! v6 one as it is. The pipeline's packer looks for `RECORD_MARK` in a binary
+//! to learn that it finds its package from there: see that constant.
+//! v2: waits for the JavaScript on Ctrl+C on Windows. v3: starts the
 //! JavaScript with the runtime its own `#!` line names, and offers a
 //! TypeScript entry to bun only. v4: says so when bun is what is missing.
 //! v5: says on stderr that it handed back when `RUSTIFY_HANDBACK_TRACE` is
@@ -76,7 +83,9 @@ use std::path::PathBuf;
 use std::process::Command;
 
 /// Environment variable the npm launcher sets to the package directory when
-/// the binary runs from the platform package. Use the same name as
+/// the binary runs from the platform package, and that the command scripts it
+/// writes for npm and pnpm set when they start the binary from a commands
+/// directory. Use the same name as
 /// `rustify.rootEnv` in package.json, and make it specific to the project
 /// (`MYCLI_PACKAGE_ROOT`) so one tool starting another does not inherit it.
 /// The JavaScript is started without it when it names this package, which is
@@ -100,28 +109,87 @@ fn tracing() -> bool {
     std::env::var_os(TRACE_ENV).is_some_and(|value| !value.is_empty())
 }
 
-/// Directory of the npm package this binary was installed with, if any.
+/// The file beside the commands in a commands directory that names the
+/// package they belong to: the path of its directory as UTF-8 text, with or
+/// without a line end after it. The npm launcher writes it.
+pub const RECORD: &str = "package-root";
+
+/// How the name of a commands directory begins: `commands-<hash>`.
+const COMMANDS_PREFIX: &str = "commands-";
+
+/// A binary with this text in it reads the record of a commands directory
+/// (helper v7 and later). The pipeline's packer looks for the text in the
+/// binaries it packs, as the install smoke test looks for `TRACE_LINE`: bun's
+/// command shim on Windows cannot set `ROOT_ENV`, so the launcher points it
+/// at a commands directory only for a binary that finds its package from
+/// there. So the text is the same in every project and every later version:
+/// do not change it.
+pub const RECORD_MARK: &str = "rustify: reads the package-root record of a commands directory";
+
+/// More than this is not the record of a commands directory.
+const RECORD_MAX: u64 = 64 * 1024;
+
+/// Directory of the npm package this binary was installed with, if any: the
+/// package the executable belongs to by its place (see `root_beside`), else
+/// the one `ROOT_ENV` names.
 pub fn package_root() -> Option<PathBuf> {
-    // Installed and linked: the binary is <package>/rustify/<command>, and the
-    // packer puts a package.json marker next to it.
+    // The text has to be in every binary that looks for its package, whether
+    // the compiler sees a use for it or not: the packer goes by it.
+    std::hint::black_box(RECORD_MARK);
     if let Ok(exe) = std::env::current_exe() {
         // macOS reports the path the command was started through, and for an
         // npm install that is a symlink in the package manager's bin directory.
         #[cfg(unix)]
         let exe = std::fs::canonicalize(&exe).unwrap_or(exe);
-        if let Some(bin) = exe.parent() {
-            if bin.join("package.json").is_file() {
-                if let Some(root) = bin.parent() {
-                    if root.join("package.json").is_file() {
-                        return Some(root.to_path_buf());
-                    }
-                }
+        if let Some(root) = root_beside(&exe) {
+            return Some(root);
+        }
+    }
+    // Running from the platform package, or started by a command script that
+    // sets the variable: the launcher told us.
+    let root = PathBuf::from(std::env::var_os(ROOT_ENV)?);
+    root.join("package.json").is_file().then_some(root)
+}
+
+/// The package the executable `exe` belongs to by its place, if any:
+///
+/// - `<package>/rustify/<command>`, installed and linked: the packer puts a
+///   package.json marker next to it;
+/// - `<…>/commands-<hash>/<command>`, in a commands directory: the package
+///   that the file `RECORD` beside it names.
+///
+/// Its place comes before `ROOT_ENV`, which a tool that started this one may
+/// have left in the environment for a package of its own.
+fn root_beside(exe: &std::path::Path) -> Option<PathBuf> {
+    let bin = exe.parent()?;
+    if bin.join("package.json").is_file() {
+        if let Some(root) = bin.parent() {
+            if root.join("package.json").is_file() {
+                return Some(root.to_path_buf());
             }
         }
     }
-    // Running from the platform package: the launcher told us.
-    let root = PathBuf::from(std::env::var_os(ROOT_ENV)?);
-    root.join("package.json").is_file().then_some(root)
+    let in_commands = bin.file_name().and_then(|name| name.to_str()).is_some_and(|name| name.starts_with(COMMANDS_PREFIX));
+    if in_commands {
+        let root = recorded_root(&bin.join(RECORD))?;
+        if root.join("package.json").is_file() {
+            return Some(root);
+        }
+    }
+    None
+}
+
+/// The directory the record of a commands directory names: the file's text
+/// without the line end after it, when that is an absolute path.
+fn recorded_root(record: &std::path::Path) -> Option<PathBuf> {
+    use std::io::Read;
+    let mut bytes = Vec::new();
+    std::fs::File::open(record).ok()?.take(RECORD_MAX).read_to_end(&mut bytes).ok()?;
+    let text = String::from_utf8(bytes).ok()?;
+    let text = text.strip_suffix('\n').unwrap_or(&text);
+    let text = text.strip_suffix('\r').unwrap_or(text);
+    let root = PathBuf::from(text);
+    root.is_absolute().then_some(root)
 }
 
 /// Runs the package's JavaScript entry with this process's arguments and ends
@@ -870,6 +938,63 @@ mod tests {
         assert_eq!(interpreter("import x from \"y\";"), None);
         assert_eq!(interpreter("#!/usr/bin/env"), None);
         assert_eq!(interpreter(""), None);
+    }
+
+    /// Where the launcher puts a command: inside the package, or in a commands
+    /// directory with the record of the package beside it.
+    #[test]
+    fn the_package_is_found_from_the_place_of_the_executable() {
+        let dir = std::env::temp_dir().join(format!("rustify-fallback-place-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let package = |name: &str| {
+            let root = dir.join(name);
+            std::fs::create_dir_all(&root).unwrap();
+            std::fs::write(root.join("package.json"), "{}\n").unwrap();
+            root
+        };
+        let root = package("pkg");
+        // Installed and linked: <package>/rustify/<command>, beside the packer's marker.
+        std::fs::create_dir_all(root.join("rustify")).unwrap();
+        assert_eq!(root_beside(&root.join("rustify").join("tool")), None, "no marker beside the command");
+        std::fs::write(root.join("rustify").join("package.json"), "{\"type\":\"commonjs\"}\n").unwrap();
+        assert_eq!(root_beside(&root.join("rustify").join("tool")), Some(root.clone()));
+
+        // In a commands directory: the record names the package.
+        let commands = dir.join("cache").join("pkg").join("bin").join("1.2.3").join("commands-0123456789ab");
+        std::fs::create_dir_all(&commands).unwrap();
+        let exe = commands.join(if cfg!(windows) { "tool.exe" } else { "tool" });
+        let record = commands.join(RECORD);
+        assert_eq!(root_beside(&exe), None, "no record");
+        let text = root.to_str().unwrap().to_string();
+        for written in [text.clone(), format!("{text}\n"), format!("{text}\r\n")] {
+            std::fs::write(&record, &written).unwrap();
+            assert_eq!(root_beside(&exe), Some(root.clone()), "{written:?}");
+        }
+        // What is not the record of a package: no path, a relative one, a
+        // directory that holds no package, text that is not UTF-8, two lines.
+        let empty = dir.join("no-package");
+        std::fs::create_dir_all(&empty).unwrap();
+        let not_roots: [Vec<u8>; 6] = [
+            Vec::new(),
+            b"\n".to_vec(),
+            b"pkg".to_vec(),
+            empty.to_str().unwrap().as_bytes().to_vec(),
+            [text.as_bytes(), &b"\xff"[..]].concat(),
+            format!("{text}\n{text}\n").into_bytes(),
+        ];
+        for written in not_roots {
+            std::fs::write(&record, &written).unwrap();
+            assert_eq!(root_beside(&exe), None, "{:?}", String::from_utf8_lossy(&written));
+        }
+        // Only a directory named as a commands directory is one.
+        let other = dir.join("cache").join("pkg").join("bin").join("1.2.3").join("downloads");
+        std::fs::create_dir_all(&other).unwrap();
+        std::fs::write(other.join(RECORD), &text).unwrap();
+        assert_eq!(root_beside(&other.join("tool")), None);
+        // The packer finds the helper by this text: it is part of the layout.
+        assert_eq!(RECORD, "package-root");
+        assert_eq!(COMMANDS_PREFIX, "commands-");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// Whether the test `test` of this module is to run in this process. The

@@ -74,6 +74,12 @@ npm install -g comfy-ai
 npx comfy-ai pair http://localhost:7437/pair/7K3F
 ```
 
+`comfy-ai` installs as a native binary: the build for Linux, macOS or Windows,
+x64 or arm64, is picked for you. It answers `pair`, `list`, `send`, `eval`,
+`kill` and `logout` itself. `serve`, `tail`, `attach`, `--help` and `--version`
+still run the JavaScript, so [Bun](https://bun.sh) has to be installed, as
+before.
+
 ## Commands
 
 | Command | What it does |
