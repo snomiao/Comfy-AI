@@ -194,3 +194,12 @@ jobs:
         [native] comfy-ai logout => cleared local pairing state.
         [1] [native] comfy-ai send hello => error: no paired session
         [1] [native] comfy-ai list --daemon http://127.0.0.1:1 => error: cannot reach daemon at http://127.0.0.1:1
+      # On a machine with node and no bun (the launcher starts with
+      # `#!/usr/bin/env node`): the binary answers these itself. What it hands
+      # back to dist/cli.js, which is built for bun (Bun.serve, Bun.file) and
+      # says so in `engines`, says that it needs bun.
+      smoke-node-only: |
+        [127] comfy-ai --help => comfy-ai needs bun for --help: https://bun.sh
+        [1] [native] comfy-ai => Specify a command
+        [native] comfy-ai logout => cleared local pairing state.
+        [1] [native] comfy-ai send hello => error: no paired session
