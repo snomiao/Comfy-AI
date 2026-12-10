@@ -1,3 +1,9 @@
+## [1.2.4](https://github.com/snomiao/Comfy-AI/compare/v1.2.3...v1.2.4) (2026-12-10)
+
+### Bug Fixes
+
+* comfy-ai on a machine with node and no bun ([a05ac67](https://github.com/snomiao/Comfy-AI/commit/a05ac676a901dba7f715393d93e9438ecb95d089))
+
 ## [1.2.3](https://github.com/snomiao/Comfy-AI/compare/v1.2.2...v1.2.3) (2026-12-05)
 
 ### Performance Improvements
