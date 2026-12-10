@@ -7,7 +7,8 @@
     "comfy-ai": "./dist/cli.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "updates.mjs"
   ],
   "publishConfig": {
     "access": "public"

@@ -11,6 +11,9 @@ mod js_fallback;
 mod json;
 mod net;
 mod state;
+// `poll` and `TEMPLATE` go unused: the daemon (`serve`) is the JavaScript's.
+#[allow(dead_code)]
+mod update_check;
 mod url;
 
 use std::io::Write;
@@ -25,9 +28,26 @@ fn native() -> bool {
 }
 
 fn main() {
+    // At most once a day the registry is asked, in the background, for the
+    // latest version; a notice comes after the command's output, on stderr
+    // and only on a terminal (README, "Updates").
+    let config = update_check::Config {
+        tool: "comfy-ai",
+        package: "comfy-ai",
+        current: env!("CARGO_PKG_VERSION"),
+        root: js_fallback::package_root(),
+        level: update_check::Level::Notify,
+        interval: update_check::DAY,
+    };
+    let updates = update_check::start(&config);
     // Arguments that are not valid UTF-8 are for the JavaScript to deal with.
     let args: Option<Vec<String>> = std::env::args_os().skip(1).map(|arg| arg.into_string().ok()).collect();
     if let Some(args) = args.filter(|_| native()) {
+        // `upgrade` needs node or bun, not the package's JavaScript, so it
+        // works on a machine with node and no bun too.
+        if args.first().map(String::as_str) == Some("upgrade") {
+            std::process::exit(update_check::upgrade(&config, &args[1..]));
+        }
         // Everything the binary answers itself is in cli.rs: the command
         // lines it takes (`cli::parse`) and the situations it implements.
         // The rest falls through, before anything has been printed, written
@@ -41,8 +61,10 @@ fn main() {
             let _ = std::io::stdout().write_all(&outcome.stdout);
             let _ = std::io::stdout().flush();
             let _ = std::io::stderr().write_all(&outcome.stderr);
+            updates.finish();
             std::process::exit(outcome.code);
         }
     }
+    // Handed back, the notice (if any) is printed by dist/cli.js's onStart.
     js_fallback::run(JS_ENTRY)
 }

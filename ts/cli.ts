@@ -12,10 +12,12 @@
  *   eval <script>      one-shot shell exec in the SPA, prints stdout/stderr
  *   kill [id]          abort the current stream / close session
  *   logout             clear locally stored pairing state
+ *   upgrade            update comfy-ai, with the package manager that installed it
  */
 import yargs from 'yargs'
 import { hideBin } from 'yargs/helpers'
 
+import { onStart, packageRoot, upgrade, versionAt } from '../updates.mjs'
 import { clearState, readState, writeState } from './config'
 import {
   DEFAULT_HOST,
@@ -28,6 +30,10 @@ import {
   type SpaEventPayload
 } from './protocol'
 import { serve } from './serve'
+
+// At most once a day, in the background: is there a newer comfy-ai? A notice,
+// if any, comes on stderr when the command ends (README, "Updates").
+onStart({ pkg: 'comfy-ai', tool: 'comfy-ai', from: import.meta.url, level: 'notify' })
 
 const DEFAULT_DAEMON = (() => {
   const env = process.env.COMFY_AI_DAEMON
@@ -268,6 +274,14 @@ async function cmdLogout(): Promise<void> {
   console.log('cleared local pairing state.')
 }
 
+async function cmdUpgrade(check: boolean, to: string | undefined): Promise<number> {
+  const root = packageRoot(import.meta.url, 'comfy-ai')
+  const current = root && versionAt(root)
+  if (!root || !current) throw new Error('this copy of comfy-ai has no package.json to say its version')
+  const args = [...(check ? ['--check'] : []), ...(to !== undefined ? ['--to', to] : [])]
+  return upgrade({ pkg: 'comfy-ai', tool: 'comfy-ai', current, root, args })
+}
+
 // ---------------- argv ----------------
 
 await yargs(hideBin(process.argv))
@@ -348,6 +362,24 @@ await yargs(hideBin(process.argv))
   )
   .command('logout', 'Clear local pairing state', () => {}, async () =>
     cmdLogout()
+  )
+  .command(
+    'upgrade',
+    'Update comfy-ai to the latest version',
+    (y) =>
+      y
+        .option('check', {
+          type: 'boolean',
+          default: false,
+          describe: 'Only report, install nothing'
+        })
+        .option('to', {
+          type: 'string',
+          describe: 'A version or a dist-tag (default: latest)'
+        }),
+    async (argv) => {
+      process.exit(await cmdUpgrade(argv.check, argv.to))
+    }
   )
   .demandCommand(1, 'Specify a command')
   .strict()
