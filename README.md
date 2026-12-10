@@ -76,7 +76,7 @@ npx comfy-ai pair http://localhost:7437/pair/7K3F
 
 `comfy-ai` installs as a native binary: the build for Linux, macOS or Windows,
 x64 or arm64, is picked for you. It answers `pair`, `list`, `send`, `eval`,
-`kill` and `logout` itself. `serve`, `tail`, `attach`, `--help` and `--version`
+`kill`, `logout` and `upgrade` itself. `serve`, `tail`, `attach`, `--help` and `--version`
 still run the JavaScript, so [Bun](https://bun.sh) has to be installed, as
 before.
 
@@ -93,10 +93,55 @@ before.
 | `comfy-ai eval <script>` | Run one shell command in the SPA's runtime. Prints stdout/stderr; exits with the same code. **The killer primitive.** |
 | `comfy-ai kill [session]` | Abort the current stream. |
 | `comfy-ai logout` | Clear locally stored pairing state. |
+| `comfy-ai upgrade [--check] [--to <v>]` | Update comfy-ai with the package manager that installed it (see [Updates](#updates)). |
 
 `<session>` is optional once you've paired — the saved sessionId becomes
 the default. Use `--session=<id>` (or pass `[session]`) to target a
 specific tab when more than one is open.
+
+## Updates
+
+Installed globally (`bun add -g`, `npm install -g` or `pnpm add -g`),
+comfy-ai asks the npm registry at most once a day, in the background,
+whether there is a newer version. When there is, a later command ends with a
+notice on stderr, after its own output and only on a terminal:
+
+```
+comfy-ai 1.3.0 is available (this is 1.2.3). Update: npm install -g comfy-ai@latest
+(COMFY_AI_UPDATES=off turns these notices off.)
+```
+
+The command it gives is for the package manager that installed this copy,
+and the notice also says when the version you run has been deprecated.
+Nothing goes to stdout, so what `eval`, `tail` and `list` print is unchanged.
+`serve` checks when it starts, not while it runs.
+
+```bash
+comfy-ai upgrade              # install the latest version, with that package manager
+comfy-ai upgrade --check      # only say whether there is a newer version
+comfy-ai upgrade --to 1.2.3   # a version or a dist-tag
+```
+
+- `COMFY_AI_UPDATES=off|notify|auto`: `notify` is the default; `off` stops
+  the check and the notice; `auto` also installs the update in the
+  background, and it runs from the next start. `COMFY_AI_NO_UPDATE_NOTIFIER`
+  or `NO_UPDATE_NOTIFIER`, set to anything, turn it off too.
+- It is off in CI (`CI`, `GITHUB_ACTIONS` and the like) and when
+  `NODE_ENV=test`.
+- A copy that is not a global install, such as an `npx comfy-ai` run or a
+  project's own dependency, is never updated: `comfy-ai upgrade` leaves it
+  alone and says how to update it. A checkout never checks.
+- The registry is told the package name and the version that runs, nothing
+  else; it is the one `npm_config_registry` names, else registry.npmjs.org.
+  What the check keeps is `update-check.txt` in `~/.cache/comfy-ai`
+  (`%LOCALAPPDATA%\comfy-ai` on Windows): times, versions and the update
+  command.
+- `comfy-ai upgrade` runs with node as well as with bun, so it also works
+  where only node is installed.
+
+The levels and rules are those of rustify's
+[docs/updates.md](https://github.com/snomiao/rustify/blob/main/docs/updates.md)
+(U1 and U3).
 
 ## Wire protocol (v=1)
 
