@@ -1,3 +1,15 @@
+## [1.4.0](https://github.com/snomiao/Comfy-AI/compare/v1.3.0...v1.4.0) (2026-12-11)
+
+### Features
+
+* say which comfy-ai the daemon and each tab run, and which to update ([80f1e77](https://github.com/snomiao/Comfy-AI/commit/80f1e77683f3a7daed022cd41b61e3ab544ac104))
+
+### Bug Fixes
+
+* send the daemon's hello only in answer to a tab hello that names its version ([68a2ca9](https://github.com/snomiao/Comfy-AI/commit/68a2ca907f1807096784c84599982e9d2224506e))
+* take the updates template v3 ([c977112](https://github.com/snomiao/Comfy-AI/commit/c977112a84fbd86907c06b8422fa06821f6977ba))
+* take the updates template v4 ([7b53624](https://github.com/snomiao/Comfy-AI/commit/7b536241c1fbfa30593a33486c2fa9554ae9bd6d))
+
 ## [1.3.0](https://github.com/snomiao/Comfy-AI/compare/v1.2.4...v1.3.0) (2026-12-11)
 
 ### Features
