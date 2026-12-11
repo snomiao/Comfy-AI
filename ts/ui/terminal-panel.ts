@@ -2,6 +2,7 @@ import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import { AttachAddon } from "@xterm/addon-attach";
 import "@xterm/xterm/css/xterm.css";
+import { takeServerHello, versionLine, type BrowserSide } from "../versions";
 
 const PANEL_ID = "comfy-ai-terminal-panel";
 const WS_URL_KEY = "comfy-ai-ws-url";
@@ -100,6 +101,8 @@ const PANEL_CSS = `
 `;
 
 export class TerminalPanel {
+  /** The extension or the userscript: named in the line about versions. */
+  private side: BrowserSide;
   private host: HTMLElement | null = null;
   private shadow: ShadowRoot | null = null;
   private term: Terminal | null = null;
@@ -108,6 +111,10 @@ export class TerminalPanel {
   private visible = false;
   private dragOffset = { x: 0, y: 0 };
   private isDragging = false;
+
+  constructor(side: BrowserSide) {
+    this.side = side;
+  }
 
   mount() {
     if (document.getElementById(PANEL_ID + "-host")) return;
@@ -219,6 +226,13 @@ export class TerminalPanel {
     }
 
     this.ws = new WebSocket(url);
+    // A comfy-ai server's first message is its hello: it is not shown, and
+    // when that server runs another comfy-ai, a line says which to update.
+    // Any other server's first message goes to the terminal as before.
+    takeServerHello(this.ws, (hello) => {
+      const line = versionLine(hello, this.side);
+      if (line) this.term!.writeln(`\r\n\x1b[33m${line}\x1b[0m`);
+    });
     const attach = new AttachAddon(this.ws);
     this.term!.loadAddon(attach);
 

@@ -5,7 +5,7 @@
  * Subcommands:
  *   serve              start the bridge daemon
  *   pair <url>         claim a pairing code shown in the SPA modal
- *   list               list active SPA tabs
+ *   list               list active SPA tabs, and which comfy-ai each side runs
  *   tail [id]          stream session events (read-only)
  *   attach [id]        bidirectional REPL — stdin → SPA, events → stdout
  *   send <text> [-s]   one-shot user message
@@ -30,6 +30,7 @@ import {
   type SpaEventPayload
 } from './protocol'
 import { serve } from './serve'
+import { COMFY_AI_VERSION, compareVersions, plainVersion } from './versions'
 
 // At most once a day, in the background: is there a newer comfy-ai? A notice,
 // if any, comes on stderr when the command ends (README, "Updates"). Not for
@@ -128,6 +129,28 @@ function formatEvent(payload: SpaEventPayload): string {
   }
 }
 
+/** `, older than this comfy-ai (1.4.0)`, `, newer …`, or nothing. */
+function than(version: string, own: string | null): string {
+  const order = own ? compareVersions(version, own) : 0
+  if (order < 0) return `, older than this comfy-ai (${own})`
+  if (order > 0) return `, newer than this comfy-ai (${own})`
+  return ''
+}
+
+/** What `list` says about the daemon, from the version its answer names. */
+function daemonLine(version: unknown, own: string | null): string {
+  const daemon = plainVersion(version)
+  if (!daemon) {
+    return own
+      ? `daemon: a comfy-ai older than ${own}, which does not say its version: restart \`comfy-ai serve\` to run ${own}`
+      : 'daemon: a comfy-ai that does not say its version'
+  }
+  const order = own ? compareVersions(daemon, own) : 0
+  if (order < 0) return `daemon: comfy-ai ${daemon}${than(daemon, own)}: restart \`comfy-ai serve\` to run ${own}`
+  if (order > 0) return `daemon: comfy-ai ${daemon}${than(daemon, own)}: update this one with \`comfy-ai upgrade\``
+  return `daemon: comfy-ai ${daemon}`
+}
+
 // ---------------- subcommands ----------------
 
 async function cmdPair(url: string): Promise<void> {
@@ -164,14 +187,20 @@ async function cmdList(daemonUrlArg: string): Promise<void> {
     ws.addEventListener('message', (ev) => {
       const msg = parseDaemonMsg(ev.data as string)
       if (msg?.type === 'sessions') {
+        // Which comfy-ai each tab and the daemon run (README, "Versions"):
+        // a tab's after its age, the daemon's on stderr after the list.
+        const own = plainVersion(COMFY_AI_VERSION)
         if (msg.sessions.length === 0) {
           console.log('(no SPA tabs connected)')
         } else {
           for (const s of msg.sessions) {
             const age = ((Date.now() - s.openedAt) / 1000).toFixed(0)
-            console.log(`${s.id}  ${s.title ?? '(untitled)'}  +${age}s`)
+            const version = plainVersion(s.version)
+            const runs = version ? `  comfy-ai ${version}${than(version, own)}` : ''
+            console.log(`${s.id}  ${s.title ?? '(untitled)'}  +${age}s${runs}`)
           }
         }
+        process.stderr.write(`${daemonLine(msg.version, own)}\n`)
         ws.close()
         resolve()
       }
@@ -319,7 +348,7 @@ await yargs(hideBin(process.argv))
   )
   .command(
     'list',
-    'List active SPA tabs',
+    'List active SPA tabs, and which comfy-ai each side runs',
     (y) =>
       y.option('daemon', { type: 'string', default: DEFAULT_DAEMON }),
     async (argv) => cmdList(argv.daemon)

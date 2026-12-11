@@ -682,6 +682,75 @@ for (const [name, file, text, back] of [
 }
 add("startup: NO_COLOR empty and FORCE_COLOR=1 go back too", ["logout"], { env: { NO_COLOR: "", FORCE_COLOR: "1" }, after: [SHOW_STATE], normalize: PID, handback: COLOURS_BOTH });
 
+// ═══════════════════════════ versions ═══════════════════════════
+//
+// `list` shows which comfy-ai the daemon and each tab run, as the daemon's
+// answer says (README, "Versions"): a tab's after its age, the daemon's on
+// stderr, each marked when it is older or newer than this comfy-ai. A
+// version is shown only when it is plain (ts/versions.ts, plainVersion).
+// @VERSION@ is this comfy-ai's own, from package.json.
+
+const withVersion = (version, list) => sessions(list).replace(/^\{"v":1,"type":"sessions",/, `{"v":1,"type":"sessions","version":${JSON.stringify(version)},`);
+const TABS = [
+  { id: "same", title: "Same", openedAt: "@NOW-2000@", version: "@VERSION@" },
+  { id: "older", title: "Older", openedAt: "@NOW-2000@", version: "0.0.1" },
+  { id: "newer", openedAt: "@NOW-2000@", version: "999.0.0" },
+  { id: "pre", title: "Pre-release", openedAt: "@NOW-2000@", version: "@VERSION@-rc.1" },
+  { id: "build", title: "Build", openedAt: "@NOW-2000@", version: "@VERSION@+b.7" },
+  { id: "none", title: "None", openedAt: "@NOW-2000@" },
+];
+add("versions: list, the daemon's and each tab's", ["list", "--daemon", DAEMON], { env: fakeList([withVersion("@VERSION@", TABS)]), after: [LOG] });
+add("versions: list, on a terminal", ["list", "--daemon", DAEMON], { env: fakeList([withVersion("@VERSION@", TABS)]), after: [LOG], tty: true });
+add("versions: list, no tabs", ["list", "--daemon", DAEMON], { env: fakeList([withVersion("@VERSION@", [])]), after: [LOG] });
+add("versions: list, a daemon older than this comfy-ai", ["list", "--daemon", DAEMON], { env: fakeList([withVersion("0.0.1", TABS.slice(0, 2))]), after: [LOG] });
+add("versions: list, a daemon newer than this comfy-ai", ["list", "--daemon", DAEMON], { env: fakeList([withVersion("999.0.0", [])]), after: [LOG] });
+add("versions: list, a daemon on a pre-release of this one", ["list", "--daemon", DAEMON], { env: fakeList([withVersion("@VERSION@-beta.2", [])]), after: [LOG] });
+add("versions: list, a newer daemon on a terminal", ["list", "--daemon", DAEMON], { env: fakeList([withVersion("999.0.0", TABS.slice(1, 3))]), after: [LOG], tty: true });
+for (const [name, raw] of [
+  ["a number", "1"],
+  ["null", "null"],
+  ["an object", '{"major":1}'],
+  ["an array", '["1.2.3"]'],
+  ["empty", '""'],
+  ["with a v", '"v1.2.3"'],
+  ["two numbers", '"1.2"'],
+  ["four numbers", '"1.2.3.4"'],
+  ["with white space", '" 1.2.3"'],
+  ["with a line end", '"1.2.3\\n"'],
+  ["an empty pre-release", '"1.2.3-"'],
+  ["with an underscore", '"1.2.3-a_b"'],
+  ["with a lone surrogate", '"1.2.3-\\ud800"'],
+  ["non-ASCII digits", '"\\uff11.2.3"'],
+  ["64 characters", `"1.2.3-${"a".repeat(58)}"`],
+  ["65 characters", `"1.2.3-${"a".repeat(59)}"`],
+]) {
+  const list = sessions([{ id: "t", title: "T", openedAt: "@NOW-2000@", version: "%RAW%" }]).replace('"%RAW%"', raw);
+  add(`versions: list, a version that is ${name}`, ["list", "--daemon", DAEMON], { env: fakeList([list.replace(/^\{"v":1,"type":"sessions",/, `{"v":1,"type":"sessions","version":${raw},`)]), after: [LOG] });
+}
+add("versions: list, a version given twice", ["list", "--daemon", DAEMON], {
+  env: fakeList([`{"v":1,"type":"sessions","version":"0.0.1","sessions":[{"id":"t","openedAt":@NOW-2000@,"version":"999.0.0","version":"0.0.2"}],"version":"999.0.1"}`]),
+  after: [LOG],
+});
+add("versions: list, long numbers and odd pre-release identifiers", ["list", "--daemon", DAEMON], {
+  env: fakeList([withVersion("99999999999999999999.0.0", [{ id: "a", openedAt: "@NOW-2000@", version: "0.0.0-0001.x" }, { id: "b", openedAt: "@NOW-2000@", version: "@VERSION@-a..b" }])]),
+  after: [LOG],
+});
+// The TypeScript's own daemon: it answers a tab's hello that names a version
+// with its own (and the stand-in tabs that name none get nothing new), keeps
+// that version, and says on stderr when it is another comfy-ai than its own;
+// a tab of another protocol is not served.
+const hello = (id, version) => JSON.stringify({ v: 1, type: "hello", sessionId: id, title: id, ...(version === undefined ? {} : { version }) });
+add("versions: list, the TypeScript daemon and tabs that name their versions", ["list", "--daemon", DAEMON], {
+  env: scene({ real: true, tabs: [{ hello: hello("same", "@VERSION@") }, { hello: hello("older", "0.0.1") }, { hello: hello("newer", "999.0.0") }, { hello: hello("odd", "v1") }, { id: "old-tab", title: "Old" }] }),
+  after: [LOG],
+  normalize: [["  \\+[0-9]+s(\\s)", "  +<AGE>s$1"]],
+});
+add("versions: list, the TypeScript daemon and a tab of another protocol", ["list", "--daemon", DAEMON], {
+  env: scene({ real: true, tabs: [{ id: "s1", title: "One" }, { hello: '{"v":2,"type":"hello","sessionId":"two","version":"999.0.0"}' }] }),
+  after: [LOG],
+  normalize: [["  \\+[0-9]+s(\\s)", "  +<AGE>s$1"]],
+});
+
 // ═══════════════════════════ systems ═══════════════════════════
 //
 // The same cases run on Linux, macOS and Windows: rustify's parity runner

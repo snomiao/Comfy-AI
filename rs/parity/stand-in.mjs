@@ -51,8 +51,9 @@
 //   "statePath", "stateText"   a state file written before the command runs
 //                      (@PORT@, @DAEMON@ and @TOKEN@ replaced)
 //
-//   In any string of the scene, @REPEAT:<n>:<text>@ is <text> n times and
-//   @NEST:<n>@ is n nested empty arrays.
+//   In any string of the scene, @REPEAT:<n>:<text>@ is <text> n times,
+//   @NEST:<n>@ is n nested empty arrays, and @VERSION@ is the version in
+//   package.json (what dist/cli.js names as its own).
 //   "stdin": [{ "line": "hi\n", "after": "send" }, ...]
 //                      the command's standard input is a pipe from here: each
 //                      text is written once the tab has received that many
@@ -75,11 +76,13 @@ import path from "node:path";
 
 const [caseDir, program, ...rawArgs] = process.argv.slice(2);
 const dir = process.env.COMFY_PARITY_DIR;
+const version = JSON.parse(fs.readFileSync(path.resolve(import.meta.dir, "..", "..", "package.json"), "utf8")).version;
 // @REPEAT:<n>:<text>@ and @NEST:<n>@ in any string of the scene are <text>
 // n times and n nested empty arrays: payloads too large for a variable.
+// @VERSION@ is this comfy-ai's version, which rs/parity.json must not name.
 const expand = (v) =>
   typeof v === "string"
-    ? v.replace(/@REPEAT:(\d+):([^@]*)@/g, (_, n, t) => t.repeat(Number(n))).replace(/@NEST:(\d+)@/g, (_, n) => "[".repeat(Number(n)) + "]".repeat(Number(n)))
+    ? v.replace(/@REPEAT:(\d+):([^@]*)@/g, (_, n, t) => t.repeat(Number(n))).replace(/@NEST:(\d+)@/g, (_, n) => "[".repeat(Number(n)) + "]".repeat(Number(n))).replace(/@VERSION@/g, version)
     : Array.isArray(v)
       ? v.map(expand)
       : v && typeof v === "object"

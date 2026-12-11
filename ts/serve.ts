@@ -13,6 +13,11 @@
  *   short code that the SPA generates and shows to the user.
  * - Tokens returned by /pair are opaque random UUIDs. CLI presents them
  *   as `?token=<...>` on /ctl WS upgrades.
+ * - A tab's hello may name its comfy-ai version; such a hello, and only
+ *   such a hello, is answered with the daemon's, which names its own. A tab
+ *   whose hello names none sees the traffic it always did. `list` reports
+ *   both versions, and a tab on another one is said on stderr (README,
+ *   "Versions").
  */
 import type { ServerWebSocket } from 'bun'
 
@@ -28,6 +33,7 @@ import {
   type SessionId,
   type SpaToDaemon
 } from './protocol'
+import { COMFY_AI_VERSION, compareVersions, plainVersion, UPDATE_SERVER } from './versions'
 
 interface SpaWsData {
   kind: 'spa'
@@ -50,6 +56,8 @@ type WsData = SpaWsData | CtlWsData
 interface SessionRecord {
   id: SessionId
   title?: string
+  /** The comfy-ai version the tab's hello named. */
+  version?: string
   openedAt: number
   spa: ServerWebSocket<SpaWsData>
   /** Tokens that authenticate as this session. */
@@ -63,6 +71,17 @@ interface PendingPair {
 }
 
 const PAIR_DEFAULT_TTL_MS = 5 * 60_000
+
+const UPDATE_TAB = 'reinstall or update the extension or userscript in that browser'
+
+/** What to say about a tab whose hello names another comfy-ai than this one. */
+function tabNotice(id: SessionId, tab: string): string | null {
+  const own = plainVersion(COMFY_AI_VERSION)
+  const order = own ? compareVersions(tab, own) : 0
+  if (order < 0) return `comfy-ai: tab ${id} runs comfy-ai ${tab}, older than this server (${own}): ${UPDATE_TAB}.`
+  if (order > 0) return `comfy-ai: tab ${id} runs comfy-ai ${tab}, newer than this server (${own}): ${UPDATE_SERVER}.`
+  return null
+}
 
 function uuid(): string {
   return crypto.randomUUID()
@@ -231,11 +250,17 @@ export async function serve(opts: ServeOptions = {}): Promise<void> {
         } catch {
           return
         }
-        if (
-          !msg ||
-          typeof msg !== 'object' ||
-          (msg as { v?: number }).v !== PROTOCOL_VERSION
-        ) {
+        if (!msg || typeof msg !== 'object') return
+        const { v, type } = msg as { v?: unknown; type?: unknown }
+        if (v !== PROTOCOL_VERSION) {
+          // A tab of another protocol version is not served; its hello is
+          // read only to say so, and answered when it names a version.
+          if (ws.data.kind === 'spa' && type === 'hello' && typeof v === 'number' && Number.isInteger(v)) {
+            console.error(
+              `comfy-ai: a tab speaks protocol v${v} and this server v${PROTOCOL_VERSION}, so they cannot work together: ${v > PROTOCOL_VERSION ? UPDATE_SERVER : UPDATE_TAB}.`
+            )
+            answerHello(ws as ServerWebSocket<SpaWsData>, msg as { version?: unknown })
+          }
           return
         }
         if (ws.data.kind === 'spa') {
@@ -260,23 +285,38 @@ export async function serve(opts: ServeOptions = {}): Promise<void> {
     }
   })
 
+  /**
+   * A tab whose hello names its version (a string `version`) gets the
+   * daemon's hello in reply. Nothing is sent to one whose hello names none,
+   * as comfy-ai 1.3.0 and before never sent one.
+   */
+  function answerHello(ws: ServerWebSocket<SpaWsData>, hello: { version?: unknown }): void {
+    if (typeof hello.version !== 'string') return
+    sendToSpa(ws, { v: PROTOCOL_VERSION, type: 'hello', version: COMFY_AI_VERSION })
+  }
+
   function handleSpaMessage(
     ws: ServerWebSocket<SpaWsData>,
     msg: SpaToDaemon
   ): void {
     switch (msg.type) {
       case 'hello': {
+        answerHello(ws, msg)
         if (!msg.sessionId) return
         ws.data.sessionId = msg.sessionId
         ws.data.title = msg.title
+        const version = plainVersion(msg.version) ?? undefined
         sessions.set(msg.sessionId, {
           id: msg.sessionId,
           title: msg.title,
+          version,
           openedAt: ws.data.openedAt,
           spa: ws,
           tokens: new Set()
         })
         log('session opened', msg.sessionId, msg.title ?? '')
+        const notice = version && tabNotice(msg.sessionId, version)
+        if (notice) console.error(notice)
         return
       }
       case 'event': {
@@ -332,9 +372,15 @@ export async function serve(opts: ServeOptions = {}): Promise<void> {
         const list = [...sessions.values()].map((s) => ({
           id: s.id,
           title: s.title,
-          openedAt: s.openedAt
+          openedAt: s.openedAt,
+          version: s.version
         }))
-        sendToCli(ws, { v: PROTOCOL_VERSION, type: 'sessions', sessions: list })
+        sendToCli(ws, {
+          v: PROTOCOL_VERSION,
+          type: 'sessions',
+          version: COMFY_AI_VERSION,
+          sessions: list
+        })
         return
       }
       case 'subscribe': {

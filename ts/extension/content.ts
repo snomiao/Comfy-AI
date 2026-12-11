@@ -1,6 +1,6 @@
 import { TerminalPanel } from "../ui/terminal-panel";
 
-const panel = new TerminalPanel();
+const panel = new TerminalPanel({ name: "extension", update: "reinstall or update the extension" });
 
 // Toggle via keyboard shortcut message from background
 chrome.runtime.onMessage.addListener((msg) => {

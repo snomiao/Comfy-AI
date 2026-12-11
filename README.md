@@ -86,7 +86,7 @@ before.
 |---|---|
 | `comfy-ai serve [--port 7437]` | Start the bridge daemon. Localhost-only by default. |
 | `comfy-ai pair <url>` | Claim a pairing code shown in the SPA modal. Saves token + sessionId locally. |
-| `comfy-ai list` | List active SPA tabs (id, title, age). |
+| `comfy-ai list` | List active SPA tabs (id, title, age, the comfy-ai each runs), and the daemon's version (see [Versions](#versions)). |
 | `comfy-ai tail [session]` | Stream session events to stdout (read-only). |
 | `comfy-ai attach [session]` | Bidirectional REPL — stdin lines become user messages, events render to stdout. |
 | `comfy-ai send <text>` | Fire-and-forget user message. |
@@ -153,14 +153,61 @@ The levels and rules are those of rustify's
 
 JSON-encoded text frames over WebSocket. Every envelope carries
 `{ v: 1, type: <string>, ... }`. Receivers MUST drop frames with a
-mismatched `v`.
+mismatched `v`, but read a `hello` of any `v` to say that the two sides
+cannot work together.
 
 See `ts/protocol.ts` for the full type definitions. Headlines:
 
 - SPA → daemon: `hello`, `event`, `evalResult`, `pair-request`, `pong`
-- daemon → SPA: `send`, `eval`, `abort`, `paired`, `ping`
+- daemon → SPA: `hello` (only in answer to a tab's `hello` that has `version`), `send`, `eval`, `abort`, `paired`, `ping`
 - CLI → daemon: `list`, `subscribe`, `send`, `eval`, `abort`
 - daemon → CLI: `sessions`, `event`, `evalResult`, `error`
+
+## Versions
+
+Each side says which comfy-ai it runs, so that when two differ, one of them
+says so, with the side to update and how. This is peer level P1 of
+rustify's [docs/updates.md](https://github.com/snomiao/rustify/blob/main/docs/updates.md),
+and P2 for `list`. The fields are optional both ways: a side that does not
+send them, or does not know them, works as before.
+
+- **A tab's** `hello` may carry `version`, its comfy-ai version. The daemon
+  answers such a hello, and only such a hello, with its own:
+  `{ "v": 1, "type": "hello", "version": "1.4.0" }`. It keeps the tab's
+  version, and says on stderr when it is another comfy-ai than its own:
+  ```
+  comfy-ai: tab 7f3c… runs comfy-ai 1.3.0, older than this server (1.4.0): reinstall or update the extension or userscript in that browser.
+  ```
+- **A tab whose hello has no `version`**, as from comfy-ai 1.3.0 and before,
+  gets no hello, and sees exactly the traffic it saw before.
+- **A tab of another protocol `v`** is not served, as before. The daemon now
+  says so on stderr, and answers its hello when it names a version.
+- **The extension and the userscript**: the panel sends no hello of its
+  own. When the first message from the WebSocket it connects to is a
+  comfy-ai hello all the same, the panel does not print it, and shows a line
+  when that server runs another comfy-ai:
+  ```
+  The comfy-ai server (1.3.0) is older than this extension (1.4.0): update the server with `comfy-ai upgrade`, then restart `comfy-ai serve`.
+  This extension (1.3.0) is older than the comfy-ai server (1.4.0): reinstall or update the extension.
+  ```
+  When the protocol versions differ, the line says that the two cannot work
+  together. A server whose first message is anything else, such as a
+  terminal server, sees no change. `ts/versions.ts` has these lines for any
+  browser side; `ts/mock-spa.ts` uses them too.
+- **`comfy-ai list`** shows each tab's version after its age, and the
+  daemon's on stderr, each marked when it is older or newer than this
+  comfy-ai:
+  ```
+  $ comfy-ai list
+  7f3c…  ComfyUI  +12s  comfy-ai 1.3.0, older than this comfy-ai (1.4.0)
+  a91e…  ComfyUI  +3s  comfy-ai 1.4.0
+  daemon: comfy-ai 1.4.0
+  ```
+  A daemon from before versions were exchanged names none: `list` lists its
+  tabs as before, and ends with
+  ```
+  daemon: a comfy-ai older than 1.4.0, which does not say its version: restart `comfy-ai serve` to run 1.4.0
+  ```
 
 ## Local development
 

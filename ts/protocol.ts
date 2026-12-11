@@ -7,7 +7,13 @@
  * generated, and binds the CLI to a specific browser tab.
  *
  * Versioned from day one: every envelope carries `v: 1`. Receivers MUST
- * reject mismatched versions.
+ * reject mismatched versions, except to read a `hello`, so that they can
+ * say which side to update.
+ *
+ * A tab's hello may also carry `version`, its comfy-ai version. The daemon
+ * answers such a hello, and only such a hello, with a hello of its own that
+ * names its version. A tab whose hello has no `version` sees exactly the
+ * traffic it always did.
  */
 
 export const PROTOCOL_VERSION = 1
@@ -28,6 +34,11 @@ export interface SpaHello extends Envelope {
   type: 'hello'
   sessionId: SessionId
   title?: string
+  /**
+   * The comfy-ai version of this browser side, when it says it. A hello
+   * with it is answered with the daemon's (DaemonHello).
+   */
+  version?: string
 }
 
 /** Wraps any user-visible event the SPA produced (delta, tool, message). */
@@ -79,6 +90,16 @@ export type SpaToDaemon =
 
 // ---------- daemon → SPA ----------
 
+/**
+ * The daemon's answer to a tab's hello that names its `version`: the
+ * daemon's comfy-ai version, for the tab to compare with its own. A tab
+ * whose hello names no version never gets one.
+ */
+export interface DaemonHello extends Envelope {
+  type: 'hello'
+  version: string
+}
+
 /** Request the SPA accept a user-typed prompt as if entered in its panel. */
 export interface DaemonSend extends Envelope {
   type: 'send'
@@ -109,6 +130,7 @@ export interface DaemonPing extends Envelope {
 }
 
 export type DaemonToSpa =
+  | DaemonHello
   | DaemonSend
   | DaemonEval
   | DaemonAbort
@@ -148,7 +170,15 @@ export type CliToDaemon = CliList | CliSubscribe | CliSend | CliEval | CliAbort
 
 export interface DaemonSessions extends Envelope {
   type: 'sessions'
-  sessions: { id: SessionId; title?: string; openedAt: number }[]
+  /** The daemon's comfy-ai version. */
+  version?: string
+  sessions: {
+    id: SessionId
+    title?: string
+    openedAt: number
+    /** The comfy-ai version the tab's hello named, if any. */
+    version?: string
+  }[]
 }
 
 export interface DaemonCtlEvent extends Envelope {
