@@ -124,18 +124,24 @@ comfy-ai upgrade --to 1.2.3   # a version or a dist-tag
 
 - `COMFY_AI_UPDATES=off|notify|auto`: `notify` is the default; `off` stops
   the check and the notice; `auto` also installs the update in the
-  background, and it runs from the next start. `COMFY_AI_NO_UPDATE_NOTIFIER`
-  or `NO_UPDATE_NOTIFIER`, set to anything, turn it off too.
-- It is off in CI (`CI`, `GITHUB_ACTIONS` and the like) and when
-  `NODE_ENV=test`.
+  background, and it runs from the next start (a `comfy-ai upgrade`
+  meanwhile waits for that install). `COMFY_AI_NO_UPDATE_NOTIFIER` or
+  `NO_UPDATE_NOTIFIER`, set to anything, turn it off too.
+- It is off in CI (`CI`, `GITHUB_ACTIONS` and the like), when
+  `NODE_ENV=test`, and under sudo (`SUDO_USER` set), where root would write
+  into your cache.
 - A copy that is not a global install, such as an `npx comfy-ai` run or a
   project's own dependency, is never updated: `comfy-ai upgrade` leaves it
   alone and says how to update it. A checkout never checks.
 - The registry is told the package name and the version that runs, nothing
   else; it is the one `npm_config_registry` names, else registry.npmjs.org.
-  What the check keeps is `update-check.txt` in `~/.cache/comfy-ai`
-  (`%LOCALAPPDATA%\comfy-ai` on Windows): times, versions and the update
-  command.
+  The check, and the package manager of an install, start in
+  `~/.cache/comfy-ai` (`%LOCALAPPDATA%\comfy-ai` on Windows), never in your
+  directory, and get only the variables they use (the switches above, npm,
+  bun and pnpm settings, proxies, PATH and the like): not a project's `.env`
+  files, which bun loads from the directory it starts in, and not your
+  tokens. Each installed copy keeps its own record there,
+  `update-check-<id>.txt`: times, versions and the update command.
 - `comfy-ai upgrade` runs with node as well as with bun, so it also works
   where only node is installed.
 

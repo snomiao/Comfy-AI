@@ -17,7 +17,7 @@
 import yargs from 'yargs'
 import { hideBin } from 'yargs/helpers'
 
-import { onStart, packageRoot, upgrade, versionAt } from '../updates.mjs'
+import { isUpgrade, onStart, packageRoot, upgrade, versionAt } from '../updates.mjs'
 import { clearState, readState, writeState } from './config'
 import {
   DEFAULT_HOST,
@@ -32,8 +32,11 @@ import {
 import { serve } from './serve'
 
 // At most once a day, in the background: is there a newer comfy-ai? A notice,
-// if any, comes on stderr when the command ends (README, "Updates").
-onStart({ pkg: 'comfy-ai', tool: 'comfy-ai', from: import.meta.url, level: 'notify' })
+// if any, comes on stderr when the command ends (README, "Updates"). Not for
+// `upgrade`, which checks for itself and must not install beside a check.
+if (!isUpgrade(hideBin(process.argv))) {
+  onStart({ pkg: 'comfy-ai', tool: 'comfy-ai', from: import.meta.url, level: 'notify' })
+}
 
 const DEFAULT_DAEMON = (() => {
   const env = process.env.COMFY_AI_DAEMON

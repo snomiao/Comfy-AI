@@ -39,15 +39,19 @@ fn main() {
         level: update_check::Level::Notify,
         interval: update_check::DAY,
     };
-    let updates = update_check::start(&config);
     // Arguments that are not valid UTF-8 are for the JavaScript to deal with.
     let args: Option<Vec<String>> = std::env::args_os().skip(1).map(|arg| arg.into_string().ok()).collect();
+    // `upgrade` (after a leading `--`, as bun reads it) checks for itself, and
+    // starts no background check beside its install; handed back, neither
+    // does dist/cli.js. It needs node or bun, not the package's JavaScript,
+    // so it works on a machine with node and no bun too.
+    let upgrading = args.as_deref().is_some_and(update_check::is_upgrade);
+    if let Some(args) = args.as_deref().filter(|_| upgrading && native()) {
+        let rest = if args[0] == "--" { &args[2..] } else { &args[1..] };
+        std::process::exit(update_check::upgrade(&config, rest));
+    }
+    let updates = (!upgrading).then(|| update_check::start(&config));
     if let Some(args) = args.filter(|_| native()) {
-        // `upgrade` needs node or bun, not the package's JavaScript, so it
-        // works on a machine with node and no bun too.
-        if args.first().map(String::as_str) == Some("upgrade") {
-            std::process::exit(update_check::upgrade(&config, &args[1..]));
-        }
         // Everything the binary answers itself is in cli.rs: the command
         // lines it takes (`cli::parse`) and the situations it implements.
         // The rest falls through, before anything has been printed, written
@@ -61,7 +65,9 @@ fn main() {
             let _ = std::io::stdout().write_all(&outcome.stdout);
             let _ = std::io::stdout().flush();
             let _ = std::io::stderr().write_all(&outcome.stderr);
-            updates.finish();
+            if let Some(updates) = updates {
+                updates.finish();
+            }
             std::process::exit(outcome.code);
         }
     }

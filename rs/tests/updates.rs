@@ -111,8 +111,20 @@ impl Home {
         Home { dir }
     }
 
+    /// The records in the cache directory, one per copy (`update-check-<id>.txt`).
+    fn records(&self) -> Vec<PathBuf> {
+        let Ok(entries) = std::fs::read_dir(self.dir.join("cache").join("comfy-ai")) else { return Vec::new() };
+        let mut found: Vec<PathBuf> = entries
+            .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+            .filter(|path| path.file_name().is_some_and(|name| name.to_string_lossy().starts_with("update-check")))
+            .collect();
+        found.sort();
+        found
+    }
+
+    /// The record of the one copy a test checks, if there is one.
     fn state(&self) -> String {
-        std::fs::read_to_string(self.dir.join("cache").join("comfy-ai").join("update-check.txt")).unwrap_or_default()
+        self.records().iter().map(|path| std::fs::read_to_string(path).unwrap_or_default()).collect()
     }
 
     /// comfy-ai as `bun add -g comfy-ai` lays it out.
@@ -134,7 +146,7 @@ impl Home {
         let mut cmd = Command::new(program);
         for (key, _) in std::env::vars_os() {
             let key = key.to_string_lossy().to_string();
-            let drop = ["CI", "CONTINUOUS_INTEGRATION", "GITHUB_ACTIONS", "GITLAB_CI", "BUILDKITE", "TF_BUILD", "JENKINS_URL", "NODE_ENV", "NO_UPDATE_NOTIFIER", "BUN_OPTIONS", "NODE_OPTIONS", "BUN_ENV"];
+            let drop = ["CI", "CONTINUOUS_INTEGRATION", "GITHUB_ACTIONS", "GITLAB_CI", "BUILDKITE", "TF_BUILD", "JENKINS_URL", "NODE_ENV", "NO_UPDATE_NOTIFIER", "SUDO_USER", "BUN_OPTIONS", "NODE_OPTIONS", "BUN_ENV"];
             if drop.contains(&key.as_str()) || key.starts_with("COMFY_AI_") || key.eq_ignore_ascii_case("npm_config_registry") {
                 cmd.env_remove(&key);
             }
@@ -239,18 +251,37 @@ fn a_global_install_is_checked_in_the_background_and_told_how_to_update() {
 }
 
 #[test]
-fn with_ci_set_nothing_is_asked_written_or_printed() {
+fn with_ci_set_or_under_sudo_nothing_is_asked_written_or_printed() {
     if !runtime_on_path() {
         return;
     }
-    let home = Home::new("ci");
-    let registry = Registry::start();
-    let root = home.global_install();
-    let output = home.binary(&registry, &root).env("CI", "true").output().unwrap();
-    assert_eq!(text(&output), (String::new(), "Specify a command\n".to_string()));
-    std::thread::sleep(Duration::from_secs(1));
-    assert!(!home.dir.join("cache").join("comfy-ai").exists());
-    assert_eq!(registry.requests(), Vec::<String>::new());
+    for (name, (key, value)) in [("ci", ("CI", "true")), ("sudo", ("SUDO_USER", "someone"))] {
+        let home = Home::new(name);
+        let registry = Registry::start();
+        let root = home.global_install();
+        let output = home.binary(&registry, &root).env(key, value).output().unwrap();
+        assert_eq!(text(&output), (String::new(), "Specify a command\n".to_string()), "{key}");
+        std::thread::sleep(Duration::from_secs(1));
+        assert_eq!(home.records(), Vec::<PathBuf>::new(), "{key}");
+        assert_eq!(registry.requests(), Vec::<String>::new(), "{key}");
+    }
+}
+
+#[test]
+fn upgrade_starts_no_background_check_beside_it() {
+    if !runtime_on_path() {
+        return;
+    }
+    // A global install whose check is due: `upgrade` asks for itself, once.
+    for (name, args) in [("own-check", &["upgrade", "--check"][..]), ("own-check-after-dashes", &["--", "upgrade", "--check"])] {
+        let home = Home::new(name);
+        let registry = Registry::start();
+        let root = home.global_install();
+        let output = home.binary(&registry, &root).args(args).output().unwrap();
+        assert_eq!(text(&output).0, format!("comfy-ai 9.9.9 is available (this is {VERSION}).\nUpdate: bun add -g comfy-ai@latest\n"), "{args:?}");
+        std::thread::sleep(Duration::from_secs(1));
+        assert_eq!(registry.requests(), ["GET /comfy-ai/latest".to_string(), format!("GET /comfy-ai/{VERSION}")], "{args:?}");
+    }
 }
 
 #[test]
@@ -300,14 +331,29 @@ fn dist_cli_js_upgrade_help_is_yargs_help_and_installs_nothing() {
 }
 
 #[test]
-fn dist_cli_js_in_ci_asks_nothing() {
+fn dist_cli_js_in_ci_or_under_sudo_asks_nothing() {
     let Some(bun) = bun_and_dist() else { return };
-    let home = Home::new("js-ci");
+    for (name, (key, value)) in [("js-ci", ("CI", "true")), ("js-sudo", ("SUDO_USER", "someone"))] {
+        let home = Home::new(name);
+        let registry = Registry::start();
+        let root = home.global_install();
+        let output = home.command(&bun, &registry).env(key, value).arg(root.join("dist").join("cli.js")).arg("logout").output().unwrap();
+        assert_eq!(text(&output), ("cleared local pairing state.\n".to_string(), String::new()), "{key}");
+        std::thread::sleep(Duration::from_secs(1));
+        assert_eq!(home.records(), Vec::<PathBuf>::new(), "{key}");
+        assert_eq!(registry.requests(), Vec::<String>::new(), "{key}");
+    }
+}
+
+#[test]
+fn dist_cli_js_upgrade_starts_no_background_check_beside_it() {
+    let Some(bun) = bun_and_dist() else { return };
+    let home = Home::new("js-own-check");
     let registry = Registry::start();
     let root = home.global_install();
-    let output = home.command(&bun, &registry).env("CI", "true").arg(root.join("dist").join("cli.js")).arg("logout").output().unwrap();
-    assert_eq!(text(&output), ("cleared local pairing state.\n".to_string(), String::new()));
+    let output = home.command(&bun, &registry).arg(root.join("dist").join("cli.js")).args(["upgrade", "--check"]).output().unwrap();
+    let version = package_version();
+    assert_eq!(text(&output).0, format!("comfy-ai 9.9.9 is available (this is {version}).\nUpdate: bun add -g comfy-ai@latest\n"));
     std::thread::sleep(Duration::from_secs(1));
-    assert!(!home.dir.join("cache").join("comfy-ai").exists());
-    assert_eq!(registry.requests(), Vec::<String>::new());
+    assert_eq!(registry.requests(), ["GET /comfy-ai/latest".to_string(), format!("GET /comfy-ai/{version}")]);
 }
