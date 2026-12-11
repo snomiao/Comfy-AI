@@ -1,3 +1,9 @@
+## [1.3.0](https://github.com/snomiao/Comfy-AI/compare/v1.2.4...v1.3.0) (2026-12-11)
+
+### Features
+
+* say when a newer comfy-ai is out, and `comfy-ai upgrade` to install it ([89ed307](https://github.com/snomiao/Comfy-AI/commit/89ed307c0d1a25822b6b1d2415313ae71e0eb623))
+
 ## [1.2.4](https://github.com/snomiao/Comfy-AI/compare/v1.2.3...v1.2.4) (2026-12-10)
 
 ### Bug Fixes
