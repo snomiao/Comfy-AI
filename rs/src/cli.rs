@@ -2,6 +2,7 @@
 //! lines it takes for them. Everything else is handed back (`Err(HandBack)`)
 //! before anything is printed, written or sent.
 
+use std::cmp::Ordering;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use crate::bun;
@@ -10,6 +11,7 @@ use crate::json::{self, JsStr, Value};
 use crate::net::{self, Frame};
 use crate::state;
 use crate::url::{self, Address};
+use crate::versions;
 
 #[derive(Debug, PartialEq)]
 pub enum Invocation {
@@ -411,9 +413,11 @@ fn pair(url: &str) -> Result<Outcome, HandBack> {
 
 // ───────────────────────────── list ─────────────────────────────
 
-/// cmdList(): every open session, one line each.
+/// cmdList(): every open session, one line each, and on stderr a line about
+/// the daemon: which comfy-ai each runs, as the daemon's answer says.
 fn list(flag: Option<&str>) -> Result<Outcome, HandBack> {
     let red = bun::red_errors()?;
+    let own = versions::own();
     let default = default_daemon()?;
     let state = state::read()?;
     // `--daemon` left at its default (or given as that same text) lets the
@@ -442,9 +446,10 @@ fn list(flag: Option<&str>) -> Result<Outcome, HandBack> {
                     continue;
                 }
                 // Closed properly either way, also before a hand-back.
-                let out = sessions_text(&msg);
+                let out = sessions_text(&msg, own.as_deref());
                 net::close(&mut ws, Duration::from_millis(500));
-                return Ok(Outcome::out(&out?));
+                let daemon = daemon_line(msg.get("version"), own.as_deref());
+                return Ok(Outcome { stdout: out?.into_bytes(), stderr: daemon.into_bytes(), code: 0 });
             }
             // bun 1.4.0's client drops the connection and the TypeScript
             // waits for ever; 1.4.4's fires `error`, and it fails with
@@ -459,7 +464,7 @@ fn list(flag: Option<&str>) -> Result<Outcome, HandBack> {
     }
 }
 
-fn sessions_text(msg: &Value) -> Result<String, HandBack> {
+fn sessions_text(msg: &Value, own: Option<&str>) -> Result<String, HandBack> {
     let Some(Value::Arr(sessions)) = msg.get("sessions") else { return Err(HandBack) };
     if sessions.is_empty() {
         return Ok("(no SPA tabs connected)\n".into());
@@ -482,9 +487,37 @@ fn sessions_text(msg: &Value) -> Result<String, HandBack> {
             Some(Value::Num(opened)) => to_fixed_0((now_ms() - opened) / 1000.0),
             Some(_) => return Err(HandBack),
         };
-        out.push_str(&format!("{id}  {title}  +{age}s\n"));
+        let runs = match s.get("version").and_then(versions::plain) {
+            Some(version) => format!("  comfy-ai {version}{}", than(version, own)),
+            None => String::new(),
+        };
+        out.push_str(&format!("{id}  {title}  +{age}s{runs}\n"));
     }
     Ok(out)
+}
+
+/// than(): `, older than this comfy-ai (1.4.0)`, `, newer …`, or nothing.
+fn than(version: &str, own: Option<&str>) -> String {
+    match own.map(|own| (versions::compare(version, own), own)) {
+        Some((Ordering::Less, own)) => format!(", older than this comfy-ai ({own})"),
+        Some((Ordering::Greater, own)) => format!(", newer than this comfy-ai ({own})"),
+        _ => String::new(),
+    }
+}
+
+/// daemonLine(), and the line end process.stderr.write is given.
+fn daemon_line(version: Option<&Value>, own: Option<&str>) -> String {
+    let Some(daemon) = version.and_then(versions::plain) else {
+        return match own {
+            Some(own) => format!("daemon: a comfy-ai older than {own}, which does not say its version: restart `comfy-ai serve` to run {own}\n"),
+            None => "daemon: a comfy-ai that does not say its version\n".into(),
+        };
+    };
+    match own.map(|own| (versions::compare(daemon, own), own)) {
+        Some((Ordering::Less, own)) => format!("daemon: comfy-ai {daemon}{}: restart `comfy-ai serve` to run {own}\n", than(daemon, Some(own))),
+        Some((Ordering::Greater, own)) => format!("daemon: comfy-ai {daemon}{}: update this one with `comfy-ai upgrade`\n", than(daemon, Some(own))),
+        _ => format!("daemon: comfy-ai {daemon}\n"),
+    }
 }
 
 /// Number.prototype.toFixed(0).
@@ -861,6 +894,24 @@ mod tests {
             assert_eq!(code(text), integer(shown), "{text:?}");
         }
         assert_eq!(code(&format!("0x{}", "f".repeat(300))), integer("Infinity"));
+    }
+
+    /// The words ts/cli.ts's than() and daemonLine() use.
+    #[test]
+    fn versions_in_list() {
+        let v = |s: &str| Value::Str(JsStr::plain(s));
+        assert_eq!(than("1.3.0", Some("1.4.0")), ", older than this comfy-ai (1.4.0)");
+        assert_eq!(than("1.5.0-rc.1", Some("1.4.0")), ", newer than this comfy-ai (1.4.0)");
+        assert_eq!(than("1.4.0+b", Some("1.4.0")), "");
+        assert_eq!(than("1.4.0", None), "");
+        assert_eq!(daemon_line(Some(&v("1.4.0")), Some("1.4.0")), "daemon: comfy-ai 1.4.0\n");
+        assert_eq!(daemon_line(Some(&v("1.3.0")), Some("1.4.0")), "daemon: comfy-ai 1.3.0, older than this comfy-ai (1.4.0): restart `comfy-ai serve` to run 1.4.0\n");
+        assert_eq!(daemon_line(Some(&v("2.0.0")), Some("1.4.0")), "daemon: comfy-ai 2.0.0, newer than this comfy-ai (1.4.0): update this one with `comfy-ai upgrade`\n");
+        assert_eq!(daemon_line(Some(&v("2.0.0")), None), "daemon: comfy-ai 2.0.0\n");
+        for odd in [None, Some(v("v1.4.0")), Some(Value::Num(1.0)), Some(Value::Null)] {
+            assert_eq!(daemon_line(odd.as_ref(), Some("1.4.0")), "daemon: a comfy-ai older than 1.4.0, which does not say its version: restart `comfy-ai serve` to run 1.4.0\n");
+        }
+        assert_eq!(daemon_line(None, None), "daemon: a comfy-ai that does not say its version\n");
     }
 
     #[test]

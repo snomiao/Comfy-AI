@@ -12,7 +12,7 @@
 
 import { TerminalPanel } from "../ui/terminal-panel";
 
-const panel = new TerminalPanel();
+const panel = new TerminalPanel({ name: "userscript", update: "reinstall or update the userscript" });
 
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey && e.key === "`") {

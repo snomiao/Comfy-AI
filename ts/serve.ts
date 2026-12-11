@@ -13,6 +13,9 @@
  *   short code that the SPA generates and shows to the user.
  * - Tokens returned by /pair are opaque random UUIDs. CLI presents them
  *   as `?token=<...>` on /ctl WS upgrades.
+ * - Each /spa connection starts with the daemon's hello, which names its
+ *   comfy-ai version; a tab's hello may name the tab's. `list` reports both,
+ *   and a tab on another version is said on stderr (README, "Versions").
  */
 import type { ServerWebSocket } from 'bun'
 
@@ -28,6 +31,7 @@ import {
   type SessionId,
   type SpaToDaemon
 } from './protocol'
+import { COMFY_AI_VERSION, compareVersions, plainVersion, UPDATE_SERVER } from './versions'
 
 interface SpaWsData {
   kind: 'spa'
@@ -50,6 +54,8 @@ type WsData = SpaWsData | CtlWsData
 interface SessionRecord {
   id: SessionId
   title?: string
+  /** The comfy-ai version the tab's hello named. */
+  version?: string
   openedAt: number
   spa: ServerWebSocket<SpaWsData>
   /** Tokens that authenticate as this session. */
@@ -63,6 +69,17 @@ interface PendingPair {
 }
 
 const PAIR_DEFAULT_TTL_MS = 5 * 60_000
+
+const UPDATE_TAB = 'reinstall or update the extension or userscript in that browser'
+
+/** What to say about a tab whose hello names another comfy-ai than this one. */
+function tabNotice(id: SessionId, tab: string): string | null {
+  const own = plainVersion(COMFY_AI_VERSION)
+  const order = own ? compareVersions(tab, own) : 0
+  if (order < 0) return `comfy-ai: tab ${id} runs comfy-ai ${tab}, older than this server (${own}): ${UPDATE_TAB}.`
+  if (order > 0) return `comfy-ai: tab ${id} runs comfy-ai ${tab}, newer than this server (${own}): ${UPDATE_SERVER}.`
+  return null
+}
 
 function uuid(): string {
   return crypto.randomUUID()
@@ -224,6 +241,17 @@ export async function serve(opts: ServeOptions = {}): Promise<void> {
       )
     },
     websocket: {
+      open(ws) {
+        // A tab learns first which comfy-ai it talks to; one that does not
+        // know this message passes it over, as any it does not know.
+        if (ws.data.kind === 'spa') {
+          sendToSpa(ws as ServerWebSocket<SpaWsData>, {
+            v: PROTOCOL_VERSION,
+            type: 'hello',
+            version: COMFY_AI_VERSION
+          })
+        }
+      },
       message(ws, raw) {
         let msg: unknown
         try {
@@ -231,11 +259,16 @@ export async function serve(opts: ServeOptions = {}): Promise<void> {
         } catch {
           return
         }
-        if (
-          !msg ||
-          typeof msg !== 'object' ||
-          (msg as { v?: number }).v !== PROTOCOL_VERSION
-        ) {
+        if (!msg || typeof msg !== 'object') return
+        const { v, type } = msg as { v?: unknown; type?: unknown }
+        if (v !== PROTOCOL_VERSION) {
+          // A tab of another protocol version is not served; its hello is
+          // read only to say so.
+          if (ws.data.kind === 'spa' && type === 'hello' && typeof v === 'number' && Number.isInteger(v)) {
+            console.error(
+              `comfy-ai: a tab speaks protocol v${v} and this server v${PROTOCOL_VERSION}, so they cannot work together: ${v > PROTOCOL_VERSION ? UPDATE_SERVER : UPDATE_TAB}.`
+            )
+          }
           return
         }
         if (ws.data.kind === 'spa') {
@@ -269,14 +302,18 @@ export async function serve(opts: ServeOptions = {}): Promise<void> {
         if (!msg.sessionId) return
         ws.data.sessionId = msg.sessionId
         ws.data.title = msg.title
+        const version = plainVersion(msg.version) ?? undefined
         sessions.set(msg.sessionId, {
           id: msg.sessionId,
           title: msg.title,
+          version,
           openedAt: ws.data.openedAt,
           spa: ws,
           tokens: new Set()
         })
         log('session opened', msg.sessionId, msg.title ?? '')
+        const notice = version && tabNotice(msg.sessionId, version)
+        if (notice) console.error(notice)
         return
       }
       case 'event': {
@@ -332,9 +369,15 @@ export async function serve(opts: ServeOptions = {}): Promise<void> {
         const list = [...sessions.values()].map((s) => ({
           id: s.id,
           title: s.title,
-          openedAt: s.openedAt
+          openedAt: s.openedAt,
+          version: s.version
         }))
-        sendToCli(ws, { v: PROTOCOL_VERSION, type: 'sessions', sessions: list })
+        sendToCli(ws, {
+          v: PROTOCOL_VERSION,
+          type: 'sessions',
+          version: COMFY_AI_VERSION,
+          sessions: list
+        })
         return
       }
       case 'subscribe': {

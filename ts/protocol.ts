@@ -7,7 +7,12 @@
  * generated, and binds the CLI to a specific browser tab.
  *
  * Versioned from day one: every envelope carries `v: 1`. Receivers MUST
- * reject mismatched versions.
+ * reject mismatched versions, except to read a `hello`, so that they can
+ * say which side to update.
+ *
+ * The hellos also carry `version`, the comfy-ai version of the side that
+ * sends it. It is optional, and a side that does not send it works as it
+ * always did.
  */
 
 export const PROTOCOL_VERSION = 1
@@ -28,6 +33,8 @@ export interface SpaHello extends Envelope {
   type: 'hello'
   sessionId: SessionId
   title?: string
+  /** The comfy-ai version of this browser side, when it says it. */
+  version?: string
 }
 
 /** Wraps any user-visible event the SPA produced (delta, tool, message). */
@@ -79,6 +86,15 @@ export type SpaToDaemon =
 
 // ---------- daemon → SPA ----------
 
+/**
+ * The daemon's first message on every /spa connection, before the tab has
+ * said anything: its comfy-ai version, for the tab to compare with its own.
+ */
+export interface DaemonHello extends Envelope {
+  type: 'hello'
+  version: string
+}
+
 /** Request the SPA accept a user-typed prompt as if entered in its panel. */
 export interface DaemonSend extends Envelope {
   type: 'send'
@@ -109,6 +125,7 @@ export interface DaemonPing extends Envelope {
 }
 
 export type DaemonToSpa =
+  | DaemonHello
   | DaemonSend
   | DaemonEval
   | DaemonAbort
@@ -148,7 +165,15 @@ export type CliToDaemon = CliList | CliSubscribe | CliSend | CliEval | CliAbort
 
 export interface DaemonSessions extends Envelope {
   type: 'sessions'
-  sessions: { id: SessionId; title?: string; openedAt: number }[]
+  /** The daemon's comfy-ai version. */
+  version?: string
+  sessions: {
+    id: SessionId
+    title?: string
+    openedAt: number
+    /** The comfy-ai version the tab's hello named, if any. */
+    version?: string
+  }[]
 }
 
 export interface DaemonCtlEvent extends Envelope {

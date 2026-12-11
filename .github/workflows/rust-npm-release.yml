@@ -65,6 +65,18 @@ jobs:
       - uses: actions/checkout@v4
       - run: cargo test --release --locked --manifest-path rs/Cargo.toml
 
+  # The TypeScript's own tests: which comfy-ai each side runs
+  # (ts/versions.test.ts), with daemons on free ports of 127.0.0.1.
+  bun-test:
+    name: bun test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun test ts/
+
   build:
     uses: snomiao/rustify/.github/workflows/rust-npm-build.yml@releases/v1
     with:

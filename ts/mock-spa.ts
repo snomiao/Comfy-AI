@@ -3,8 +3,11 @@
  * Replies to `eval` requests by echoing the script as stdout, and
  * accepts `send` messages by emitting an "event" back so a `tail` shows
  * activity. Useful for local development without the real frontend.
+ * Its hello names its comfy-ai version, and it says so when the daemon's
+ * hello names another one (README, "Versions").
  */
 import { PROTOCOL_VERSION } from './protocol'
+import { COMFY_AI_VERSION, readHello, versionLine } from './versions'
 
 const DAEMON_URL = process.env.COMFY_AI_DAEMON ?? 'ws://127.0.0.1:7437'
 const SESSION_ID = process.env.COMFY_AI_SESSION ?? crypto.randomUUID()
@@ -19,7 +22,8 @@ ws.addEventListener('open', () => {
       v: PROTOCOL_VERSION,
       type: 'hello',
       sessionId: SESSION_ID,
-      title: TITLE
+      title: TITLE,
+      version: COMFY_AI_VERSION
     })
   )
   if (PAIR_CODE) {
@@ -34,6 +38,15 @@ ws.addEventListener('open', () => {
   }
 })
 ws.addEventListener('message', (ev) => {
+  const hello = readHello(ev.data)
+  if (hello) {
+    const line = versionLine(hello, {
+      name: 'mock SPA',
+      update: 'run it from a newer comfy-ai checkout'
+    })
+    console.error(`[mock-spa] ${line ?? `the daemon runs comfy-ai ${hello.version ?? '(version not given)'}`}`)
+    return
+  }
   const msg = JSON.parse(ev.data as string) as {
     v: number
     type: string

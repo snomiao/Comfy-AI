@@ -15,6 +15,7 @@ mod state;
 #[allow(dead_code)]
 mod update_check;
 mod url;
+mod versions;
 
 use std::io::Write;
 
