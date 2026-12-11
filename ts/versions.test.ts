@@ -20,6 +20,10 @@ import {
 
 const ROOT = join(import.meta.dir, '..')
 const CLI = join(ROOT, 'ts', 'cli.ts')
+// The daemon the tests start: this checkout's, or with COMFY_AI_TEST_DAEMON
+// another comfy-ai's dist/cli.js, to see that a tab whose hello names no
+// version sees the same traffic from both (`bun test -t 'byte for byte'`).
+const DAEMON = process.env.COMFY_AI_TEST_DAEMON || CLI
 const OWN = plainVersion(COMFY_AI_VERSION)!
 const home = mkdtempSync(join(tmpdir(), 'comfy-ai-versions-'))
 afterAll(() => rmSync(home, { recursive: true, force: true }))
@@ -63,7 +67,7 @@ async function until(what: string, check: () => boolean | Promise<boolean>, ms =
 
 /** `comfy-ai serve --port 0 --verbose`, and what it says on stderr. */
 async function startDaemon() {
-  const proc = Bun.spawn([process.execPath, CLI, 'serve', '--port', '0', '--verbose'], {
+  const proc = Bun.spawn([process.execPath, DAEMON, 'serve', '--port', '0', '--verbose'], {
     env: env(),
     stdout: 'ignore',
     stderr: 'pipe'
@@ -95,6 +99,50 @@ async function startDaemon() {
       await proc.exited
     }
   }
+}
+
+/**
+ * A proxy on port 0 in front of the daemon's /spa that keeps every text frame
+ * as it was sent: `tab> …` from the tab, `tab< …` to it.
+ */
+function recordingProxy(daemonPort: number) {
+  const frames: string[] = []
+  type Link = { upstream: WebSocket; early: string[]; tab?: { send(text: string): unknown; close(): void } }
+  const server = Bun.serve<Link>({
+    port: 0,
+    hostname: '127.0.0.1',
+    async fetch(req, srv) {
+      const upstream = new WebSocket(`ws://127.0.0.1:${daemonPort}/spa`)
+      await new Promise((resolve, reject) => {
+        upstream.addEventListener('open', resolve, { once: true })
+        upstream.addEventListener('error', reject, { once: true })
+      })
+      const link: Link = { upstream, early: [] }
+      upstream.addEventListener('message', (ev) => {
+        const text = String(ev.data)
+        frames.push(`tab< ${text}`)
+        if (link.tab) link.tab.send(text)
+        else link.early.push(text)
+      })
+      upstream.addEventListener('close', () => link.tab?.close())
+      return srv.upgrade(req, { data: link }) ? undefined : new Response('no', { status: 400 })
+    },
+    websocket: {
+      open(ws) {
+        ws.data.tab = ws
+        for (const text of ws.data.early) ws.send(text)
+      },
+      message(ws, raw) {
+        const text = String(raw)
+        frames.push(`tab> ${text}`)
+        ws.data.upstream.send(text)
+      },
+      close(ws) {
+        ws.data.upstream.close()
+      }
+    }
+  })
+  return { port: server.port, frames, stop: () => server.stop(true) }
 }
 
 /** A browser tab on /spa that sends `hello` once open and keeps every frame it gets. */
@@ -198,30 +246,62 @@ describe('versions', () => {
 })
 
 describe('the daemon', () => {
-  test('an old browser side, whose hello names no version, works as before', async () => {
+  test('a tab whose hello names no version sees byte for byte the traffic it saw before (the mock SPA in its old mode)', async () => {
     const daemon = await startDaemon()
+    const proxy = recordingProxy(daemon.port)
+    const mock = Bun.spawn([process.execPath, join(ROOT, 'ts', 'mock-spa.ts')], {
+      env: env({
+        COMFY_AI_MOCK_OLD: '1',
+        COMFY_AI_DAEMON: `ws://127.0.0.1:${proxy.port}`,
+        COMFY_AI_SESSION: 's1',
+        COMFY_AI_TITLE: 'One',
+        COMFY_AI_PAIR_CODE: 'CODE1'
+      }),
+      stdout: 'ignore',
+      stderr: 'pipe'
+    })
+    const at = { COMFY_AI_DAEMON: `http://127.0.0.1:${daemon.port}` }
     try {
-      const tab = await openTab(daemon.port, { v: 1, type: 'hello', sessionId: 'old', title: 'Old' })
       await until('the session', async () => (await daemon.sessions()) === 1)
-      await until("the daemon's hello", () => tab.frames.length === 1)
-      // The daemon's hello comes first; an old tab passes over it.
-      expect(JSON.parse(tab.frames[0]!)).toEqual({ v: 1, type: 'hello', version: COMFY_AI_VERSION })
-      const list = await run([CLI, 'list', '--daemon', `http://127.0.0.1:${daemon.port}`])
-      expect(list.code).toBe(0)
-      expect(list.out).toMatch(/^old {2}Old {2}\+\d+s\n$/)
-      expect(list.err).toBe(`daemon: comfy-ai ${OWN}\n`)
-      const send = await run([CLI, 'send', 'hi', '-s', 'old'], { COMFY_AI_DAEMON: `http://127.0.0.1:${daemon.port}` })
-      expect(send.code).toBe(0)
-      await until('the send', () => tab.frames.length === 2)
-      expect(JSON.parse(tab.frames[1]!)).toEqual({ v: 1, type: 'send', text: 'hi', source: 'remote' })
-      expect(daemon.log()).not.toContain('runs comfy-ai')
-      tab.ws.close()
+      await until('the pairing code', () => proxy.frames.some((frame) => frame.includes('"pair-request"')))
+      const claim = await (await fetch(`http://127.0.0.1:${daemon.port}/pair/CODE1`)).json()
+      expect(claim).toMatchObject({ ok: true, sessionId: 's1', title: 'One' })
+      expect(await run([CLI, 'send', 'hi', '-s', 's1'], at)).toEqual({ out: '', err: '', code: 0 })
+      await until('the echo', () => proxy.frames.some((frame) => frame.includes('(mock-spa received: hi)')))
+      expect(await run([CLI, 'eval', 'ls', '-s', 's1'], at)).toEqual({ out: '(mock-spa eval) ls\n', err: '', code: 0 })
+      expect((await run([CLI, 'kill', 's1'], at)).code).toBe(0)
+      await until('the abort', () => proxy.frames.some((frame) => frame.includes('"abort"')))
+      await wait(200)
     } finally {
+      mock.kill()
+      await mock.exited
+      proxy.stop()
       await daemon.stop()
     }
+    // Each way in order, with the eval's random opId written <opId>: what
+    // comfy-ai 1.3.0's daemon sends and takes, and nothing more.
+    const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/g
+    const way = (prefix: string) => proxy.frames.filter((frame) => frame.startsWith(prefix)).map((frame) => frame.replace(uuid, '<opId>'))
+    expect(way('tab< ')).toEqual([
+      'tab< {"v":1,"type":"paired","code":"CODE1"}',
+      'tab< {"v":1,"type":"send","text":"hi","source":"remote"}',
+      'tab< {"v":1,"type":"eval","opId":"<opId>","script":"ls"}',
+      'tab< {"v":1,"type":"abort"}'
+    ])
+    expect(way('tab> ')).toEqual([
+      'tab> {"v":1,"type":"hello","sessionId":"s1","title":"One"}',
+      'tab> {"v":1,"type":"pair-request","code":"CODE1"}',
+      'tab> {"v":1,"type":"event","payload":{"kind":"message","role":"user","text":"hi"}}',
+      'tab> {"v":1,"type":"event","payload":{"kind":"message","role":"assistant","text":"(mock-spa received: hi)"}}',
+      'tab> {"v":1,"type":"evalResult","opId":"<opId>","stdout":"(mock-spa eval) ls\\n","stderr":"","exitCode":0}'
+    ])
+    const said = await new Response(mock.stderr).text()
+    expect(said).toContain('[mock-spa] <- abort')
+    expect(said).not.toContain('comfy-ai server')
+    expect(said).not.toContain('daemon runs')
   }, 30_000)
 
-  test('a new browser side names its version: list shows it, and the daemon says when it differs', async () => {
+  test('a tab that names its version gets the daemon\'s; list shows both, and the daemon says when they differ', async () => {
     const daemon = await startDaemon()
     try {
       const tabs = [
@@ -230,7 +310,10 @@ describe('the daemon', () => {
         await openTab(daemon.port, { v: 1, type: 'hello', sessionId: 'newer', title: 'Newer', version: '999.0.0' }),
         await openTab(daemon.port, { v: 1, type: 'hello', sessionId: 'odd', title: 'Odd', version: 'v1' })
       ]
-      await until('the sessions', async () => (await daemon.sessions()) === 4)
+      const old = await openTab(daemon.port, { v: 1, type: 'hello', sessionId: 'old', title: 'Old' })
+      await until('the sessions', async () => (await daemon.sessions()) === 5)
+      await until("the daemon's hellos", () => tabs.every((tab) => tab.frames.length === 1))
+      for (const tab of tabs) expect(JSON.parse(tab.frames[0]!)).toEqual({ v: 1, type: 'hello', version: COMFY_AI_VERSION })
       const list = await run([CLI, 'list', '--daemon', `http://127.0.0.1:${daemon.port}`])
       expect(list.code).toBe(0)
       expect(list.out.replace(/\+\d+s/g, '+Ns')).toBe(
@@ -239,6 +322,7 @@ describe('the daemon', () => {
           `older  (untitled)  +Ns  comfy-ai 0.0.1, older than this comfy-ai (${OWN})`,
           `newer  Newer  +Ns  comfy-ai 999.0.0, newer than this comfy-ai (${OWN})`,
           'odd  Odd  +Ns',
+          'old  Old  +Ns',
           ''
         ].join('\n')
       )
@@ -249,9 +333,10 @@ describe('the daemon', () => {
       expect(daemon.log()).toContain(
         `comfy-ai: tab newer runs comfy-ai 999.0.0, newer than this server (${OWN}): update the server with \`comfy-ai upgrade\`, then restart \`comfy-ai serve\`.\n`
       )
-      expect(daemon.log()).not.toContain('tab same runs')
-      expect(daemon.log()).not.toContain('tab odd runs')
-      for (const tab of tabs) tab.ws.close()
+      for (const id of ['same', 'odd', 'old']) expect(daemon.log()).not.toContain(`tab ${id} runs`)
+      // The tab whose hello named no version got nothing.
+      expect(old.frames).toEqual([])
+      for (const tab of [...tabs, old]) tab.ws.close()
     } finally {
       await daemon.stop()
     }
@@ -338,15 +423,15 @@ describe('against an older comfy-ai', () => {
   }, 30_000)
 
   test('a browser side newer than the daemon says to update the daemon, and how', async () => {
+    // A daemon on 0.0.1 that answers a hello naming a version with its own.
     const server = Bun.serve({
       port: 0,
       hostname: '127.0.0.1',
       fetch: (req, srv) => (srv.upgrade(req) ? undefined : new Response('no', { status: 400 })),
       websocket: {
-        open(ws) {
-          ws.send('{"v":1,"type":"hello","version":"0.0.1"}')
-        },
-        message() {}
+        message(ws, raw) {
+          if (typeof JSON.parse(String(raw)).version === 'string') ws.send('{"v":1,"type":"hello","version":"0.0.1"}')
+        }
       }
     })
     const mock = Bun.spawn([process.execPath, join(ROOT, 'ts', 'mock-spa.ts')], {

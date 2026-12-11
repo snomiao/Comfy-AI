@@ -735,9 +735,10 @@ add("versions: list, long numbers and odd pre-release identifiers", ["list", "--
   env: fakeList([withVersion("99999999999999999999.0.0", [{ id: "a", openedAt: "@NOW-2000@", version: "0.0.0-0001.x" }, { id: "b", openedAt: "@NOW-2000@", version: "@VERSION@-a..b" }])]),
   after: [LOG],
 });
-// The TypeScript's own daemon: its hello opens every tab's connection, it
-// keeps the version each tab's hello names, and says on stderr when that is
-// another comfy-ai than its own; a tab of another protocol is not served.
+// The TypeScript's own daemon: it answers a tab's hello that names a version
+// with its own (and the stand-in tabs that name none get nothing new), keeps
+// that version, and says on stderr when it is another comfy-ai than its own;
+// a tab of another protocol is not served.
 const hello = (id, version) => JSON.stringify({ v: 1, type: "hello", sessionId: id, title: id, ...(version === undefined ? {} : { version }) });
 add("versions: list, the TypeScript daemon and tabs that name their versions", ["list", "--daemon", DAEMON], {
   env: scene({ real: true, tabs: [{ hello: hello("same", "@VERSION@") }, { hello: hello("older", "0.0.1") }, { hello: hello("newer", "999.0.0") }, { hello: hello("odd", "v1") }, { id: "old-tab", title: "Old" }] }),

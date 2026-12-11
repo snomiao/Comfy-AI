@@ -10,9 +10,10 @@
  * reject mismatched versions, except to read a `hello`, so that they can
  * say which side to update.
  *
- * The hellos also carry `version`, the comfy-ai version of the side that
- * sends it. It is optional, and a side that does not send it works as it
- * always did.
+ * A tab's hello may also carry `version`, its comfy-ai version. The daemon
+ * answers such a hello, and only such a hello, with a hello of its own that
+ * names its version. A tab whose hello has no `version` sees exactly the
+ * traffic it always did.
  */
 
 export const PROTOCOL_VERSION = 1
@@ -33,7 +34,10 @@ export interface SpaHello extends Envelope {
   type: 'hello'
   sessionId: SessionId
   title?: string
-  /** The comfy-ai version of this browser side, when it says it. */
+  /**
+   * The comfy-ai version of this browser side, when it says it. A hello
+   * with it is answered with the daemon's (DaemonHello).
+   */
   version?: string
 }
 
@@ -87,8 +91,9 @@ export type SpaToDaemon =
 // ---------- daemon → SPA ----------
 
 /**
- * The daemon's first message on every /spa connection, before the tab has
- * said anything: its comfy-ai version, for the tab to compare with its own.
+ * The daemon's answer to a tab's hello that names its `version`: the
+ * daemon's comfy-ai version, for the tab to compare with its own. A tab
+ * whose hello names no version never gets one.
  */
 export interface DaemonHello extends Envelope {
   type: 'hello'

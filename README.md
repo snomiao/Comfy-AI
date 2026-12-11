@@ -153,7 +153,7 @@ cannot work together.
 See `ts/protocol.ts` for the full type definitions. Headlines:
 
 - SPA → daemon: `hello`, `event`, `evalResult`, `pair-request`, `pong`
-- daemon → SPA: `hello` (first, on every connection), `send`, `eval`, `abort`, `paired`, `ping`
+- daemon → SPA: `hello` (only in answer to a tab's `hello` that has `version`), `send`, `eval`, `abort`, `paired`, `ping`
 - CLI → daemon: `list`, `subscribe`, `send`, `eval`, `abort`
 - daemon → CLI: `sessions`, `event`, `evalResult`, `error`
 
@@ -165,20 +165,21 @@ rustify's [docs/updates.md](https://github.com/snomiao/rustify/blob/main/docs/up
 and P2 for `list`. The fields are optional both ways: a side that does not
 send them, or does not know them, works as before.
 
-- **The daemon** opens every `/spa` connection with its hello, before the
-  tab says anything: `{ "v": 1, "type": "hello", "version": "1.4.0" }`. A
-  tab that does not know this message passes over it.
-- **A tab's** `hello` may carry `version` too. The daemon keeps it, and
-  says on stderr when it is another comfy-ai than its own:
+- **A tab's** `hello` may carry `version`, its comfy-ai version. The daemon
+  answers such a hello, and only such a hello, with its own:
+  `{ "v": 1, "type": "hello", "version": "1.4.0" }`. It keeps the tab's
+  version, and says on stderr when it is another comfy-ai than its own:
   ```
   comfy-ai: tab 7f3c… runs comfy-ai 1.3.0, older than this server (1.4.0): reinstall or update the extension or userscript in that browser.
   ```
-  A tab whose hello names no version is served as before. A tab of another
-  protocol `v` is not served, as before, and the daemon now says so on
-  stderr.
-- **The extension and the userscript**: when the first message from the
-  WebSocket the panel connects to is a comfy-ai hello, the panel does not
-  print it, and shows a line when that server runs another comfy-ai:
+- **A tab whose hello has no `version`**, as from comfy-ai 1.3.0 and before,
+  gets no hello, and sees exactly the traffic it saw before.
+- **A tab of another protocol `v`** is not served, as before. The daemon now
+  says so on stderr, and answers its hello when it names a version.
+- **The extension and the userscript**: the panel sends no hello of its
+  own. When the first message from the WebSocket it connects to is a
+  comfy-ai hello all the same, the panel does not print it, and shows a line
+  when that server runs another comfy-ai:
   ```
   The comfy-ai server (1.3.0) is older than this extension (1.4.0): update the server with `comfy-ai upgrade`, then restart `comfy-ai serve`.
   This extension (1.3.0) is older than the comfy-ai server (1.4.0): reinstall or update the extension.

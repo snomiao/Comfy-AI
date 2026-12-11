@@ -13,9 +13,11 @@
  *   short code that the SPA generates and shows to the user.
  * - Tokens returned by /pair are opaque random UUIDs. CLI presents them
  *   as `?token=<...>` on /ctl WS upgrades.
- * - Each /spa connection starts with the daemon's hello, which names its
- *   comfy-ai version; a tab's hello may name the tab's. `list` reports both,
- *   and a tab on another version is said on stderr (README, "Versions").
+ * - A tab's hello may name its comfy-ai version; such a hello, and only
+ *   such a hello, is answered with the daemon's, which names its own. A tab
+ *   whose hello names none sees the traffic it always did. `list` reports
+ *   both versions, and a tab on another one is said on stderr (README,
+ *   "Versions").
  */
 import type { ServerWebSocket } from 'bun'
 
@@ -241,17 +243,6 @@ export async function serve(opts: ServeOptions = {}): Promise<void> {
       )
     },
     websocket: {
-      open(ws) {
-        // A tab learns first which comfy-ai it talks to; one that does not
-        // know this message passes it over, as any it does not know.
-        if (ws.data.kind === 'spa') {
-          sendToSpa(ws as ServerWebSocket<SpaWsData>, {
-            v: PROTOCOL_VERSION,
-            type: 'hello',
-            version: COMFY_AI_VERSION
-          })
-        }
-      },
       message(ws, raw) {
         let msg: unknown
         try {
@@ -263,11 +254,12 @@ export async function serve(opts: ServeOptions = {}): Promise<void> {
         const { v, type } = msg as { v?: unknown; type?: unknown }
         if (v !== PROTOCOL_VERSION) {
           // A tab of another protocol version is not served; its hello is
-          // read only to say so.
+          // read only to say so, and answered when it names a version.
           if (ws.data.kind === 'spa' && type === 'hello' && typeof v === 'number' && Number.isInteger(v)) {
             console.error(
               `comfy-ai: a tab speaks protocol v${v} and this server v${PROTOCOL_VERSION}, so they cannot work together: ${v > PROTOCOL_VERSION ? UPDATE_SERVER : UPDATE_TAB}.`
             )
+            answerHello(ws as ServerWebSocket<SpaWsData>, msg as { version?: unknown })
           }
           return
         }
@@ -293,12 +285,23 @@ export async function serve(opts: ServeOptions = {}): Promise<void> {
     }
   })
 
+  /**
+   * A tab whose hello names its version (a string `version`) gets the
+   * daemon's hello in reply. Nothing is sent to one whose hello names none,
+   * as comfy-ai 1.3.0 and before never sent one.
+   */
+  function answerHello(ws: ServerWebSocket<SpaWsData>, hello: { version?: unknown }): void {
+    if (typeof hello.version !== 'string') return
+    sendToSpa(ws, { v: PROTOCOL_VERSION, type: 'hello', version: COMFY_AI_VERSION })
+  }
+
   function handleSpaMessage(
     ws: ServerWebSocket<SpaWsData>,
     msg: SpaToDaemon
   ): void {
     switch (msg.type) {
       case 'hello': {
+        answerHello(ws, msg)
         if (!msg.sessionId) return
         ws.data.sessionId = msg.sessionId
         ws.data.title = msg.title

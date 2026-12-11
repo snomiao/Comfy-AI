@@ -4,7 +4,8 @@
  * accepts `send` messages by emitting an "event" back so a `tail` shows
  * activity. Useful for local development without the real frontend.
  * Its hello names its comfy-ai version, and it says so when the daemon's
- * hello names another one (README, "Versions").
+ * hello names another one (README, "Versions"). With COMFY_AI_MOCK_OLD=1
+ * its hello names none, as a tab of comfy-ai 1.3.0 and before.
  */
 import { PROTOCOL_VERSION } from './protocol'
 import { COMFY_AI_VERSION, readHello, versionLine } from './versions'
@@ -13,6 +14,7 @@ const DAEMON_URL = process.env.COMFY_AI_DAEMON ?? 'ws://127.0.0.1:7437'
 const SESSION_ID = process.env.COMFY_AI_SESSION ?? crypto.randomUUID()
 const TITLE = process.env.COMFY_AI_TITLE ?? 'mock-spa'
 const PAIR_CODE = process.env.COMFY_AI_PAIR_CODE
+const OLD = process.env.COMFY_AI_MOCK_OLD === '1'
 
 const ws = new WebSocket(`${DAEMON_URL}/spa`)
 ws.addEventListener('open', () => {
@@ -23,7 +25,7 @@ ws.addEventListener('open', () => {
       type: 'hello',
       sessionId: SESSION_ID,
       title: TITLE,
-      version: COMFY_AI_VERSION
+      ...(OLD ? {} : { version: COMFY_AI_VERSION })
     })
   )
   if (PAIR_CODE) {
