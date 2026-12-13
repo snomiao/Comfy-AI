@@ -200,10 +200,12 @@ jobs:
       # `#!/usr/bin/env node`): the binary answers these itself. What it hands
       # back to dist/cli.js, which is built for bun (Bun.serve, Bun.file) and
       # says so in `engines` (here an option yargs's gate does not take),
-      # says that it needs bun.
+      # says that it needs bun. That one comes first: the first run under
+      # pnpm goes through pnpm's command script, which sets NODE_PATH, and
+      # the binary hands every invocation with a NODE_ variable back.
       smoke-node-only: |
-        comfy-ai --help => Start the bridge daemon
         [127] comfy-ai --nope => comfy-ai needs bun for --nope: https://bun.sh
+        [native] comfy-ai --help => Start the bridge daemon
         [1] [native] comfy-ai => Specify a command
         [native] comfy-ai logout => cleared local pairing state.
         [1] [native] comfy-ai send hello => error: no paired session
