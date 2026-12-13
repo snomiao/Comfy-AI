@@ -1,3 +1,9 @@
+## [1.5.0](https://github.com/snomiao/Comfy-AI/compare/v1.4.0...v1.5.0) (2026-12-13)
+
+### Features
+
+* **rs:** --help, --version, usage errors, tail and attach answered natively ([#8](https://github.com/snomiao/Comfy-AI/issues/8)) ([0820c16](https://github.com/snomiao/Comfy-AI/commit/0820c160849fda2a547826f0172b40e3a057cede))
+
 ## [1.4.0](https://github.com/snomiao/Comfy-AI/compare/v1.3.0...v1.4.0) (2026-12-11)
 
 ### Features
