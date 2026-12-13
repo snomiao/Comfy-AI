@@ -204,11 +204,9 @@ fn upgrade_check_says_that_9_9_9_is_available() {
     assert_eq!(registry.requests(), ["GET /comfy-ai/latest".to_string(), format!("GET /comfy-ai/{VERSION}")]);
 }
 
-const USAGE: &str = "usage: comfy-ai upgrade [--check] [--to <version or dist-tag>]
-  Installs the latest comfy-ai (or --to that one) with the package manager that installed this copy.
-  --check only says whether there is a newer version.
-";
-
+/// `upgrade --help` is yargs's help, and `upgrade --bogus` its usage error,
+/// as dist/cli.js prints them (the binary answers the first itself and
+/// hands the second to dist/cli.js); neither reaches updates.mjs.
 #[test]
 fn upgrade_help_prints_the_usage_and_asks_and_installs_nothing() {
     if !runtime_on_path() {
@@ -217,12 +215,20 @@ fn upgrade_help_prints_the_usage_and_asks_and_installs_nothing() {
     let home = Home::new("help");
     let registry = Registry::start();
     let root = home.global_install();
-    let output = home.binary(&registry, &root).env("COMFY_AI_UPDATES", "off").args(["upgrade", "--help"]).output().unwrap();
-    assert_eq!(text(&output), (USAGE.to_string(), String::new()));
-    assert_eq!(output.status.code(), Some(0));
-    let output = home.binary(&registry, &root).env("COMFY_AI_UPDATES", "off").args(["upgrade", "--bogus"]).output().unwrap();
-    assert_eq!(text(&output), (String::new(), format!("comfy-ai upgrade: unknown option --bogus\n{USAGE}")));
-    assert_eq!(output.status.code(), Some(2));
+    if let Some(bun) = bun_and_dist() {
+        let output = home.binary(&registry, &root).env("COMFY_AI_UPDATES", "off").args(["upgrade", "--help"]).output().unwrap();
+        let js = home.command(&bun, &registry).env("COMFY_AI_UPDATES", "off").arg(root.join("dist").join("cli.js")).args(["upgrade", "--help"]).output().unwrap();
+        assert_eq!(text(&output), text(&js));
+        assert!(text(&output).0.starts_with("comfy-ai upgrade\n\nUpdate comfy-ai to the latest version\n"), "{}", text(&output).0);
+        assert_eq!(output.status.code(), Some(0));
+    }
+    if let Some(bun) = bun_and_dist() {
+        let output = home.binary(&registry, &root).env("COMFY_AI_UPDATES", "off").args(["upgrade", "--bogus"]).output().unwrap();
+        let js = home.command(&bun, &registry).env("COMFY_AI_UPDATES", "off").arg(root.join("dist").join("cli.js")).args(["upgrade", "--bogus"]).output().unwrap();
+        assert_eq!(text(&output), (String::new(), "Unknown argument: bogus\n".to_string()));
+        assert_eq!(text(&output), text(&js));
+        assert_eq!(output.status.code(), Some(1));
+    }
     assert_eq!(registry.requests(), Vec::<String>::new());
     assert!(!home.state().contains("installed="), "{}", home.state());
 }
@@ -273,14 +279,20 @@ fn upgrade_starts_no_background_check_beside_it() {
         return;
     }
     // A global install whose check is due: `upgrade` asks for itself, once.
-    for (name, args) in [("own-check", &["upgrade", "--check"][..]), ("own-check-after-dashes", &["--", "upgrade", "--check"])] {
+    // After `--` it is dist/cli.js's (yargs's) to read, which names the
+    // version in package.json.
+    let js = bun_and_dist().is_some();
+    for (name, args, version) in [("own-check", &["upgrade", "--check"][..], VERSION.to_string()), ("own-check-after-dashes", &["--", "upgrade", "--check"], package_version())] {
+        if args[0] == "--" && !js {
+            continue;
+        }
         let home = Home::new(name);
         let registry = Registry::start();
         let root = home.global_install();
         let output = home.binary(&registry, &root).args(args).output().unwrap();
-        assert_eq!(text(&output).0, format!("comfy-ai 9.9.9 is available (this is {VERSION}).\nUpdate: bun add -g comfy-ai@latest\n"), "{args:?}");
+        assert_eq!(text(&output).0, format!("comfy-ai 9.9.9 is available (this is {version}).\nUpdate: bun add -g comfy-ai@latest\n"), "{args:?}");
         std::thread::sleep(Duration::from_secs(1));
-        assert_eq!(registry.requests(), ["GET /comfy-ai/latest".to_string(), format!("GET /comfy-ai/{VERSION}")], "{args:?}");
+        assert_eq!(registry.requests(), ["GET /comfy-ai/latest".to_string(), format!("GET /comfy-ai/{version}")], "{args:?}");
     }
 }
 

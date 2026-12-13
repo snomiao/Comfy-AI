@@ -66,6 +66,8 @@ const LOG = 'cat "<ROOT>/scene/log"';
 /** What the stand-in was asked, once each: for cases the binary hands back after asking. */
 const LOG_SET = 'sort -u "<ROOT>/scene/log"';
 const SHOW_STATE = `cat "${STATE}"`;
+/** The start of each line of the log, and its size: for answers too large to show. */
+const LOG_HEAD = 'cut -c1-300 "<ROOT>/scene/log"; wc -c < "<ROOT>/scene/log"';
 const scene = (s) => ({ COMFY_PARITY_DIR: "<ROOT>/scene", COMFY_PARITY_SCENE: JSON.stringify(s) });
 const DAEMON = "http://127.0.0.1:@PORT@";
 const msg = (o) => JSON.stringify({ v: 1, ...o });
@@ -77,12 +79,16 @@ const paired = (s = {}, state = { sessionId: "s1", token: "tok-1", daemonUrl: "@
   stateText: JSON.stringify(state, null, 2) + "\n",
   ...s,
 });
-const HANDBACK_YARGS = "yargs's own: help, version, usage errors and its less common spellings";
 
 // ═══════════════════════════ the command line ═══════════════════════════
 
 add("no command: demandCommand's message", [], { after: [] });
-for (const [name, args] of [
+// yargs's own answers: help, the version and its usage errors are the
+// binary's for the command lines rs/src/cli.rs takes (plain words, --help
+// and --version anywhere, the commands' own options in their plain
+// spellings); every other shape goes back.
+const HANDBACK_YARGS = "yargs's less common spellings: other options, --, values that start with a dash";
+for (const [name, args, back] of [
   ["--help", ["--help"]],
   ["--version", ["--version"]],
   ["help as a command", ["help"]],
@@ -91,28 +97,189 @@ for (const [name, args] of [
   ["pair <url> help", ["pair", "http://127.0.0.1:1/pair/x", "help"]],
   ["send help", ["send", "help"]],
   ["unknown command", ["nope"]],
-  ["unknown option", ["--nope"]],
+  ["unknown option", ["--nope"], true],
   ["logout with an argument", ["logout", "x"]],
   ["pair without a url", ["pair"]],
   ["pair with two urls", ["pair", "a", "b"]],
-  ["pair --", ["pair", "--", "x"]],
+  ["pair --", ["pair", "--", "x"], true],
   ["send without text", ["send"]],
-  ["send -s without a value", ["send", "hi", "-s"]],
-  ["send with an unknown option", ["send", "hi", "-x"]],
-  ["send -s twice", ["send", "hi", "-s", "a", "-s", "b"]],
-  ["send -sa", ["send", "hi", "-sa"]],
+  ["send -s without a value", ["send", "hi", "-s"], true],
+  ["send with an unknown option", ["send", "hi", "-x"], true],
+  ["send -s twice", ["send", "hi", "-s", "a", "-s", "b"], true],
+  ["send -sa", ["send", "hi", "-sa"], true],
   ["send with two texts", ["send", "a", "b"]],
-  ["send with an empty text", ["send", ""]],
+  ["send with an empty text", ["send", ""], true],
   ["kill with two sessions", ["kill", "a", "b"]],
-  ["kill --session", ["kill", "--session", "a"]],
+  ["kill --session", ["kill", "--session", "a"], true],
   ["list with a word", ["list", "x"]],
-  ["list --daemon without a value", ["list", "--daemon"]],
-  ["eval -s help", ["eval", "ls", "-s", "help"]],
-  ["the word before the command", ["-s", "a", "send", "hi"]],
+  ["list --daemon without a value", ["list", "--daemon"], true],
+  ["eval -s help", ["eval", "ls", "-s", "help"], true],
+  ["the word before the command", ["-s", "a", "send", "hi"], true],
 ]) {
-  add(`argv: ${name}`, args, { handback: HANDBACK_YARGS });
+  add(`argv: ${name}`, args, back ? { handback: HANDBACK_YARGS } : {});
 }
-// Long-running or not ported: the daemon, and the commands that stream.
+
+// ── help ──
+// What yargs prints is laid out for min(80, the terminal's columns): the
+// parity runner's terminal has 80.
+for (const command of ["", "serve", "pair", "list", "tail", "attach", "send", "eval", "kill", "logout", "upgrade"]) {
+  const words = command ? [command] : [];
+  add(`help: ${[...words, "--help"].join(" ")}`, [...words, "--help"]);
+  add(`help: ${[...words, "help"].join(" ")}`, [...words, "help"]);
+}
+add("help: --help on a terminal", ["--help"], { tty: true });
+add("help: list --help on a terminal", ["list", "--help"], { tty: true });
+add("help: --help, stdout a terminal", ["send", "--help"], { tty: "stdout" });
+add("help: --help, stderr a terminal", ["--help"], { tty: "stderr" });
+for (const [name, args] of [
+  ["--help before the command", ["--help", "send"]],
+  ["--help after the command's words", ["pair", "a", "b", "--help"]],
+  ["--help with an unknown command", ["nope", "--help"]],
+  ["help after an unknown command", ["nope", "help"]],
+  ["help help", ["help", "help"]],
+  ["--version and --help", ["--version", "--help"]],
+  ["send --version --help", ["send", "--version", "--help"]],
+  ["--help with send's options", ["send", "hi", "-s", "s1", "--help"]],
+  ["help after send's options", ["send", "--session=s1", "hi", "help"]],
+  ["kill a b help", ["kill", "a", "b", "help"]],
+  ["list --daemon=… help", ["list", "--daemon=http://127.0.0.1:1", "help"]],
+  ["upgrade --check --help", ["upgrade", "--check", "--help"]],
+  ["upgrade --to 1.2.3 help", ["upgrade", "--to", "1.2.3", "help"]],
+  ["the command in capitals", ["SEND", "--help"]],
+  ["an empty word then help", ["", "help"]],
+]) {
+  add(`help: ${name}`, args);
+}
+// list's --daemon shows COMFY_AI_DAEMON as its default.
+for (const [name, value] of [
+  ["empty: the built-in daemon", ""],
+  ["ws: made http:", "ws://127.0.0.1:9"],
+  ["one character", "h"],
+  ["with a space and quotes", 'http://a "b" c'],
+  ["48 characters, the last on the option's line", `http://${"a".repeat(41)}`],
+  ["49 characters, on a line of its own", `http://${"a".repeat(42)}`],
+  ["56 characters, the last on a line of its own", `http://${"a".repeat(49)}`],
+]) {
+  add(`help: list --help, COMFY_AI_DAEMON ${name}`, ["list", "--help"], { env: { COMFY_AI_DAEMON: value } });
+}
+add("help: list --help, COMFY_AI_DAEMON unset", ["list", "--help"], { env: { COMFY_AI_DAEMON: null } });
+const WRAPPED = "a --daemon default that cliui wraps, or measures by rules of its own";
+add("help: list --help, COMFY_AI_DAEMON of 57 characters goes back", ["list", "--help"], { env: { COMFY_AI_DAEMON: `http://${"a".repeat(50)}` }, handback: WRAPPED });
+add("help: list --help, COMFY_AI_DAEMON not ASCII goes back", ["list", "--help"], { env: { COMFY_AI_DAEMON: "http://é漢字" }, handback: WRAPPED });
+add("help: list --help, COMFY_AI_DAEMON with a tab goes back", ["list", "--help"], { env: { COMFY_AI_DAEMON: "http://a\tb" }, handback: WRAPPED });
+add("help: send --help with COMFY_AI_DAEMON not ASCII", ["send", "--help"], { env: { COMFY_AI_DAEMON: "http://é漢字" } });
+add("help: YARGS_DISABLE_WRAP goes back", ["--help"], { env: { YARGS_DISABLE_WRAP: "1" }, handback: "YARGS_DISABLE_WRAP: yargs lays the help out otherwise" });
+for (const [name, env] of [
+  ["LANG=de_DE.UTF-8", { LANG: "de_DE.UTF-8" }],
+  ["LC_ALL=ja_JP.UTF-8", { LC_ALL: "ja_JP.UTF-8" }],
+  ["LC_ALL=C", { LC_ALL: "C" }],
+  ["LANGUAGE=fr", { LANGUAGE: "fr" }],
+  ["LC_ALL empty, LANG=de_DE", { LC_ALL: "", LANG: "de_DE" }],
+]) {
+  add(`help: ${name}, no translations beside dist/cli.js`, ["--help"], { env });
+  add(`usage: ${name}, no translations beside dist/cli.js`, ["nope"], { env });
+}
+add("help: LANG with a slash goes back", ["--help"], { env: { LANG: "/tmp/x" }, handback: "a locale that may name a translation file elsewhere" });
+
+// ── usage errors (the fail() handler: the message, exit 1) ──
+for (const [name, args] of [
+  ["two unknown words", ["nope", "x"]],
+  ["an unknown word with commands after it", ["nope", "pair", "x", "logout"]],
+  ["help before an unknown word", ["help", "nope"]],
+  ["the same unknown word twice", ["nope", "nope"]],
+  ["a number", ["5"]],
+  ["a number yargs could convert", ["1e3"]],
+  ["hex", ["0x10"]],
+  ["an empty word", [""]],
+  ["a blank word", [" "]],
+  ["a word with a space", ["a b"]],
+  ["white space around a word", [" x "]],
+  ["non-ASCII", ["é😀"]],
+  ["format codes", ["%s %d %%"]],
+  ["a line break", ["a\nb"]],
+  ["the command in capitals", ["PAIR", "x"]],
+  ["UPGRADE", ["UPGRADE"]],
+  ["pair with three words", ["pair", "a", "b", "c"]],
+  ["pair with a word twice", ["pair", "a", "b", "b"]],
+  ["pair with an empty word after the url", ["pair", "a", ""]],
+  ["send with a command after the text", ["send", "hi", "pair"]],
+  ["send -s without text", ["send", "-s", "s1"]],
+  ["send -s with two texts", ["send", "-s", "s1", "a", "b"]],
+  ["eval --session= without a script", ["eval", "--session=s1"]],
+  ["eval with two scripts", ["eval", "ls", "pwd"]],
+  ["list --daemon and a word", ["list", "--daemon", "http://127.0.0.1:1", "x"]],
+  ["list --daemon= and two words", ["list", "--daemon=http://127.0.0.1:1", "x", "y"]],
+  ["logout with two words", ["logout", "a", "b"]],
+  ["tail with two sessions", ["tail", "a", "b"]],
+  ["attach with two sessions", ["attach", "a", "b"]],
+  ["serve with a word", ["serve", "x"]],
+  ["upgrade with a word", ["upgrade", "x"]],
+  ["upgrade --check with a word", ["upgrade", "--check", "x"]],
+  ["upgrade --to with a word", ["upgrade", "--to", "1.2.3", "x"]],
+  ["help not last", ["pair", "help", "x"]],
+]) {
+  add(`usage: ${name}`, args);
+}
+add("usage: on a terminal", ["nope"], { tty: true });
+add("usage: stderr a terminal", ["pair"], { tty: "stderr" });
+add("usage: stdout a terminal goes back", ["nope"], { tty: "stdout", handback: "stdout a terminal and stderr not: bun decides the colour by TERM and more" });
+add("usage: NO_COLOR on a terminal", ["logout", "x"], { tty: true, env: { NO_COLOR: "1" } });
+add("usage: FORCE_COLOR", ["logout", "x"], { env: { FORCE_COLOR: "1" } });
+add("usage: an unknown option goes back", ["send", "hi", "--frob"], { handback: HANDBACK_YARGS });
+add("usage: a negative number goes back", ["logout", "-5"], { handback: HANDBACK_YARGS });
+add("usage: -- goes back", ["nope", "--", "x"], { handback: HANDBACK_YARGS });
+// The binary runs a plain upgrade line itself (updates.mjs); any other goes
+// to dist/cli.js, whose yargs rejects this one before anything is asked.
+add("usage: upgrade with an unknown option goes back", ["upgrade", "--bogus"], { handback: HANDBACK_YARGS });
+add("usage: upgrade --check=true goes back", ["upgrade", "--check=true", "x"], { handback: HANDBACK_YARGS });
+
+// ── --version ──
+// yargs prints the version of the first package.json it finds upwards from
+// the directory above the last node_modules in dist/cli.js's real path, or,
+// with none in it (a checkout, as here), from the working directory: `unknown`
+// where it finds none, or one without a version.
+const VERSION_NOT_TEXT = "a version that is not a string: console.log formats it";
+add("version: nothing above", ["--version"]);
+add("version: on a terminal", ["--version"], { tty: true });
+add("version: after a command", ["send", "--version"]);
+add("version: with usage errors", ["pair", "a", "b", "--version"]);
+add("version: with an unknown command", ["nope", "--version"]);
+add("version: a package.json above", ["--version"], { setup: [put("<ROOT>/package.json", '{"name":"above","version":"9.8.7"}')] });
+add("version: a package.json here", ["--version"], { files: { "package.json": '{"name":"here","version":"2.0.0-rc.1+b"}' } });
+add("version: the nearest wins", ["--version"], { files: { "package.json": '{"version":"1.1.1"}' }, setup: [put("<ROOT>/package.json", '{"version":"2.2.2"}')] });
+add("version: a package.json without a version", ["--version"], { files: { "package.json": '{"name":"x"}' }, setup: [put("<ROOT>/package.json", '{"version":"2.2.2"}')] });
+add("version: an empty version", ["--version"], { files: { "package.json": '{"version":""}' } });
+add("version: a version null", ["--version"], { files: { "package.json": '{"version":null}' } });
+add("version: any text", ["--version"], { files: { "package.json": '{"version":"not semver é %s"}' } });
+add("version: a version given twice", ["--version"], { files: { "package.json": '{"version":"1.0.0","name":"x","version":"3.0.0"}' }, handback: "bun warns about a key given twice" });
+add("version: a version that is a number goes back", ["--version"], { files: { "package.json": '{"version":7}' }, handback: VERSION_NOT_TEXT });
+add("version: a version that is true goes back", ["--version"], { files: { "package.json": '{"version":true}' }, handback: VERSION_NOT_TEXT });
+add("version: a version 0", ["--version"], { files: { "package.json": '{"version":0}' } });
+add("version: a package.json that is an array", ["--version"], { files: { "package.json": "[]" } });
+add("version: a working directory with an extension", ["--version"], { env: { COMFY_PARITY_CWD: "<CWD>/dir.d" }, files: { "dir.d/package.json": '{"version":"4.4.4"}', "package.json": '{"version":"5.5.5"}' } });
+add("version: a working directory that starts with a dot", ["--version"], { env: { COMFY_PARITY_CWD: "<CWD>/.dir" }, files: { ".dir/package.json": '{"version":"4.4.4"}' } });
+// Installed: a copy of the package where a package manager puts it.
+const INSTALLED = (dir) => ({ COMFY_PARITY_INSTALL: dir, COMFY_AI_UPDATES: "off" });
+add("version: installed, the directory above node_modules has none", ["--version"], { env: INSTALLED("<ROOT>/g/node_modules/comfy-ai") });
+add("version: installed, the global package.json has no version (bun i -g)", ["--version"], { env: INSTALLED("<ROOT>/g/node_modules/comfy-ai"), setup: [put("<ROOT>/g/package.json", '{"dependencies":{"comfy-ai":"latest"}}')] });
+add("version: installed, a version above node_modules", ["--version"], { env: INSTALLED("<ROOT>/g/node_modules/comfy-ai"), setup: [put("<ROOT>/package.json", '{"version":"6.0.0"}')] });
+add("version: installed, a directory with an extension above node_modules", ["--version"], { env: INSTALLED("<ROOT>/g.d/node_modules/comfy-ai"), setup: [put("<ROOT>/g.d/package.json", '{"version":"7.0.0"}'), put("<ROOT>/package.json", '{"version":"6.0.0"}')] });
+add("version: installed, node_modules inside a name", ["--version"], { env: INSTALLED("<ROOT>/my_node_modules_x/comfy-ai"), setup: [put("<ROOT>/package.json", '{"version":"6.0.0"}')] });
+add("version: installed, the last node_modules counts", ["--version"], { env: INSTALLED("<ROOT>/a/node_modules/b/node_modules/comfy-ai"), setup: [put("<ROOT>/a/node_modules/b/package.json", '{"version":"8.0.0"}'), put("<ROOT>/a/package.json", '{"version":"9.0.0"}')] });
+add("version: installed, package.json a directory", ["--version"], { env: INSTALLED("<ROOT>/g/node_modules/comfy-ai"), setup: ['mkdir -p "<ROOT>/g/package.json"', put("<ROOT>/package.json", '{"version":"6.0.0"}')] });
+add("version: installed, a package.json that is not JSON", ["--version"], { env: INSTALLED("<ROOT>/g/node_modules/comfy-ai"), setup: [put("<ROOT>/g/package.json", "{not json")] });
+add("version: installed, a package.json with a byte order mark", ["--version"], { env: INSTALLED("<ROOT>/g/node_modules/comfy-ai"), setup: [put("<ROOT>/g/package.json", '﻿{"version":"1.0.0"}')] });
+add("help: installed", ["pair", "--help"], { env: INSTALLED("<ROOT>/g/node_modules/comfy-ai") });
+add("usage: installed", ["nope"], { env: INSTALLED("<ROOT>/g/node_modules/comfy-ai") });
+// y18n reads <dist/cli.js>/../../../locales/<locale>.json: here
+// <ROOT>/g/node_modules/locales.
+const TRANSLATED = "translations beside dist/cli.js: yargs speaks the locale's language";
+const GERMAN = put("<ROOT>/g/node_modules/locales/de.json", JSON.stringify({ "Show help": "Hilfe anzeigen", "Unknown argument: %s": { one: "Unbekanntes Argument: %s", other: "Unbekannte Argumente: %s" } }));
+add("help: installed, translations beside it go back", ["--help"], { env: { LANG: "de_DE.UTF-8", ...INSTALLED("<ROOT>/g/node_modules/comfy-ai") }, setup: [GERMAN], handback: TRANSLATED });
+add("usage: installed, translations beside it go back", ["nope"], { env: { LANG: "de_DE.UTF-8", ...INSTALLED("<ROOT>/g/node_modules/comfy-ai") }, setup: [GERMAN], handback: TRANSLATED });
+add("version: installed, translations beside it", ["--version"], { env: { LANG: "de_DE.UTF-8", ...INSTALLED("<ROOT>/g/node_modules/comfy-ai") }, setup: [GERMAN] });
+
+// Not ported: the daemon.
 add("serve --port 0 is handed back (the daemon is not ported)", ["serve", "--port", "0"], {
   handback: "the daemon is not ported",
   env: scene({ limit: 1500 }),
@@ -120,8 +287,6 @@ add("serve --port 0 is handed back (the daemon is not ported)", ["serve", "--por
   // The port it was given by the system, which is new on every run.
   normalize: [["127\\.0\\.0\\.1:[0-9]+", "127.0.0.1:<PORT>"]],
 });
-add("tail is handed back", ["tail"], { handback: "tail is not ported" });
-add("attach is handed back", ["attach"], { handback: "attach is not ported", stdin: "" });
 
 // ═══════════════════════════ what bun does first ═══════════════════════════
 
@@ -422,6 +587,119 @@ add("eval: no answer: the timer runs out", ["eval", "ls"], { env: fakeEval([]), 
 add("eval: through the TypeScript daemon", ["eval", "echo hi"], { env: realPaired([{ ...TAB, onEval: { stdout: "hi\n", stderr: "warn\n", exitCode: 7 } }]), after: [LOG] });
 add("eval: a session the daemon does not know", ["eval", "ls", "-s", "nope"], { env: realPaired([TAB]), after: [LOG] });
 
+// ═══════════════════════════ tail and attach ═══════════════════════════
+//
+// Both listen for as long as they live, also after the daemon has closed the
+// connection: the stand-in ends them ("limit", exit 124 on both sides, or
+// "interrupt"), and what they printed until then is compared. attach ends
+// at the end of its stdin.
+
+const ev = (payload) => msg({ type: "event", sessionId: "s1", payload });
+const rawEv = (payload) => `{"v":1,"type":"event","sessionId":"s1","payload":${payload}}`;
+const errorFrame = (message) => msg({ type: "error", message });
+const EVENTS = [
+  ev({ kind: "message", role: "user", text: "hi there" }),
+  ev({ kind: "message", role: "assistant", text: "line one\nline two" }),
+  ev({ kind: "delta", text: "partial " }),
+  ev({ kind: "delta", text: "" }),
+  ev({ kind: "tool", script: "ls -la", stdout: "a\nb", stderr: "warn", exitCode: 2 }),
+  ev({ kind: "tool", script: "true", stdout: "", stderr: "", exitCode: 0 }),
+  ev({ kind: "tool", script: "x", stderr: "only err" }),
+  ev({ kind: "state", isStreaming: true }),
+  ev({ kind: "state", isStreaming: false }),
+  ev({ kind: "state" }),
+  ev({ kind: "clear" }),
+  ev({ kind: "nope" }),
+  errorFrame("unknown session: s1"),
+];
+const fakeTail = (replies, o = {}) => scene(paired({ on: { subscribe: replies }, limit: 3000, ...o }));
+for (const [cmd, extra] of [["tail", {}], ["attach", { stdin: "" }]]) {
+  // attach with nothing on stdin ends at once: these give it input that ends later.
+  const later = cmd === "attach" ? { stdin: [{ line: "", wait: 1500 }] } : {};
+  const fake = (replies, o = {}) => fakeTail(replies, { ...later, ...o });
+  add(`${cmd}: events of every kind`, [cmd], { env: fake(EVENTS), after: [LOG] });
+  add(`${cmd}: on a terminal`, [cmd], { env: fake(EVENTS), after: [LOG], tty: cmd === "tail" ? true : "stdout,stderr" });
+  add(`${cmd}: stderr a terminal`, [cmd], { env: fake(EVENTS.slice(-3)), after: [LOG], tty: "stderr" });
+  add(`${cmd}: names the session`, [cmd, "other"], { env: fake([ev({ kind: "delta", text: "x" })]), after: [LOG] });
+  add(`${cmd}: the token in the query, encoded`, [cmd], { env: scene(paired({ on: { subscribe: [ev({ kind: "clear" })] }, limit: 3000, ...later }, { sessionId: "s1", token: "a b/é+&=?", daemonUrl: "@DAEMON@" })), after: [LOG] });
+  add(`${cmd}: no token`, [cmd], { env: scene(paired({ on: { subscribe: [ev({ kind: "clear" })] }, limit: 3000, ...later }, { sessionId: "s1", daemonUrl: "@DAEMON@" })), after: [LOG] });
+  add(`${cmd}: COMFY_AI_DAEMON when the state names none`, [cmd], { env: { COMFY_AI_DAEMON: DAEMON, ...scene(paired({ on: { subscribe: [ev({ kind: "clear" })] }, limit: 3000, ...later }, { sessionId: "s1", token: "t" })) }, after: [LOG] });
+  add(`${cmd}: the state's daemon over COMFY_AI_DAEMON`, [cmd], { env: { COMFY_AI_DAEMON: "http://127.0.0.1:1", ...fake([ev({ kind: "clear" })]) }, after: [LOG] });
+  add(`${cmd}: through localhost`, [cmd], { env: scene(paired({ on: { subscribe: [ev({ kind: "clear" })] }, limit: 3000, ...later }, { sessionId: "s1", token: "t", daemonUrl: "http://localhost:@PORT@" })), after: [LOG] });
+  add(`${cmd}: no paired session`, [cmd], { ...extra });
+  add(`${cmd}: no paired session, on a terminal`, [cmd], { tty: true });
+  add(`${cmd}: a sessionId that is empty`, [cmd], { setup: [put(STATE, '{"sessionId":""}')], ...extra });
+  add(`${cmd}: nothing listens`, [cmd], { setup: [put(STATE, '{"sessionId":"s1","daemonUrl":"http://127.0.0.1:1"}')], ...extra });
+  add(`${cmd}: nothing listens, a session named`, [cmd, "s9"], { ...extra });
+  add(`${cmd}: the upgrade refused`, [cmd], { env: scene(paired({ refuse: { status: 401, body: "invalid token" } })), after: [LOG], ...extra });
+  add(`${cmd}: the daemon closes: it listens on`, [cmd], { env: fake([ev({ kind: "delta", text: "before" }), "!close 1000 bye"]), after: [LOG] });
+  add(`${cmd}: the daemon drops the connection: it listens on`, [cmd], { env: fake([ev({ kind: "delta", text: "before" }), "!wait 100", "!terminate"]), after: [LOG] });
+  add(`${cmd}: frames it ignores`, [cmd], {
+    env: fake(["not json", "null", "[]", "5", '"event"', JSON.stringify({ v: 2, type: "event", payload: { kind: "clear" } }), JSON.stringify({ type: "event", payload: { kind: "clear" } }), JSON.stringify({ v: "1", type: "event", payload: { kind: "clear" } }), msg({ type: "sessions", sessions: [] }), msg({ type: "evalResult", opId: "x", stdout: "no" }), msg({ type: "Event", payload: { kind: "clear" } }), ev({ kind: "delta", text: "the one" })]),
+    after: [LOG],
+  });
+  add(`${cmd}: an event as a binary frame`, [cmd], { env: fake([`!binary ${ev({ kind: "delta", text: "bin é" })}`]), after: [LOG] });
+  add(`${cmd}: the daemon's error messages`, [cmd], { env: fake([errorFrame("plain"), msg({ type: "error", message: 5 }), msg({ type: "error", message: [1, [2, null]] }), msg({ type: "error", message: { a: 1 } }), msg({ type: "error", message: null }), msg({ type: "error" }), msg({ type: "error", message: "a\nb %s %d" })]), after: [LOG] });
+}
+for (const [name, payload] of [
+  ["texts of every JSON type", [ev({ kind: "message", role: 5, text: null }), ev({ kind: "message", role: [1, [2, [3]], null], text: { a: 1 } }), ev({ kind: "message", role: true, text: -0.5 }), ev({ kind: "message" }), ev({ kind: "delta" }), ev({ kind: "delta", text: 1e21 }), ev({ kind: "delta", text: [] }), ev({ kind: "delta", text: { valueOf: 1 } })]],
+  ["numbers as JavaScript writes them", [rawEv('{"kind":"delta","text":0.30000000000000004}'), rawEv('{"kind":"delta","text":1459077941253781.25}'), rawEv('{"kind":"delta","text":1e-7}'), rawEv('{"kind":"delta","text":-0}'), rawEv('{"kind":"tool","script":1e300,"exitCode":123456789012345678901234}')]],
+  ["tool events of every shape", [ev({ kind: "tool" }), ev({ kind: "tool", script: "s", stdout: 0, stderr: false, exitCode: null }), ev({ kind: "tool", script: "s", stdout: [], stderr: [[]], exitCode: 1 }), ev({ kind: "tool", script: "s", stdout: { x: 1 }, stderr: 7 }), ev({ kind: "tool", script: ["a", "b"], stdout: "o\n", stderr: "e\n", exitCode: "3" })]],
+  ["state and clear of every shape", [ev({ kind: "state", isStreaming: 0 }), ev({ kind: "state", isStreaming: "" }), ev({ kind: "state", isStreaming: "no" }), ev({ kind: "state", isStreaming: [] }), ev({ kind: "state", isStreaming: null }), ev({ kind: "clear", text: "x" })]],
+  ["kinds it does not know", [ev({ kind: "Message", text: "x" }), ev({ kind: ["clear"] }), ev({ kind: null }), ev({}), ev(5), ev("text"), ev(true), ev([1]), rawEv('{"kind":"de\\u006cta","text":"escaped kind"}'), rawEv('{"kind":"clear\\ud800"}')]],
+  ["text that JSON escapes, and non-ASCII", [ev({ kind: "delta", text: 'quotes " and \\ backslash\ttab\u0001\u007f' }), ev({ kind: "delta", text: "é 😀 漢字     ﻿" }), ev({ kind: "message", role: "%s", text: "%d %% %o %j %c" })]],
+  ["lone surrogates", [rawEv('{"kind":"delta","text":"x\\ud800y\\udc00"}'), rawEv('{"kind":"message","role":"\\udfff","text":"\\ud83d"}')]],
+  ["a key given twice", [rawEv('{"kind":"delta","text":"first","text":"second"}'), rawEv('{"kind":"nope","kind":"clear"}')]],
+  ["keys every object has", [ev({ kind: "message", role: "constructor", text: "toString" }), ev({ kind: "delta", text: { constructor: 1, __proto__: 2 } })]],
+  ["arrays nested 1000 levels deep", [rawEv(`{"kind":"delta","text":${"[".repeat(1000)}5${"]".repeat(1000)}}`)]],
+  ["a payload nested 100000 levels deep elsewhere", [rawEv(`{"kind":"clear","deep":@NEST:100000@}`)]],
+  ["2 MB of text", [ev({ kind: "delta", text: "@REPEAT:200000:0123456789@" })]],
+]) {
+  add(`tail: ${name}`, ["tail"], { env: fakeTail(payload), after: [LOG_HEAD], ...(name.includes("MB") ? { capture: "files", tty: false } : {}) });
+}
+add("tail: events of every kind, both streams a terminal", ["tail"], { env: fakeTail(EVENTS), after: [LOG], tty: "stdout,stderr" });
+add("tail: NO_COLOR on a terminal", ["tail"], { env: { NO_COLOR: "1", ...fakeTail(EVENTS.slice(-2)) }, after: [LOG], tty: true });
+add("tail: FORCE_COLOR", ["tail"], { env: { FORCE_COLOR: "1", ...fakeTail(EVENTS.slice(-2)) }, after: [LOG] });
+add("tail: a session id with a line break, on a terminal", ["tail", "a\nb"], { env: fakeTail([ev({ kind: "clear" })]), after: [LOG], tty: true });
+add("tail: a session id that JSON escapes", ["tail", 'q"\\é'], { env: fakeTail([ev({ kind: "clear" })]), after: [LOG] });
+add("tail: stdout a terminal goes back", ["tail"], { env: fakeTail([ev({ kind: "clear" })]), tty: "stdout", handback: "stdout a terminal and stderr not: bun decides the colour by TERM and more" });
+add("tail: the daemon URL in upper case goes back", ["tail"], { env: scene(paired({ limit: 3000 }, { sessionId: "s1", token: "t", daemonUrl: "http://LOCALHOST:@PORT@" })), after: [LOG], handback: "URL parsing beyond the plain spelling" });
+add("tail: a token that is a number goes back", ["tail"], { env: scene(paired({ limit: 3000 }, { sessionId: "s1", token: 5, daemonUrl: "@DAEMON@" })), after: [LOG], handback: "a state file this port does not read" });
+add("tail: wss goes back", ["tail", "s1"], { env: { COMFY_AI_DAEMON: "wss://127.0.0.1:1" }, handback: "https: TLS is not ported" });
+add("tail: a proxy variable goes back", ["tail", "s1"], { env: { HTTPS_PROXY: "http://127.0.0.1:1" }, handback: "bun's fetch and WebSocket may use a proxy" });
+add("tail: interrupted", ["tail"], { env: scene({ real: true, tabs: [{ ...TAB, onSubscribe: [{ kind: "delta", text: "from the tab" }, { kind: "state", isStreaming: false }] }], claim: "PAIR", statePath: STATE, stateText: JSON.stringify({ sessionId: "tab-1", token: "@TOKEN@", daemonUrl: "@DAEMON@" }, null, 2) + "\n", interrupt: "event" }), after: [LOG], skip: { win32: "a signal: Windows has none to send" } });
+add("tail: through the TypeScript daemon", ["tail"], { env: realPaired([{ ...TAB, onSubscribe: [{ kind: "message", role: "user", text: "typed in the tab" }, { kind: "tool", script: "ls", stdout: "x\n", exitCode: 0 }, { kind: "clear" }] }], { limit: 4000 }), after: [LOG] });
+add("tail: a session the TypeScript daemon does not know", ["tail", "nope"], { env: realPaired([TAB], { limit: 3000 }), after: [LOG] });
+add("tail: another tab, with the paired token", ["tail", "tab-2"], { env: realPaired([TAB, { id: "tab-2", title: "Two", onSubscribe: [{ kind: "delta", text: "two" }] }], { limit: 4000 }), after: [LOG] });
+add("tail: a token whose tab has closed", ["tail"], { env: realPaired([TAB], { closeTabs: true }), after: [LOG] });
+
+// attach: what it reads from stdin, and what it sends.
+const echo = { send: [ev({ kind: "message", role: "assistant", text: "got it" })] };
+const fakeAttach = (stdin, o = {}) => scene(paired({ on: { subscribe: [ev({ kind: "delta", text: "hello from the tab" })], ...echo }, stdin, ...o }));
+add("attach: lines sent, events printed", ["attach"], { env: fakeAttach([{ line: "hello\n", wait: 300 }, { line: "second line\n", wait: 200 }]), after: [LOG] });
+add("attach: lines trimmed, blank ones not sent", ["attach"], { env: fakeAttach([{ line: "  \n\n 　 \n\t\r\n", wait: 300 }, { line: " spaced \t\r\n" }, { line: "﻿bom﻿\n" }, { line: " nbsp \n" }]), after: [LOG] });
+add("attach: a CR inside a line stays", ["attach"], { env: fakeAttach([{ line: "a\rb\n", wait: 300 }, { line: "c\r\r\n" }]), after: [LOG] });
+add("attach: text that JSON escapes", ["attach"], { env: fakeAttach([{ line: 'he said "hi" \\ \u0001\u007f é 😀   x\n', wait: 300 }]), after: [LOG] });
+add("attach: the last line without a line end", ["attach"], { env: fakeAttach([{ line: "one\n", wait: 300 }, { line: "last" }]), after: [LOG] });
+add("attach: a line in pieces", ["attach"], { env: fakeAttach([{ line: "pie", wait: 300 }, { line: "ces\nand ", wait: 200 }, { line: "more\n" }]), after: [LOG] });
+add("attach: many lines at once", ["attach"], { env: fakeAttach([{ line: Array.from({ length: 50 }, (_, i) => `line ${i}`).join("\n") + "\n", wait: 300 }]), after: [LOG] });
+add("attach: bytes that are not UTF-8", ["attach"], { env: fakeAttach([{ hex: "61ff620a", wait: 300 }, { hex: "c3280a" }, { hex: "e282" }, { hex: "0a" }, { hex: "f0908080f09080" }, { hex: "0a" }, { hex: "eda080eda0bd0a" }]), after: [LOG] });
+add("attach: a long line", ["attach"], { env: fakeAttach([{ line: "@REPEAT:20000:0123456789@\n", wait: 300 }]), after: [LOG_HEAD] });
+add("attach: no input", ["attach"], { env: fakeAttach([]), after: [LOG] });
+add("attach: an empty input", ["attach"], { env: fakeAttach([{ line: "" }]), after: [LOG] });
+add("attach: the daemon closes, input goes on", ["attach"], { env: scene(paired({ on: { subscribe: [ev({ kind: "clear" }), "!close 1000 bye"] }, stdin: [{ line: "unheard\n", wait: 600 }] })), after: [LOG] });
+add("attach: the daemon's error for each send", ["attach", "nope"], { env: scene(paired({ on: { send: [errorFrame("unknown session: nope")] }, stdin: [{ line: "a\n", wait: 300 }, { line: "b\n", wait: 200 }] })), after: [LOG] });
+add("attach: on a terminal, typed", ["attach"], { env: scene(paired({ on: { subscribe: [ev({ kind: "delta", text: "ready" })], ...echo } })), after: [LOG], tty: true, stdin: [["ready", "hello\n"], ["got it", "  second  \n"], ["got it", "\u0004"]] });
+// The line typed before the first Ctrl+D is read without a line end: it is
+// sent with the end of the input, at the second, and nothing after it is read.
+add("attach: on a terminal, a line ended by Ctrl+D", ["attach"], { env: scene(paired({ on: { subscribe: [ev({ kind: "delta", text: "ready" })], ...echo } })), after: [LOG], tty: true, stdin: [["ready", "no newline\u0004"], ["no newline", "\u0004"]] });
+add("attach: interrupted", ["attach"], { env: scene({ real: true, tabs: [{ ...TAB, onSubscribe: [{ kind: "delta", text: "from the tab" }] }], claim: "PAIR", statePath: STATE, stateText: JSON.stringify({ sessionId: "tab-1", token: "@TOKEN@", daemonUrl: "@DAEMON@" }, null, 2) + "\n", interrupt: "event", stdin: [{ line: "", wait: 5000 }] }), after: [LOG], skip: { win32: "a signal: Windows has none to send" } });
+add("attach: through the TypeScript daemon", ["attach"], {
+  env: realPaired([{ ...TAB, onSubscribe: [{ kind: "delta", text: "subscribed" }], onSend: [{ kind: "message", role: "assistant", text: "answered" }] }], { stdin: [{ line: "first\n", wait: 500 }, { line: "second\n", after: "send", wait: 300 }, { line: "  \n", after: "send", count: 2, wait: 300 }] }),
+  after: [LOG],
+});
+add("attach: a session the TypeScript daemon does not know", ["attach", "nope"], { env: realPaired([TAB], { stdin: [{ line: "x\n", wait: 500 }] }), after: [LOG] });
+
 // ═══════════════════════════ the independent verifier's cases ═══════════════════════════
 //
 // Written by the verifier of the port (named "v: …"), against what the
@@ -431,8 +709,6 @@ add("eval: a session the daemon does not know", ["eval", "ls", "-s", "nope"], { 
 
 const v = (name, args, o) => add(`v: ${name}`, args, o);
 const nest = (n) => "[".repeat(n) + "]".repeat(n);
-/** The start of each line of the log, and its size: for answers too large to show. */
-const LOG_HEAD = 'cut -c1-300 "<ROOT>/scene/log"; wc -c < "<ROOT>/scene/log"';
 // bun's warning names bun as it was started: `bun.exe` on Windows from a
 // shell, `bun` from the binary's hand-back.
 const PID = [["\\(node:[0-9]+\\)", "(node:<PID>)"], ["`bun(\\.exe)? --trace-warnings", "`bun --trace-warnings"]];

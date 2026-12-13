@@ -59,7 +59,8 @@
 //                      text is written once the tab has received that many
 //                      frames of that type ("after": "send" counts them all),
 //                      then the pipe is closed (otherwise the command reads
-//                      this process's standard input)
+//                      this process's standard input); "hex": "ff0a" in
+//                      place of "line" writes those bytes
 //   "limit": 3000      a command still running after that many ms is killed,
 //                      and the log says so (exit code 124)
 //   "interrupt": "event"   end the command with SIGINT once the proxy has
@@ -426,7 +427,7 @@ if (scene.stdin) {
     for (const step of scene.stdin) {
       if (step.after) await receivedAtLeast(step.after, step.count ?? 1);
       if (step.wait) await wait(step.wait);
-      child.stdin.write(step.line);
+      child.stdin.write(step.hex !== undefined ? Buffer.from(step.hex, "hex") : step.line);
       await child.stdin.flush();
     }
     // Events the tab sent on what it received reach the command first.

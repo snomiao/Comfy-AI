@@ -7,6 +7,7 @@
 
 mod bun;
 mod cli;
+mod help;
 mod js_fallback;
 mod json;
 mod net;
@@ -15,6 +16,7 @@ mod state;
 #[allow(dead_code)]
 mod update_check;
 mod url;
+mod version;
 mod versions;
 
 use std::io::Write;
@@ -47,9 +49,13 @@ fn main() {
     // does dist/cli.js. It needs node or bun, not the package's JavaScript,
     // so it works on a machine with node and no bun too.
     let upgrading = args.as_deref().is_some_and(update_check::is_upgrade);
-    if let Some(args) = args.as_deref().filter(|_| upgrading && native()) {
-        let rest = if args[0] == "--" { &args[2..] } else { &args[1..] };
-        std::process::exit(update_check::upgrade(&config, rest));
+    // Only a plain upgrade line goes to it, with the arguments cmdUpgrade
+    // would give it. yargs's help, version and usage errors for any other
+    // (`upgrade --help`, `upgrade x`, `UPGRADE`) are answered below, as
+    // dist/cli.js answers them, and other spellings (`upgrade --check=true`,
+    // `-- upgrade`) go to dist/cli.js.
+    if let Some(rest) = args.as_deref().and_then(cli::plain_upgrade).filter(|_| native()) {
+        std::process::exit(update_check::upgrade(&config, &rest));
     }
     let updates = (!upgrading).then(|| update_check::start(&config));
     if let Some(args) = args.filter(|_| native()) {

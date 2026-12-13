@@ -6,10 +6,12 @@
 # (x64 and arm64) that `bun i -g` / `npm i -g` gives a working `comfy-ai`
 # command.
 #
-# The binary answers logout, pair, list, send, kill and eval itself, in
-# their plain spellings, and a bare `comfy-ai`; it hands everything else
-# back to dist/cli.js (serve, tail, attach, --help, --version, yargs's usage
-# errors, and the situations rs/parity.gen.mjs marks "handback").
+# The binary answers logout, pair, list, send, kill, eval, tail and attach
+# itself, in their plain spellings, a bare `comfy-ai`, --help, --version and
+# yargs's usage errors, and hands a plain `upgrade` to updates.mjs; it hands
+# everything else back to dist/cli.js (serve, yargs's less common spellings,
+# a terminal on Windows, and the situations rs/parity.gen.mjs marks
+# "handback").
 #
 # It does not publish. release.yml calls it to build a release, so that a
 # release is tested, built, proven and install-tested exactly as a pull
@@ -102,25 +104,30 @@ jobs:
       # on a free port of 127.0.0.1, with stand-in browser tabs
       # (rs/parity/stand-in.mjs).
       parity-platforms: '["linux-x64", "darwin-arm64", "win32-x64"]'
-      # 479 cases; three wait out eval's 60 s timer and one list case waits
-      # 20 s, on each side and in each run. With 3 or 4 lanes the proof took
-      # 10 to 15 minutes on a developer's Linux, macOS and Windows machine.
+      # 731 cases; three wait out eval's 60 s timer, one list case waits 20 s
+      # and about 80 tail and attach cases 2 to 4 s, on each side and in each
+      # run. With 3 or 4 lanes the proof of 479 cases took 10 to 15 minutes
+      # on a developer's Linux, macOS and Windows machine; all 731 took 11
+      # minutes with 8 lanes on Linux.
       parity-timeout-minutes: 60
       parity: >-
         bun install --frozen-lockfile
         && bun run build:cli
         && sh rs/parity/proof.sh "$RUSTIFY_PARITY" "$RUSTIFY_BIN_DIR/comfy-ai"
-      # --help, not --version: installed with bun, yargs may not find the
-      # package and print "unknown". None of these lines reaches the network
-      # or a daemon: `serve` is never run, `list` asks a port of this machine
-      # that nothing listens on, and the others need no daemon. --help is
-      # yargs's and goes back to dist/cli.js everywhere; the binary answers
-      # the rest itself on every system (logout writes the smoke test's own
-      # home, and send then finds no paired session there).
+      # --help, not --version, for the first line: --version prints what
+      # yargs finds, which for an install is "unknown" (it looks for a
+      # package.json above node_modules, and a global install has none with
+      # a version there). None of these lines reaches the network or a
+      # daemon: `serve` is never run, `list` asks a port of this machine that
+      # nothing listens on, and the others need no daemon. The binary
+      # answers them all itself on every system (logout writes the smoke
+      # test's own home, and send then finds no paired session there).
       smoke: comfy-ai --help
       smoke-expect: Claim a pairing code from the SPA modal
       smoke-extra: |
-        [handback] comfy-ai --help => Start the bridge daemon
+        [native] comfy-ai --help => Start the bridge daemon
+        [native] comfy-ai --version => unknown
+        [1] [native] comfy-ai nope => Unknown argument: nope
         [1] [native] comfy-ai => Specify a command
         [1] [native] comfy-ai pair not-a-url => error: expected an http(s) URL, got: not-a-url
         [native] comfy-ai logout => cleared local pairing state.
@@ -129,9 +136,11 @@ jobs:
       # On a machine with node and no bun (the launcher starts with
       # `#!/usr/bin/env node`): the binary answers these itself. What it hands
       # back to dist/cli.js, which is built for bun (Bun.serve, Bun.file) and
-      # says so in `engines`, says that it needs bun.
+      # says so in `engines` (here an option yargs's gate does not take),
+      # says that it needs bun.
       smoke-node-only: |
-        [127] comfy-ai --help => comfy-ai needs bun for --help: https://bun.sh
+        comfy-ai --help => Start the bridge daemon
+        [127] comfy-ai --nope => comfy-ai needs bun for --nope: https://bun.sh
         [1] [native] comfy-ai => Specify a command
         [native] comfy-ai logout => cleared local pairing state.
         [1] [native] comfy-ai send hello => error: no paired session

@@ -13,16 +13,24 @@ use crate::state;
 use crate::url::{self, Address};
 use crate::versions;
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Invocation {
     /// `comfy-ai` alone: demandCommand's message.
     Bare,
+    /// yargs's help: the main one (`None`) or a command's.
+    Help(Option<&'static str>),
+    /// yargs's `--version`.
+    Version,
+    /// A usage error that yargs hands to the fail() handler: its message.
+    Usage(String),
     Logout,
     Pair(String),
     List(Option<String>),
     Send { text: String, session: Option<String> },
     Eval { script: String, session: Option<String> },
     Kill(Option<String>),
+    Tail(Option<String>),
+    Attach(Option<String>),
 }
 
 /// What a command leaves behind on the screen, and its exit code.
@@ -42,63 +50,169 @@ impl Outcome {
     }
 }
 
-/// yargs reads `help` anywhere as a request for help, a word that starts
-/// with a dash as an option, and has rules of its own for the empty word:
-/// none of that is imitated.
+/// A value of an option this port takes: yargs reads a word that starts with
+/// a dash as an option, takes `help` as the last word for a request for
+/// help, and has rules of its own for the empty word; none of that is
+/// imitated for a value.
 fn plain(word: &str) -> bool {
     !word.is_empty() && !word.starts_with('-') && word != "help"
 }
 
-/// The command lines this port takes: the commands' own words, in the
-/// spellings below and no other.
+/// A plain `upgrade` line (`--check`, `--to <version>` or `--to=<version>`,
+/// each at most once, in any order): the arguments cmdUpgrade gives
+/// updates.mjs for it, `--check` first. `None` for any other line, which
+/// yargs answers (help, the version, a usage error) or dist/cli.js runs.
+pub fn plain_upgrade(args: &[String]) -> Option<Vec<String>> {
+    let (first, rest) = args.split_first()?;
+    if first != "upgrade" {
+        return None;
+    }
+    let (mut check, mut to): (bool, Option<String>) = (false, None);
+    let mut words = rest.iter();
+    while let Some(word) = words.next() {
+        let value = match word.as_str() {
+            "--check" if !check => {
+                check = true;
+                continue;
+            }
+            "--to" => words.next()?.as_str(),
+            other => other.strip_prefix("--to=")?,
+        };
+        if to.is_some() || !plain(value) {
+            return None;
+        }
+        to = Some(value.to_string());
+    }
+    let mut out = Vec::new();
+    if check {
+        out.push("--check".to_string());
+    }
+    if let Some(to) = to {
+        out.extend(["--to".to_string(), to]);
+    }
+    Some(out)
+}
+
+/// The commands of ts/cli.ts, in the order yargs lists them.
+pub const COMMANDS: [&str; 10] = ["serve", "pair", "list", "tail", "attach", "send", "eval", "kill", "logout", "upgrade"];
+
+/// The positionals a command takes after its name: how many it needs, and
+/// how many more it may have (`pair <url>`, `kill [session]`).
+fn arity(command: &str) -> (usize, usize) {
+    match command {
+        "pair" | "send" | "eval" => (1, 0),
+        "tail" | "attach" | "kill" => (0, 1),
+        _ => (0, 0),
+    }
+}
+
+/// The command lines this port takes. Words that do not start with a dash
+/// are positionals, as yargs reads them (none is turned into a number: a
+/// strict yargs 18 reports and passes them as typed). Of the words that do,
+/// only these: `--help` and `--version` anywhere, `-s`/`--session` after
+/// send and eval, `--daemon` after list, `--check` and `--to` after
+/// upgrade, in the spellings below. Any other, `--` included, goes back.
+///
+/// What yargs then does with the line (dist/cli.js's own yargs 18, read and
+/// tried): the last positional `help` is taken off and asks for help, as
+/// `--help` does; help wins over `--version`, and both over every usage
+/// error; the help is the command's when the first positional names one, the
+/// main help otherwise. Without them, a first positional that names no
+/// command makes every positional that names none an unknown argument; a
+/// command checks its own count of positionals (too few: "Not enough
+/// non-option arguments", too many: the extra ones are unknown arguments).
 pub fn parse(args: &[String]) -> Result<Invocation, HandBack> {
-    let Some((command, rest)) = args.split_first() else { return Ok(Invocation::Bare) };
-    if !rest.iter().all(|word| plain(word) || word.starts_with("-s") || word.starts_with("--session") || word.starts_with("--daemon")) {
+    if args.is_empty() {
+        return Ok(Invocation::Bare);
+    }
+    let (mut help, mut version) = (false, false);
+    let mut words: Vec<&str> = Vec::new();
+    let mut session: Option<String> = None;
+    let mut daemon: Option<String> = None;
+    let mut i = 0;
+    while i < args.len() {
+        let word = args[i].as_str();
+        i += 1;
+        if word == "--help" {
+            help = true;
+            continue;
+        }
+        if word == "--version" {
+            version = true;
+            continue;
+        }
+        if !word.starts_with('-') {
+            words.push(word);
+            continue;
+        }
+        // An option of the command named first: its value, `--name value`
+        // or `--name=value`, given once.
+        let (slot, value) = match (words.first().copied(), word) {
+            (Some("send" | "eval"), "-s" | "--session") | (Some("list"), "--daemon") | (Some("upgrade"), "--to") => {
+                i += 1;
+                (word, args.get(i - 1).map(String::as_str))
+            }
+            (Some("send" | "eval"), _) if word.starts_with("--session=") => ("--session", Some(&word["--session=".len()..])),
+            (Some("list"), _) if word.starts_with("--daemon=") => ("--daemon", Some(&word["--daemon=".len()..])),
+            (Some("upgrade"), _) if word.starts_with("--to=") => ("--to", Some(&word["--to=".len()..])),
+            // A boolean: the word after it stays a positional.
+            (Some("upgrade"), "--check") => continue,
+            _ => return Err(HandBack),
+        };
+        let value = value.filter(|v| plain(v)).ok_or(HandBack)?.to_string();
+        let held = if slot == "--daemon" { &mut daemon } else { &mut session };
+        if held.replace(value).is_some() {
+            return Err(HandBack);
+        }
+    }
+    if help || words.last() == Some(&"help") {
+        if words.last() == Some(&"help") {
+            words.pop();
+        }
+        let topic = words.first().and_then(|word| COMMANDS.iter().find(|c| *c == word)).copied();
+        return Ok(Invocation::Help(topic));
+    }
+    if version {
+        return Ok(Invocation::Version);
+    }
+    let Some((&command, rest)) = words.split_first() else { return Err(HandBack) };
+    if !COMMANDS.contains(&command) {
+        let unknown: Vec<&str> = words.iter().copied().filter(|word| !COMMANDS.contains(word)).collect();
+        return Ok(Invocation::Usage(unknown_arguments(&unknown)));
+    }
+    let (needed, optional) = arity(command);
+    if rest.len() < needed {
+        return Ok(Invocation::Usage(format!("Not enough non-option arguments: got {}, need at least {needed}", rest.len())));
+    }
+    if rest.len() > needed + optional {
+        return Ok(Invocation::Usage(unknown_arguments(&rest[needed + optional..])));
+    }
+    // A line the command runs with: its own words, as the commands below
+    // take them.
+    let positional = rest.first().map(|word| word.to_string());
+    if positional.as_deref().is_some_and(|word| !plain(word)) {
         return Err(HandBack);
     }
-    match (command.as_str(), rest) {
-        ("logout", []) => Ok(Invocation::Logout),
-        ("pair", [url]) if plain(url) => Ok(Invocation::Pair(url.clone())),
-        ("list", []) => Ok(Invocation::List(None)),
-        ("list", [flag, value]) if flag == "--daemon" && plain(value) => Ok(Invocation::List(Some(value.clone()))),
-        ("list", [flag]) => match flag.strip_prefix("--daemon=") {
-            Some(value) if plain(value) => Ok(Invocation::List(Some(value.to_string()))),
-            _ => Err(HandBack),
-        },
-        ("send", _) => with_session(rest).map(|(text, session)| Invocation::Send { text, session }),
-        ("eval", _) => with_session(rest).map(|(script, session)| Invocation::Eval { script, session }),
-        ("kill", []) => Ok(Invocation::Kill(None)),
-        ("kill", [session]) if plain(session) => Ok(Invocation::Kill(Some(session.clone()))),
+    match command {
+        "logout" => Ok(Invocation::Logout),
+        "pair" => Ok(Invocation::Pair(positional.ok_or(HandBack)?)),
+        "list" => Ok(Invocation::List(daemon)),
+        "send" => Ok(Invocation::Send { text: positional.ok_or(HandBack)?, session }),
+        "eval" => Ok(Invocation::Eval { script: positional.ok_or(HandBack)?, session }),
+        "kill" => Ok(Invocation::Kill(positional)),
+        "tail" => Ok(Invocation::Tail(positional)),
+        "attach" => Ok(Invocation::Attach(positional)),
+        // The daemon is not ported; upgrade is main.rs's.
         _ => Err(HandBack),
     }
 }
 
-/// `<positional> [-s|--session <id>]`, the option before or after.
-fn with_session(rest: &[String]) -> Result<(String, Option<String>), HandBack> {
-    let mut positional = None;
-    let mut session = None;
-    let mut i = 0;
-    while i < rest.len() {
-        let word = rest[i].as_str();
-        let value = if word == "-s" || word == "--session" {
-            i += 1;
-            rest.get(i).map(String::as_str)
-        } else if let Some(value) = word.strip_prefix("--session=") {
-            Some(value)
-        } else if plain(word) && positional.is_none() {
-            positional = Some(word.to_string());
-            i += 1;
-            continue;
-        } else {
-            return Err(HandBack);
-        };
-        match value {
-            Some(value) if plain(value) && session.is_none() => session = Some(value.to_string()),
-            _ => return Err(HandBack),
-        }
-        i += 1;
-    }
-    Ok((positional.ok_or(HandBack)?, session))
+/// validation's unknownArguments: `Unknown argument: x`, or `Unknown
+/// arguments: x, y`, a word that is all white space in double quotes.
+fn unknown_arguments(words: &[&str]) -> String {
+    let shown: Vec<String> = words.iter().map(|word| if json::js_trim(word).is_empty() { format!("\"{word}\"") } else { word.to_string() }).collect();
+    let noun = if words.len() == 1 { "argument" } else { "arguments" };
+    format!("Unknown {noun}: {}", shown.join(", "))
 }
 
 /// Answers one invocation, or hands it back.
@@ -109,13 +223,135 @@ pub fn run(invocation: Invocation) -> Result<Outcome, HandBack> {
             let red = bun::red_errors()?;
             Ok(Outcome { stdout: Vec::new(), stderr: bun::error_line(red, "Specify a command").into_bytes(), code: 1 })
         }
+        Invocation::Help(topic) => help(topic),
+        Invocation::Version => {
+            // A terminal on Windows is not proven (the parity runner has none there).
+            if cfg!(windows) && (std::io::IsTerminal::is_terminal(&std::io::stdout()) || std::io::IsTerminal::is_terminal(&std::io::stderr())) {
+                return Err(HandBack);
+            }
+            Ok(Outcome::out(&format!("{}\n", crate::version::text()?)))
+        }
+        Invocation::Usage(message) => {
+            yargs_english()?;
+            let red = bun::red_errors()?;
+            Ok(Outcome { stdout: Vec::new(), stderr: bun::error_line(red, &message).into_bytes(), code: 1 })
+        }
         Invocation::Logout => logout(),
         Invocation::Pair(url) => pair(&url),
         Invocation::List(daemon) => list(daemon.as_deref()),
         Invocation::Send { text, session } => send(&text, session.as_deref()),
         Invocation::Eval { script, session } => eval(&script, session.as_deref()),
         Invocation::Kill(session) => kill(session.as_deref()),
+        Invocation::Tail(session) => stream(session.as_deref(), false),
+        Invocation::Attach(session) => stream(session.as_deref(), true),
     }
+}
+
+// ───────────────────────────── help ─────────────────────────────
+
+/// Whether yargs speaks English here: its y18n looks for `<locale>.json`
+/// (and `<language>.json`) in `<dist/cli.js>/../../../locales`, the locale
+/// being LC_ALL, LC_MESSAGES, LANG or LANGUAGE (the first one set and not
+/// empty) up to a `.` or `:`, or en_US. Where that directory exists, or the
+/// locale could name a file elsewhere, the help and the messages go back.
+fn yargs_english() -> Result<(), HandBack> {
+    let mut locale = "en_US".to_string();
+    for name in ["LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE"] {
+        if let Some(value) = std::env::var_os(name) {
+            let value = value.into_string().map_err(|_| HandBack)?;
+            if !value.is_empty() {
+                locale = value;
+                break;
+            }
+        }
+    }
+    let cut = locale.split(['.', ':']).next().unwrap_or("");
+    if !cut.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'@')) || locale.contains(['\n', '\r', '\u{2028}', '\u{2029}']) {
+        return Err(HandBack);
+    }
+    match std::fs::symlink_metadata(crate::version::locales_dir()?) {
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        _ => Err(HandBack),
+    }
+}
+
+/// yargs's help, on stdout (console.log), exit 0. It is laid out for
+/// `min(80, process.stdout.columns)` columns (80 where stdout is no
+/// terminal); a narrower terminal, YARGS_DISABLE_WRAP and any terminal on
+/// Windows go back.
+fn help(topic: Option<&'static str>) -> Result<Outcome, HandBack> {
+    yargs_english()?;
+    if std::env::var_os("YARGS_DISABLE_WRAP").is_some() {
+        return Err(HandBack);
+    }
+    // A terminal on Windows is not proven (the parity runner has none
+    // there); elsewhere yargs lays the help out for the terminal's width, up
+    // to 80 columns: a narrower one goes back.
+    if cfg!(windows) && (std::io::IsTerminal::is_terminal(&std::io::stdout()) || std::io::IsTerminal::is_terminal(&std::io::stderr())) {
+        return Err(HandBack);
+    }
+    if std::io::IsTerminal::is_terminal(&std::io::stdout()) && terminal_columns().is_none_or(|columns| columns < 80) {
+        return Err(HandBack);
+    }
+    let name = topic.unwrap_or("");
+    let text = crate::help::TEXTS.iter().find(|(n, _)| *n == name).map(|(_, text)| *text).ok_or(HandBack)?;
+    let mut out = format!("{text}\n");
+    if name == "list" {
+        out.push_str(&daemon_option(&default_daemon_text()?).ok_or(HandBack)?);
+        out.push('\n');
+    }
+    Ok(Outcome::out(&out))
+}
+
+/// DEFAULT_DAEMON as list's `--daemon` shows it.
+fn default_daemon_text() -> Result<String, HandBack> {
+    Ok(default_daemon()?.unwrap_or_else(|| BUILT_IN_DAEMON.to_string()))
+}
+
+/// The `--daemon` line of list's help, as cliui lays it out at 80 columns:
+/// the type and default right-aligned on the option's line while they fit
+/// there, on a line of their own while they fit that; `None` beyond, and
+/// for a default that is not printable ASCII (cliui measures the width of
+/// other text by rules of its own).
+fn daemon_option(value: &str) -> Option<String> {
+    if !value.bytes().all(|b| (0x20..0x7f).contains(&b)) {
+        return None;
+    }
+    let extra = format!("[string] [default: \"{value}\"]");
+    match extra.len() {
+        n if n <= 70 => Some(format!("  --daemon{}{extra}", " ".repeat(70 - n))),
+        n if n <= 78 => Some(format!("  --daemon\n{}{extra}", " ".repeat(80 - n))),
+        _ => None,
+    }
+}
+
+/// The width of the terminal on stdout, as bun reads it for
+/// process.stdout.columns; `None` where it cannot be read or is 0.
+#[cfg(unix)]
+fn terminal_columns() -> Option<u16> {
+    #[repr(C)]
+    struct Winsize {
+        rows: u16,
+        columns: u16,
+        x: u16,
+        y: u16,
+    }
+    extern "C" {
+        fn ioctl(fd: std::os::raw::c_int, request: std::os::raw::c_ulong, ...) -> std::os::raw::c_int;
+    }
+    #[cfg(any(target_os = "macos", target_os = "ios", target_os = "freebsd"))]
+    const TIOCGWINSZ: std::os::raw::c_ulong = 0x4008_7468;
+    #[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "freebsd")))]
+    const TIOCGWINSZ: std::os::raw::c_ulong = 0x5413;
+    let mut size = Winsize { rows: 0, columns: 0, x: 0, y: 0 };
+    // SAFETY: TIOCGWINSZ writes one struct winsize, which `size` is.
+    let ok = unsafe { ioctl(1, TIOCGWINSZ, &mut size as *mut Winsize) } == 0;
+    (ok && size.columns > 0).then_some(size.columns)
+}
+
+#[cfg(not(unix))]
+fn terminal_columns() -> Option<u16> {
+    None
 }
 
 // ───────────────────────────── shared ─────────────────────────────
@@ -402,12 +638,16 @@ fn pair(url: &str) -> Result<Outcome, HandBack> {
         fields.push((JsStr::plain("title"), v));
     }
     fields.push((JsStr::plain("pairedAt"), Value::Num(now_ms())));
-    let (Some(text), Some(name)) = (json::pretty(&Value::Obj(fields), 0), name) else {
+    let Some(text) = json::pretty(&Value::Obj(fields), 0) else {
         return Ok(stopped(&format!("the daemon paired this session with a value nested deeper than {} levels", json::MAX_NEST)));
     };
     if write_state(&path, &format!("{text}\n")).is_err() {
         return Ok(stopped(&format!("the session was paired, but {} could not be written", path.display())));
     }
+    // The TypeScript throws here, after writeState, in its own words.
+    let Some(name) = name else {
+        return Ok(stopped(&format!("the session was paired and saved, but its title or id is nested deeper than {} levels, or a value JavaScript cannot turn into text", json::MAX_NEST)));
+    };
     Ok(Outcome::out(&format!("Paired with session \"{name}\".\nTry: comfy-ai send \"hello\"\n")))
 }
 
@@ -570,6 +810,230 @@ fn kill(named: Option<&str>) -> Result<Outcome, HandBack> {
     Ok(Outcome { stdout: Vec::new(), stderr: bun::error_line(red, &format!("abort sent to {}", session.id)).into_bytes(), code: 0 })
 }
 
+// ───────────────────────────── tail, attach ─────────────────────────────
+
+/// cmdTail() and cmdAttach(): a `subscribe` frame and a line on stderr; from
+/// then on every event of the session goes to stdout (formatEvent) and every
+/// error the daemon sends to stderr, for as long as the process lives. The
+/// TypeScript listens on after the daemon has closed the connection too: it
+/// ends only when it is interrupted. attach also sends each line of stdin as
+/// a `send` frame (trimmed; an empty one is not sent), and when stdin ends it
+/// closes the connection and exits 0.
+fn stream(named: Option<&str>, attach: bool) -> Result<Outcome, HandBack> {
+    let red = bun::red_errors()?;
+    // A console on Windows is not proven (the parity runner has none there).
+    if attach && cfg!(windows) && std::io::IsTerminal::is_terminal(&std::io::stdin()) {
+        return Err(HandBack);
+    }
+    let session = match resolve_session(named)? {
+        Ok(session) => session,
+        Err(message) => return Ok(Outcome::failed(red, &message)),
+    };
+    let Some(mut ws) = net::connect(&session.address, &session.address.ctl(session.token.as_deref())) else {
+        return Ok(Outcome::failed(red, &unreachable(&session.daemon_url)));
+    };
+    js_fallback::commit();
+    net::send_text(&mut ws, frame(&[("type", "subscribe"), ("sessionId", &session.id)]));
+    let mut screen = Screen { red, stdout_gone: false };
+    screen.error_line(&if attach {
+        format!("attached to {} — type to send, Ctrl+D to detach", session.id)
+    } else {
+        format!("tailing {} — Ctrl+C to exit", session.id)
+    });
+    let lines = attach.then(stdin_lines);
+    let mut open = true;
+    loop {
+        if open {
+            let wait = if lines.is_some() { Duration::from_millis(20) } else { Duration::from_secs(60 * 60 * 24 * 365) };
+            match net::next(&mut ws, Instant::now() + wait) {
+                Frame::Text(text) => {
+                    if let Some(stop) = screen.message(&text) {
+                        return Ok(stop);
+                    }
+                }
+                Frame::Timeout => {}
+                // Nothing listens for the end, nor for an `error` once the
+                // connection is open (bun 1.4.0 drops a message over its
+                // limit, 1.4.4 fires `error`): the command goes on.
+                Frame::Gone => open = false,
+                Frame::TooBig => {
+                    net::drop_connection(&mut ws);
+                    open = false;
+                }
+            }
+        }
+        let Some(lines) = &lines else {
+            if !open {
+                loop {
+                    std::thread::sleep(Duration::from_secs(3600));
+                }
+            }
+            continue;
+        };
+        loop {
+            let input = if open {
+                match lines.try_recv() {
+                    Ok(input) => input,
+                    Err(std::sync::mpsc::TryRecvError::Empty) => break,
+                    Err(std::sync::mpsc::TryRecvError::Disconnected) => Input::End(Vec::new()),
+                }
+            } else {
+                lines.recv().unwrap_or(Input::End(Vec::new()))
+            };
+            let (line, end) = match input {
+                Input::Line(line) => (line, false),
+                Input::End(rest) => (rest, true),
+            };
+            // bun's console iterator: a TextDecoder that writes U+FFFD for
+            // bytes that are not UTF-8; then String.prototype.trim.
+            let text = String::from_utf8_lossy(&line);
+            let text = json::js_trim(&text);
+            if !text.is_empty() && open {
+                // A send on a connection that has gone is dropped, as
+                // WebSocket.send drops it.
+                net::send_text(&mut ws, frame(&[("type", "send"), ("sessionId", &session.id), ("text", text)]));
+            }
+            if end {
+                // ws.close() in the same turn as the last send: what comes
+                // after it is not read. The process ends with it.
+                if open {
+                    net::close(&mut ws, Duration::from_millis(500));
+                }
+                return Ok(Outcome::out(""));
+            }
+        }
+    }
+}
+
+/// A line of stdin, or the end of it with what came after the last LF.
+enum Input {
+    Line(Vec<u8>),
+    End(Vec<u8>),
+}
+
+/// The lines of stdin as bun's `for await (const line of console)` gives
+/// them: split at each LF only (a CR stays, for trim to take), and at the
+/// end whatever is left after the last LF, together with the end.
+fn stdin_lines() -> std::sync::mpsc::Receiver<Input> {
+    use std::io::Read;
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let mut stdin = std::io::stdin().lock();
+        let mut pending: Vec<u8> = Vec::new();
+        let mut chunk = vec![0u8; 64 * 1024];
+        loop {
+            match stdin.read(&mut chunk) {
+                Ok(0) => break,
+                Ok(n) => {
+                    let start = pending.len();
+                    pending.extend_from_slice(&chunk[..n]);
+                    let mut from = 0;
+                    for i in start..pending.len() {
+                        if pending[i] == b'\n' {
+                            if tx.send(Input::Line(pending[from..i].to_vec())).is_err() {
+                                return;
+                            }
+                            from = i + 1;
+                        }
+                    }
+                    pending.drain(..from);
+                }
+                Err(err) if err.kind() == std::io::ErrorKind::Interrupted => {}
+                Err(_) => break,
+            }
+        }
+        let _ = tx.send(Input::End(pending));
+    });
+    rx
+}
+
+/// Where tail and attach write, as the TypeScript writes there.
+struct Screen {
+    red: bool,
+    /// stdout's reader has gone: bun reports the first EPIPE (a report of
+    /// its own, with a stack trace, not copied) and writes nothing more
+    /// there; the command goes on.
+    stdout_gone: bool,
+}
+
+impl Screen {
+    /// process.stdout.write(text + '\n')
+    fn line(&mut self, text: &str) {
+        use std::io::Write;
+        if self.stdout_gone {
+            return;
+        }
+        let mut out = std::io::stdout().lock();
+        if out.write_all(format!("{text}\n").as_bytes()).and_then(|()| out.flush()).is_err() {
+            self.stdout_gone = true;
+        }
+    }
+
+    /// console.error(text)
+    fn error_line(&mut self, text: &str) {
+        use std::io::Write;
+        let _ = std::io::stderr().write_all(bun::error_line(self.red, text).as_bytes());
+    }
+
+    /// The listener of cmdTail and cmdAttach, for one frame. `Some` ends the
+    /// command where the TypeScript throws (bun reports the TypeError in its
+    /// own words, with a stack trace, and goes on): a Rust-only message.
+    fn message(&mut self, text: &str) -> Option<Outcome> {
+        let msg = daemon_message(text)?;
+        if is_type(&msg, "event") {
+            match format_event(msg.get("payload")) {
+                Some(line) => self.line(&line),
+                None => return Some(stopped("the tab sent an event that JavaScript cannot print (a payload missing or null, a value nested deeper than 1000 levels, or an object with a key `toString`)")),
+            }
+        }
+        if is_type(&msg, "error") {
+            match show(msg.get("message")) {
+                Some(message) => self.error_line(&format!("error: {message}")),
+                None => return Some(stopped("the daemon sent an error message that JavaScript cannot print")),
+            }
+        }
+        None
+    }
+}
+
+/// `${value}` for a value read off a JSON object: `undefined` where it is
+/// missing; `None` where String() throws or recurses too deep.
+fn show(value: Option<&Value>) -> Option<String> {
+    match value {
+        None => Some("undefined".into()),
+        Some(value) => json::js_string(value),
+    }
+}
+
+/// formatEvent(payload), as `formatEvent(payload) + '\n'` makes it text:
+/// `undefined` for a kind it does not know; `None` where it throws.
+fn format_event(payload: Option<&Value>) -> Option<String> {
+    let payload = payload.filter(|p| **p != Value::Null)?;
+    // A property of a value that is not an object is undefined here: no
+    // primitive has these.
+    let field = |key: &str| payload.get(key);
+    Some(match field("kind").and_then(Value::as_str) {
+        Some("message") => format!("[{}] {}", show(field("role"))?, show(field("text"))?),
+        Some("delta") => show(field("text"))?,
+        Some("tool") => {
+            let head = format!("$ {}", show(field("script"))?);
+            let mut body: Vec<String> = Vec::new();
+            if let Some(stdout) = field("stdout").filter(|v| v.truthy()) {
+                body.push(json::js_string(stdout)?);
+            }
+            if let Some(stderr) = field("stderr").filter(|v| v.truthy()) {
+                body.push(format!("[stderr] {}", json::js_string(stderr)?));
+            }
+            let tail = format!("(exit {})", show(field("exitCode"))?);
+            [head, body.join("\n"), tail].into_iter().filter(|part| !part.is_empty()).collect::<Vec<_>>().join("\n")
+        }
+        Some("state") if field("isStreaming").is_some_and(Value::truthy) => "(streaming…)".into(),
+        Some("state") => "(idle)".into(),
+        Some("clear") => "--- session cleared ---".into(),
+        _ => "undefined".into(),
+    })
+}
+
 // ───────────────────────────── eval ─────────────────────────────
 
 /// cmdEval(): an `eval` frame with a new opId, then the tab's answer to it,
@@ -606,7 +1070,7 @@ fn eval(script: &str, named: Option<&str>) -> Result<Outcome, HandBack> {
                     };
                     return Ok(match message {
                         Some(message) => Outcome::failed(red, &message),
-                        None => stopped(&format!("the daemon answered the eval with an error message nested deeper than {} levels", json::MAX_NEST)),
+                        None => stopped(&format!("the daemon answered the eval with an error message nested deeper than {} levels, or one JavaScript cannot turn into text", json::MAX_NEST)),
                     });
                 }
             }
@@ -782,18 +1246,111 @@ mod tests {
 
     #[test]
     fn command_lines() {
-        assert_eq!(parse(&[]), Ok(Invocation::Bare));
-        assert_eq!(parse(&words("logout")), Ok(Invocation::Logout));
-        assert_eq!(parse(&words("pair http://x")), Ok(Invocation::Pair("http://x".into())));
-        assert_eq!(parse(&words("list --daemon=http://y")), Ok(Invocation::List(Some("http://y".into()))));
-        assert_eq!(parse(&words("send hi -s a")), Ok(Invocation::Send { text: "hi".into(), session: Some("a".into()) }));
-        assert_eq!(parse(&words("send --session=a hi")), Ok(Invocation::Send { text: "hi".into(), session: Some("a".into()) }));
-        assert_eq!(parse(&words("eval ls --session b")), Ok(Invocation::Eval { script: "ls".into(), session: Some("b".into()) }));
-        assert_eq!(parse(&words("kill k")), Ok(Invocation::Kill(Some("k".into()))));
-        for line in ["logout x", "pair", "pair a b", "pair help", "pair -x", "list --daemon", "list --daemon -x", "list x", "send", "send a b", "send a -s", "send a -s b -s c", "send -s a", "send a -sb", "send a --session", "kill a b", "kill --session a", "tail", "attach", "serve", "help", "--help", "--version", "send help", "send a --x", "eval a -s help"] {
+        use Invocation::*;
+        assert_eq!(parse(&[]), Ok(Bare));
+        assert_eq!(parse(&words("logout")), Ok(Logout));
+        assert_eq!(parse(&words("pair http://x")), Ok(Pair("http://x".into())));
+        assert_eq!(parse(&words("list --daemon=http://y")), Ok(List(Some("http://y".into()))));
+        assert_eq!(parse(&words("send hi -s a")), Ok(Send { text: "hi".into(), session: Some("a".into()) }));
+        assert_eq!(parse(&words("send --session=a hi")), Ok(Send { text: "hi".into(), session: Some("a".into()) }));
+        assert_eq!(parse(&words("eval ls --session b")), Ok(Eval { script: "ls".into(), session: Some("b".into()) }));
+        assert_eq!(parse(&words("kill k")), Ok(Kill(Some("k".into()))));
+        assert_eq!(parse(&words("tail")), Ok(Tail(None)));
+        assert_eq!(parse(&words("attach s1")), Ok(Attach(Some("s1".into()))));
+        let unknown = |text: &str| Ok(Usage(text.to_string()));
+        let missing = Ok(Usage("Not enough non-option arguments: got 0, need at least 1".into()));
+        for (line, answer) in [
+            ("help", Ok(Help(None))),
+            ("--help", Ok(Help(None))),
+            ("help help", Ok(Help(None))),
+            ("nope help", Ok(Help(None))),
+            ("pair help", Ok(Help(Some("pair")))),
+            ("send help", Ok(Help(Some("send")))),
+            ("--help send", Ok(Help(Some("send")))),
+            ("send hi -s a --help", Ok(Help(Some("send")))),
+            ("send --version --help", Ok(Help(Some("send")))),
+            ("upgrade --check --help", Ok(Help(Some("upgrade")))),
+            ("kill a b help", Ok(Help(Some("kill")))),
+            ("--version", Ok(Version)),
+            ("pair a b --version", Ok(Version)),
+            ("nope", unknown("Unknown argument: nope")),
+            ("nope x", unknown("Unknown arguments: nope, x")),
+            ("nope pair x logout", unknown("Unknown arguments: nope, x")),
+            ("help nope", unknown("Unknown arguments: help, nope")),
+            ("logout x", unknown("Unknown argument: x")),
+            ("list x", unknown("Unknown argument: x")),
+            ("list --daemon x y", unknown("Unknown argument: y")),
+            ("pair a b b", unknown("Unknown arguments: b, b")),
+            ("send hi pair", unknown("Unknown argument: pair")),
+            ("kill a b", unknown("Unknown argument: b")),
+            ("serve x", unknown("Unknown argument: x")),
+            ("upgrade x", unknown("Unknown argument: x")),
+            ("upgrade --check x", unknown("Unknown argument: x")),
+            ("UPGRADE", unknown("Unknown argument: UPGRADE")),
+            ("pair", missing.clone()),
+            ("send", missing.clone()),
+            ("send -s x", missing.clone()),
+            ("eval --session=x", missing),
+        ] {
+            assert_eq!(parse(&words(line)), answer, "{line}");
+        }
+        assert_eq!(parse(&["nope".into(), String::new(), " ".into()]), unknown("Unknown arguments: nope, \"\", \" \""));
+        for line in ["serve", "upgrade", "upgrade --check", "upgrade --to 1.2.3", "pair -x", "list --daemon", "list --daemon -x", "send a -s", "send a -s b -s c", "-s a send", "send a -sb", "send a --session", "kill --session a", "send a --x", "eval a -s help", "--nope", "nope --nope", "pair -- x", "logout --", "send hi -s --help", "list --daemon a --daemon b", "tail -s a"] {
             assert_eq!(parse(&words(line)), Err(HandBack), "{line}");
         }
         assert_eq!(parse(&["send".into(), String::new()]), Err(HandBack));
+    }
+
+    #[test]
+    fn upgrade_lines() {
+        let up = |line: &str| plain_upgrade(&words(line));
+        let strings = |list: &[&str]| Some(list.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+        assert_eq!(up("upgrade"), strings(&[]));
+        assert_eq!(up("upgrade --check"), strings(&["--check"]));
+        assert_eq!(up("upgrade --to 1.2.3 --check"), strings(&["--check", "--to", "1.2.3"]));
+        assert_eq!(up("upgrade --to=next"), strings(&["--to", "next"]));
+        for line in ["upgrade --bogus", "upgrade x", "upgrade --to", "upgrade --to -1", "upgrade --to=", "upgrade --to a --to b", "upgrade --check --check", "upgrade --help", "upgrade --version", "upgrade --to help", "UPGRADE", "-- upgrade", "upgrade --check=true", "upgrade --no-check", "upgrade -- x"] {
+            assert_eq!(up(line), None, "{line}");
+        }
+        for line in ["upgrade", "upgrade --check", "upgrade --to 1.2.3 --check", "upgrade --to=next"] {
+            assert_eq!(parse(&words(line)), Err(HandBack), "{line}");
+        }
+    }
+
+    #[test]
+    fn daemon_option_layout() {
+        assert_eq!(daemon_option("http://127.0.0.1:7437").unwrap(), format!("  --daemon{}[string] [default: \"http://127.0.0.1:7437\"]", " ".repeat(27)));
+        let fits = format!("http://{}", "a".repeat(41));
+        assert_eq!(daemon_option(&fits).unwrap(), format!("  --daemon[string] [default: \"{fits}\"]"));
+        let own_line = format!("http://{}", "a".repeat(42));
+        assert_eq!(daemon_option(&own_line).unwrap(), format!("  --daemon\n         [string] [default: \"{own_line}\"]"));
+        assert!(daemon_option(&format!("http://{}", "a".repeat(49))).is_some());
+        assert!(daemon_option(&format!("http://{}", "a".repeat(50))).is_none());
+        assert!(daemon_option("http://é").is_none());
+        assert!(daemon_option("http://a\tb").is_none());
+    }
+
+    #[test]
+    fn events_as_lines() {
+        let event = |text: &str| format_event(json::parse(text).as_ref());
+        assert_eq!(event(r#"{"kind":"message","role":"user","text":"hi"}"#).unwrap(), "[user] hi");
+        assert_eq!(event(r#"{"kind":"message"}"#).unwrap(), "[undefined] undefined");
+        assert_eq!(event(r#"{"kind":"delta","text":[1,null,[2,3]]}"#).unwrap(), "1,,2,3");
+        assert_eq!(event(r#"{"kind":"delta","text":{"a":1}}"#).unwrap(), "[object Object]");
+        assert_eq!(event(r#"{"kind":"tool","script":"ls","stdout":"a","stderr":"b","exitCode":0}"#).unwrap(), "$ ls\na\n[stderr] b\n(exit 0)");
+        assert_eq!(event(r#"{"kind":"tool","stdout":0,"stderr":"","exitCode":null}"#).unwrap(), "$ undefined\n(exit null)");
+        assert_eq!(event(r#"{"kind":"tool","stdout":[],"stderr":false}"#).unwrap(), "$ undefined\n(exit undefined)");
+        assert_eq!(event(r#"{"kind":"state","isStreaming":1}"#).unwrap(), "(streaming…)");
+        assert_eq!(event(r#"{"kind":"state","isStreaming":""}"#).unwrap(), "(idle)");
+        assert_eq!(event(r#"{"kind":"clear","text":"x"}"#).unwrap(), "--- session cleared ---");
+        for other in [r#"{"kind":"Clear"}"#, r#"{}"#, "5", r#""x""#, "[]", "true", r#"{"kind":["clear"]}"#] {
+            assert_eq!(event(other).unwrap(), "undefined", "{other}");
+        }
+        assert_eq!(format_event(None), None);
+        assert_eq!(event("null"), None);
+        assert_eq!(event(r#"{"kind":"delta","text":{"toString":"x"}}"#), None);
+        assert_eq!(event(r#"{"kind":"delta","text":[{"toString":1}]}"#), None);
+        assert_eq!(event(r#"{"kind":"delta","text":{"valueOf":1}}"#).unwrap(), "[object Object]");
     }
 
     #[test]
