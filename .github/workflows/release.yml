@@ -188,7 +188,9 @@ jobs:
       smoke: comfy-ai --help
       smoke-expect: Claim a pairing code from the SPA modal
       smoke-extra: |
-        [handback] comfy-ai --help => Start the bridge daemon
+        [native] comfy-ai --help => Start the bridge daemon
+        [native] comfy-ai --version => unknown
+        [1] [native] comfy-ai nope => Unknown argument: nope
         [1] [native] comfy-ai => Specify a command
         [1] [native] comfy-ai pair not-a-url => error: expected an http(s) URL, got: not-a-url
         [native] comfy-ai logout => cleared local pairing state.
@@ -197,9 +199,13 @@ jobs:
       # On a machine with node and no bun (the launcher starts with
       # `#!/usr/bin/env node`): the binary answers these itself. What it hands
       # back to dist/cli.js, which is built for bun (Bun.serve, Bun.file) and
-      # says so in `engines`, says that it needs bun.
+      # says so in `engines` (here an option yargs's gate does not take),
+      # says that it needs bun. That one comes first: the first run under
+      # pnpm goes through pnpm's command script, which sets NODE_PATH, and
+      # the binary hands every invocation with a NODE_ variable back.
       smoke-node-only: |
-        [127] comfy-ai --help => comfy-ai needs bun for --help: https://bun.sh
+        [127] comfy-ai --nope => comfy-ai needs bun for --nope: https://bun.sh
+        [native] comfy-ai --help => Start the bridge daemon
         [1] [native] comfy-ai => Specify a command
         [native] comfy-ai logout => cleared local pairing state.
         [1] [native] comfy-ai send hello => error: no paired session

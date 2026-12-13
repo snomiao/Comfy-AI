@@ -11,7 +11,8 @@
 # `parity-platforms`, against the binary it has just built for that
 # platform ($RUSTIFY_PLATFORM names it; without it, `uname` does).
 #
-# First rs/parity.json is checked to be what rs/parity.gen.mjs writes. Then
+# First rs/parity.json is checked to be what rs/parity.gen.mjs writes, and
+# rs/src/help.rs to hold the help texts dist/cli.js prints. Then
 # the cases are split into lanes (rs/parity/lanes.mjs), run side by side,
 # each into a log of its own, every lane three times:
 #
@@ -71,6 +72,8 @@ node rs/parity.gen.mjs --check || exit 1
   echo "dist/cli.js is missing: run bun run build:cli first"
   exit 1
 }
+# The help texts the binary prints are yargs's, as dist/cli.js prints them.
+node rs/help.gen.mjs --check || exit 1
 
 # In $TMPDIR, which macOS's mktemp passes over without a template.
 logs=$(mktemp -d "${TMPDIR:-/tmp}/comfy-ai-proof.XXXXXX") || exit 1

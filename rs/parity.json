@@ -18,38 +18,33 @@
    "name": "argv: --help",
    "args": [
     "--help"
-   ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   ]
   },
   {
    "name": "argv: --version",
    "args": [
     "--version"
-   ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   ]
   },
   {
    "name": "argv: help as a command",
    "args": [
     "help"
-   ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   ]
   },
   {
    "name": "argv: serve --help",
    "args": [
     "serve",
     "--help"
-   ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   ]
   },
   {
    "name": "argv: pair --help",
    "args": [
     "pair",
     "--help"
-   ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   ]
   },
   {
    "name": "argv: pair <url> help",
@@ -57,45 +52,40 @@
     "pair",
     "http://127.0.0.1:1/pair/x",
     "help"
-   ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   ]
   },
   {
    "name": "argv: send help",
    "args": [
     "send",
     "help"
-   ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   ]
   },
   {
    "name": "argv: unknown command",
    "args": [
     "nope"
-   ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   ]
   },
   {
    "name": "argv: unknown option",
    "args": [
     "--nope"
    ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   "handback": "yargs's less common spellings: other options, --, values that start with a dash"
   },
   {
    "name": "argv: logout with an argument",
    "args": [
     "logout",
     "x"
-   ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   ]
   },
   {
    "name": "argv: pair without a url",
    "args": [
     "pair"
-   ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   ]
   },
   {
    "name": "argv: pair with two urls",
@@ -103,8 +93,7 @@
     "pair",
     "a",
     "b"
-   ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   ]
   },
   {
    "name": "argv: pair --",
@@ -113,14 +102,13 @@
     "--",
     "x"
    ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   "handback": "yargs's less common spellings: other options, --, values that start with a dash"
   },
   {
    "name": "argv: send without text",
    "args": [
     "send"
-   ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   ]
   },
   {
    "name": "argv: send -s without a value",
@@ -129,7 +117,7 @@
     "hi",
     "-s"
    ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   "handback": "yargs's less common spellings: other options, --, values that start with a dash"
   },
   {
    "name": "argv: send with an unknown option",
@@ -138,7 +126,7 @@
     "hi",
     "-x"
    ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   "handback": "yargs's less common spellings: other options, --, values that start with a dash"
   },
   {
    "name": "argv: send -s twice",
@@ -150,7 +138,7 @@
     "-s",
     "b"
    ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   "handback": "yargs's less common spellings: other options, --, values that start with a dash"
   },
   {
    "name": "argv: send -sa",
@@ -159,7 +147,7 @@
     "hi",
     "-sa"
    ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   "handback": "yargs's less common spellings: other options, --, values that start with a dash"
   },
   {
    "name": "argv: send with two texts",
@@ -167,8 +155,7 @@
     "send",
     "a",
     "b"
-   ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   ]
   },
   {
    "name": "argv: send with an empty text",
@@ -176,7 +163,7 @@
     "send",
     ""
    ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   "handback": "yargs's less common spellings: other options, --, values that start with a dash"
   },
   {
    "name": "argv: kill with two sessions",
@@ -184,8 +171,7 @@
     "kill",
     "a",
     "b"
-   ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   ]
   },
   {
    "name": "argv: kill --session",
@@ -194,15 +180,14 @@
     "--session",
     "a"
    ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   "handback": "yargs's less common spellings: other options, --, values that start with a dash"
   },
   {
    "name": "argv: list with a word",
    "args": [
     "list",
     "x"
-   ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   ]
   },
   {
    "name": "argv: list --daemon without a value",
@@ -210,7 +195,7 @@
     "list",
     "--daemon"
    ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   "handback": "yargs's less common spellings: other options, --, values that start with a dash"
   },
   {
    "name": "argv: eval -s help",
@@ -220,7 +205,7 @@
     "-s",
     "help"
    ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   "handback": "yargs's less common spellings: other options, --, values that start with a dash"
   },
   {
    "name": "argv: the word before the command",
@@ -230,7 +215,1267 @@
     "send",
     "hi"
    ],
-   "handback": "yargs's own: help, version, usage errors and its less common spellings"
+   "handback": "yargs's less common spellings: other options, --, values that start with a dash"
+  },
+  {
+   "name": "help: --help",
+   "args": [
+    "--help"
+   ]
+  },
+  {
+   "name": "help: help",
+   "args": [
+    "help"
+   ]
+  },
+  {
+   "name": "help: serve --help",
+   "args": [
+    "serve",
+    "--help"
+   ]
+  },
+  {
+   "name": "help: serve help",
+   "args": [
+    "serve",
+    "help"
+   ]
+  },
+  {
+   "name": "help: pair --help",
+   "args": [
+    "pair",
+    "--help"
+   ]
+  },
+  {
+   "name": "help: pair help",
+   "args": [
+    "pair",
+    "help"
+   ]
+  },
+  {
+   "name": "help: list --help",
+   "args": [
+    "list",
+    "--help"
+   ]
+  },
+  {
+   "name": "help: list help",
+   "args": [
+    "list",
+    "help"
+   ]
+  },
+  {
+   "name": "help: tail --help",
+   "args": [
+    "tail",
+    "--help"
+   ]
+  },
+  {
+   "name": "help: tail help",
+   "args": [
+    "tail",
+    "help"
+   ]
+  },
+  {
+   "name": "help: attach --help",
+   "args": [
+    "attach",
+    "--help"
+   ]
+  },
+  {
+   "name": "help: attach help",
+   "args": [
+    "attach",
+    "help"
+   ]
+  },
+  {
+   "name": "help: send --help",
+   "args": [
+    "send",
+    "--help"
+   ]
+  },
+  {
+   "name": "help: send help",
+   "args": [
+    "send",
+    "help"
+   ]
+  },
+  {
+   "name": "help: eval --help",
+   "args": [
+    "eval",
+    "--help"
+   ]
+  },
+  {
+   "name": "help: eval help",
+   "args": [
+    "eval",
+    "help"
+   ]
+  },
+  {
+   "name": "help: kill --help",
+   "args": [
+    "kill",
+    "--help"
+   ]
+  },
+  {
+   "name": "help: kill help",
+   "args": [
+    "kill",
+    "help"
+   ]
+  },
+  {
+   "name": "help: logout --help",
+   "args": [
+    "logout",
+    "--help"
+   ]
+  },
+  {
+   "name": "help: logout help",
+   "args": [
+    "logout",
+    "help"
+   ]
+  },
+  {
+   "name": "help: upgrade --help",
+   "args": [
+    "upgrade",
+    "--help"
+   ]
+  },
+  {
+   "name": "help: upgrade help",
+   "args": [
+    "upgrade",
+    "help"
+   ]
+  },
+  {
+   "name": "help: --help on a terminal",
+   "args": [
+    "--help"
+   ],
+   "tty": true,
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "help: list --help on a terminal",
+   "args": [
+    "list",
+    "--help"
+   ],
+   "tty": true,
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "help: --help, stdout a terminal",
+   "args": [
+    "send",
+    "--help"
+   ],
+   "tty": "stdout",
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "help: --help, stderr a terminal",
+   "args": [
+    "--help"
+   ],
+   "tty": "stderr",
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "help: --help before the command",
+   "args": [
+    "--help",
+    "send"
+   ]
+  },
+  {
+   "name": "help: --help after the command's words",
+   "args": [
+    "pair",
+    "a",
+    "b",
+    "--help"
+   ]
+  },
+  {
+   "name": "help: --help with an unknown command",
+   "args": [
+    "nope",
+    "--help"
+   ]
+  },
+  {
+   "name": "help: help after an unknown command",
+   "args": [
+    "nope",
+    "help"
+   ]
+  },
+  {
+   "name": "help: help help",
+   "args": [
+    "help",
+    "help"
+   ]
+  },
+  {
+   "name": "help: --version and --help",
+   "args": [
+    "--version",
+    "--help"
+   ]
+  },
+  {
+   "name": "help: send --version --help",
+   "args": [
+    "send",
+    "--version",
+    "--help"
+   ]
+  },
+  {
+   "name": "help: --help with send's options",
+   "args": [
+    "send",
+    "hi",
+    "-s",
+    "s1",
+    "--help"
+   ]
+  },
+  {
+   "name": "help: help after send's options",
+   "args": [
+    "send",
+    "--session=s1",
+    "hi",
+    "help"
+   ]
+  },
+  {
+   "name": "help: kill a b help",
+   "args": [
+    "kill",
+    "a",
+    "b",
+    "help"
+   ]
+  },
+  {
+   "name": "help: list --daemon=… help",
+   "args": [
+    "list",
+    "--daemon=http://127.0.0.1:1",
+    "help"
+   ]
+  },
+  {
+   "name": "help: upgrade --check --help",
+   "args": [
+    "upgrade",
+    "--check",
+    "--help"
+   ]
+  },
+  {
+   "name": "help: upgrade --to 1.2.3 help",
+   "args": [
+    "upgrade",
+    "--to",
+    "1.2.3",
+    "help"
+   ]
+  },
+  {
+   "name": "help: the command in capitals",
+   "args": [
+    "SEND",
+    "--help"
+   ]
+  },
+  {
+   "name": "help: an empty word then help",
+   "args": [
+    "",
+    "help"
+   ]
+  },
+  {
+   "name": "help: list --help, COMFY_AI_DAEMON empty: the built-in daemon",
+   "args": [
+    "list",
+    "--help"
+   ],
+   "env": {
+    "COMFY_AI_DAEMON": ""
+   }
+  },
+  {
+   "name": "help: list --help, COMFY_AI_DAEMON ws: made http:",
+   "args": [
+    "list",
+    "--help"
+   ],
+   "env": {
+    "COMFY_AI_DAEMON": "ws://127.0.0.1:9"
+   }
+  },
+  {
+   "name": "help: list --help, COMFY_AI_DAEMON one character",
+   "args": [
+    "list",
+    "--help"
+   ],
+   "env": {
+    "COMFY_AI_DAEMON": "h"
+   }
+  },
+  {
+   "name": "help: list --help, COMFY_AI_DAEMON with a space and quotes",
+   "args": [
+    "list",
+    "--help"
+   ],
+   "env": {
+    "COMFY_AI_DAEMON": "http://a \"b\" c"
+   }
+  },
+  {
+   "name": "help: list --help, COMFY_AI_DAEMON 48 characters, the last on the option's line",
+   "args": [
+    "list",
+    "--help"
+   ],
+   "env": {
+    "COMFY_AI_DAEMON": "http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "name": "help: list --help, COMFY_AI_DAEMON 49 characters, on a line of its own",
+   "args": [
+    "list",
+    "--help"
+   ],
+   "env": {
+    "COMFY_AI_DAEMON": "http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "name": "help: list --help, COMFY_AI_DAEMON 56 characters, the last on a line of its own",
+   "args": [
+    "list",
+    "--help"
+   ],
+   "env": {
+    "COMFY_AI_DAEMON": "http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "name": "help: list --help, COMFY_AI_DAEMON unset",
+   "args": [
+    "list",
+    "--help"
+   ],
+   "env": {
+    "COMFY_AI_DAEMON": null
+   }
+  },
+  {
+   "name": "help: list --help, COMFY_AI_DAEMON of 57 characters goes back",
+   "args": [
+    "list",
+    "--help"
+   ],
+   "env": {
+    "COMFY_AI_DAEMON": "http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "handback": "a --daemon default that cliui wraps, or measures by rules of its own"
+  },
+  {
+   "name": "help: list --help, COMFY_AI_DAEMON not ASCII goes back",
+   "args": [
+    "list",
+    "--help"
+   ],
+   "env": {
+    "COMFY_AI_DAEMON": "http://é漢字"
+   },
+   "handback": "a --daemon default that cliui wraps, or measures by rules of its own"
+  },
+  {
+   "name": "help: list --help, COMFY_AI_DAEMON with a tab goes back",
+   "args": [
+    "list",
+    "--help"
+   ],
+   "env": {
+    "COMFY_AI_DAEMON": "http://a\tb"
+   },
+   "handback": "a --daemon default that cliui wraps, or measures by rules of its own"
+  },
+  {
+   "name": "help: send --help with COMFY_AI_DAEMON not ASCII",
+   "args": [
+    "send",
+    "--help"
+   ],
+   "env": {
+    "COMFY_AI_DAEMON": "http://é漢字"
+   }
+  },
+  {
+   "name": "help: YARGS_DISABLE_WRAP goes back",
+   "args": [
+    "--help"
+   ],
+   "env": {
+    "YARGS_DISABLE_WRAP": "1"
+   },
+   "handback": "YARGS_DISABLE_WRAP: yargs lays the help out otherwise"
+  },
+  {
+   "name": "help: LANG=de_DE.UTF-8, no translations beside dist/cli.js",
+   "args": [
+    "--help"
+   ],
+   "env": {
+    "LANG": "de_DE.UTF-8"
+   }
+  },
+  {
+   "name": "usage: LANG=de_DE.UTF-8, no translations beside dist/cli.js",
+   "args": [
+    "nope"
+   ],
+   "env": {
+    "LANG": "de_DE.UTF-8"
+   }
+  },
+  {
+   "name": "help: LC_ALL=ja_JP.UTF-8, no translations beside dist/cli.js",
+   "args": [
+    "--help"
+   ],
+   "env": {
+    "LC_ALL": "ja_JP.UTF-8"
+   }
+  },
+  {
+   "name": "usage: LC_ALL=ja_JP.UTF-8, no translations beside dist/cli.js",
+   "args": [
+    "nope"
+   ],
+   "env": {
+    "LC_ALL": "ja_JP.UTF-8"
+   }
+  },
+  {
+   "name": "help: LC_ALL=C, no translations beside dist/cli.js",
+   "args": [
+    "--help"
+   ],
+   "env": {
+    "LC_ALL": "C"
+   }
+  },
+  {
+   "name": "usage: LC_ALL=C, no translations beside dist/cli.js",
+   "args": [
+    "nope"
+   ],
+   "env": {
+    "LC_ALL": "C"
+   }
+  },
+  {
+   "name": "help: LANGUAGE=fr, no translations beside dist/cli.js",
+   "args": [
+    "--help"
+   ],
+   "env": {
+    "LANGUAGE": "fr"
+   }
+  },
+  {
+   "name": "usage: LANGUAGE=fr, no translations beside dist/cli.js",
+   "args": [
+    "nope"
+   ],
+   "env": {
+    "LANGUAGE": "fr"
+   }
+  },
+  {
+   "name": "help: LC_ALL empty, LANG=de_DE, no translations beside dist/cli.js",
+   "args": [
+    "--help"
+   ],
+   "env": {
+    "LC_ALL": "",
+    "LANG": "de_DE"
+   }
+  },
+  {
+   "name": "usage: LC_ALL empty, LANG=de_DE, no translations beside dist/cli.js",
+   "args": [
+    "nope"
+   ],
+   "env": {
+    "LC_ALL": "",
+    "LANG": "de_DE"
+   }
+  },
+  {
+   "name": "help: LANG with a slash goes back",
+   "args": [
+    "--help"
+   ],
+   "env": {
+    "LANG": "/tmp/x"
+   },
+   "handback": "a locale that may name a translation file elsewhere"
+  },
+  {
+   "name": "usage: two unknown words",
+   "args": [
+    "nope",
+    "x"
+   ]
+  },
+  {
+   "name": "usage: an unknown word with commands after it",
+   "args": [
+    "nope",
+    "pair",
+    "x",
+    "logout"
+   ]
+  },
+  {
+   "name": "usage: help before an unknown word",
+   "args": [
+    "help",
+    "nope"
+   ]
+  },
+  {
+   "name": "usage: the same unknown word twice",
+   "args": [
+    "nope",
+    "nope"
+   ]
+  },
+  {
+   "name": "usage: a number",
+   "args": [
+    "5"
+   ]
+  },
+  {
+   "name": "usage: a number yargs could convert",
+   "args": [
+    "1e3"
+   ]
+  },
+  {
+   "name": "usage: hex",
+   "args": [
+    "0x10"
+   ]
+  },
+  {
+   "name": "usage: an empty word",
+   "args": [
+    ""
+   ]
+  },
+  {
+   "name": "usage: a blank word",
+   "args": [
+    " "
+   ]
+  },
+  {
+   "name": "usage: a word with a space",
+   "args": [
+    "a b"
+   ]
+  },
+  {
+   "name": "usage: white space around a word",
+   "args": [
+    " x "
+   ]
+  },
+  {
+   "name": "usage: non-ASCII",
+   "args": [
+    "é😀"
+   ]
+  },
+  {
+   "name": "usage: format codes",
+   "args": [
+    "%s %d %%"
+   ]
+  },
+  {
+   "name": "usage: a line break",
+   "args": [
+    "a\nb"
+   ]
+  },
+  {
+   "name": "usage: the command in capitals",
+   "args": [
+    "PAIR",
+    "x"
+   ]
+  },
+  {
+   "name": "usage: UPGRADE",
+   "args": [
+    "UPGRADE"
+   ]
+  },
+  {
+   "name": "usage: pair with three words",
+   "args": [
+    "pair",
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  {
+   "name": "usage: pair with a word twice",
+   "args": [
+    "pair",
+    "a",
+    "b",
+    "b"
+   ]
+  },
+  {
+   "name": "usage: pair with an empty word after the url",
+   "args": [
+    "pair",
+    "a",
+    ""
+   ]
+  },
+  {
+   "name": "usage: send with a command after the text",
+   "args": [
+    "send",
+    "hi",
+    "pair"
+   ]
+  },
+  {
+   "name": "usage: send -s without text",
+   "args": [
+    "send",
+    "-s",
+    "s1"
+   ]
+  },
+  {
+   "name": "usage: send -s with two texts",
+   "args": [
+    "send",
+    "-s",
+    "s1",
+    "a",
+    "b"
+   ]
+  },
+  {
+   "name": "usage: eval --session= without a script",
+   "args": [
+    "eval",
+    "--session=s1"
+   ]
+  },
+  {
+   "name": "usage: eval with two scripts",
+   "args": [
+    "eval",
+    "ls",
+    "pwd"
+   ]
+  },
+  {
+   "name": "usage: list --daemon and a word",
+   "args": [
+    "list",
+    "--daemon",
+    "http://127.0.0.1:1",
+    "x"
+   ]
+  },
+  {
+   "name": "usage: list --daemon= and two words",
+   "args": [
+    "list",
+    "--daemon=http://127.0.0.1:1",
+    "x",
+    "y"
+   ]
+  },
+  {
+   "name": "usage: logout with two words",
+   "args": [
+    "logout",
+    "a",
+    "b"
+   ]
+  },
+  {
+   "name": "usage: tail with two sessions",
+   "args": [
+    "tail",
+    "a",
+    "b"
+   ]
+  },
+  {
+   "name": "usage: attach with two sessions",
+   "args": [
+    "attach",
+    "a",
+    "b"
+   ]
+  },
+  {
+   "name": "usage: serve with a word",
+   "args": [
+    "serve",
+    "x"
+   ]
+  },
+  {
+   "name": "usage: upgrade with a word",
+   "args": [
+    "upgrade",
+    "x"
+   ]
+  },
+  {
+   "name": "usage: upgrade --check with a word",
+   "args": [
+    "upgrade",
+    "--check",
+    "x"
+   ]
+  },
+  {
+   "name": "usage: upgrade --to with a word",
+   "args": [
+    "upgrade",
+    "--to",
+    "1.2.3",
+    "x"
+   ]
+  },
+  {
+   "name": "usage: help not last",
+   "args": [
+    "pair",
+    "help",
+    "x"
+   ]
+  },
+  {
+   "name": "usage: on a terminal",
+   "args": [
+    "nope"
+   ],
+   "tty": true,
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "usage: stderr a terminal",
+   "args": [
+    "pair"
+   ],
+   "tty": "stderr",
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "usage: stdout a terminal goes back",
+   "args": [
+    "nope"
+   ],
+   "tty": "stdout",
+   "handback": "stdout a terminal and stderr not: bun decides the colour by TERM and more",
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "usage: NO_COLOR on a terminal",
+   "args": [
+    "logout",
+    "x"
+   ],
+   "tty": true,
+   "env": {
+    "NO_COLOR": "1"
+   },
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "usage: FORCE_COLOR",
+   "args": [
+    "logout",
+    "x"
+   ],
+   "env": {
+    "FORCE_COLOR": "1"
+   }
+  },
+  {
+   "name": "usage: an unknown option goes back",
+   "args": [
+    "send",
+    "hi",
+    "--frob"
+   ],
+   "handback": "yargs's less common spellings: other options, --, values that start with a dash"
+  },
+  {
+   "name": "usage: a negative number goes back",
+   "args": [
+    "logout",
+    "-5"
+   ],
+   "handback": "yargs's less common spellings: other options, --, values that start with a dash"
+  },
+  {
+   "name": "usage: -- goes back",
+   "args": [
+    "nope",
+    "--",
+    "x"
+   ],
+   "handback": "yargs's less common spellings: other options, --, values that start with a dash"
+  },
+  {
+   "name": "usage: upgrade with an unknown option goes back",
+   "args": [
+    "upgrade",
+    "--bogus"
+   ],
+   "handback": "yargs's less common spellings: other options, --, values that start with a dash"
+  },
+  {
+   "name": "usage: upgrade --check=true goes back",
+   "args": [
+    "upgrade",
+    "--check=true",
+    "x"
+   ],
+   "handback": "yargs's less common spellings: other options, --, values that start with a dash"
+  },
+  {
+   "name": "version: nothing above",
+   "args": [
+    "--version"
+   ]
+  },
+  {
+   "name": "version: on a terminal",
+   "args": [
+    "--version"
+   ],
+   "tty": true,
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "version: after a command",
+   "args": [
+    "send",
+    "--version"
+   ]
+  },
+  {
+   "name": "version: with usage errors",
+   "args": [
+    "pair",
+    "a",
+    "b",
+    "--version"
+   ]
+  },
+  {
+   "name": "version: with an unknown command",
+   "args": [
+    "nope",
+    "--version"
+   ]
+  },
+  {
+   "name": "version: a package.json above",
+   "args": [
+    "--version"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<ROOT>/package.json\")\" && printf '%s' '{\"name\":\"above\",\"version\":\"9.8.7\"}' > \"<ROOT>/package.json\""
+   ]
+  },
+  {
+   "name": "version: a package.json here",
+   "args": [
+    "--version"
+   ],
+   "files": {
+    "package.json": "{\"name\":\"here\",\"version\":\"2.0.0-rc.1+b\"}"
+   }
+  },
+  {
+   "name": "version: the nearest wins",
+   "args": [
+    "--version"
+   ],
+   "files": {
+    "package.json": "{\"version\":\"1.1.1\"}"
+   },
+   "setup": [
+    "mkdir -p \"$(dirname \"<ROOT>/package.json\")\" && printf '%s' '{\"version\":\"2.2.2\"}' > \"<ROOT>/package.json\""
+   ]
+  },
+  {
+   "name": "version: a package.json without a version",
+   "args": [
+    "--version"
+   ],
+   "files": {
+    "package.json": "{\"name\":\"x\"}"
+   },
+   "setup": [
+    "mkdir -p \"$(dirname \"<ROOT>/package.json\")\" && printf '%s' '{\"version\":\"2.2.2\"}' > \"<ROOT>/package.json\""
+   ]
+  },
+  {
+   "name": "version: an empty version",
+   "args": [
+    "--version"
+   ],
+   "files": {
+    "package.json": "{\"version\":\"\"}"
+   }
+  },
+  {
+   "name": "version: a version null",
+   "args": [
+    "--version"
+   ],
+   "files": {
+    "package.json": "{\"version\":null}"
+   }
+  },
+  {
+   "name": "version: any text",
+   "args": [
+    "--version"
+   ],
+   "files": {
+    "package.json": "{\"version\":\"not semver é %s\"}"
+   }
+  },
+  {
+   "name": "version: a version given twice",
+   "args": [
+    "--version"
+   ],
+   "files": {
+    "package.json": "{\"version\":\"1.0.0\",\"name\":\"x\",\"version\":\"3.0.0\"}"
+   },
+   "handback": "bun warns about a key given twice"
+  },
+  {
+   "name": "version: a version that is a number goes back",
+   "args": [
+    "--version"
+   ],
+   "files": {
+    "package.json": "{\"version\":7}"
+   },
+   "handback": "a version that is not a string: console.log formats it"
+  },
+  {
+   "name": "version: a version that is true goes back",
+   "args": [
+    "--version"
+   ],
+   "files": {
+    "package.json": "{\"version\":true}"
+   },
+   "handback": "a version that is not a string: console.log formats it"
+  },
+  {
+   "name": "version: a version 0",
+   "args": [
+    "--version"
+   ],
+   "files": {
+    "package.json": "{\"version\":0}"
+   }
+  },
+  {
+   "name": "version: a package.json that is an array",
+   "args": [
+    "--version"
+   ],
+   "files": {
+    "package.json": "[]"
+   }
+  },
+  {
+   "name": "version: a working directory with an extension",
+   "args": [
+    "--version"
+   ],
+   "env": {
+    "COMFY_PARITY_CWD": "<CWD>/dir.d"
+   },
+   "files": {
+    "dir.d/package.json": "{\"version\":\"4.4.4\"}",
+    "package.json": "{\"version\":\"5.5.5\"}"
+   }
+  },
+  {
+   "name": "version: a working directory that starts with a dot",
+   "args": [
+    "--version"
+   ],
+   "env": {
+    "COMFY_PARITY_CWD": "<CWD>/.dir"
+   },
+   "files": {
+    ".dir/package.json": "{\"version\":\"4.4.4\"}"
+   }
+  },
+  {
+   "name": "version: installed, the directory above node_modules has none",
+   "args": [
+    "--version"
+   ],
+   "env": {
+    "COMFY_PARITY_INSTALL": "<ROOT>/g/node_modules/comfy-ai",
+    "COMFY_AI_UPDATES": "off"
+   }
+  },
+  {
+   "name": "version: installed, the global package.json has no version (bun i -g)",
+   "args": [
+    "--version"
+   ],
+   "env": {
+    "COMFY_PARITY_INSTALL": "<ROOT>/g/node_modules/comfy-ai",
+    "COMFY_AI_UPDATES": "off"
+   },
+   "setup": [
+    "mkdir -p \"$(dirname \"<ROOT>/g/package.json\")\" && printf '%s' '{\"dependencies\":{\"comfy-ai\":\"latest\"}}' > \"<ROOT>/g/package.json\""
+   ]
+  },
+  {
+   "name": "version: installed, a version above node_modules",
+   "args": [
+    "--version"
+   ],
+   "env": {
+    "COMFY_PARITY_INSTALL": "<ROOT>/g/node_modules/comfy-ai",
+    "COMFY_AI_UPDATES": "off"
+   },
+   "setup": [
+    "mkdir -p \"$(dirname \"<ROOT>/package.json\")\" && printf '%s' '{\"version\":\"6.0.0\"}' > \"<ROOT>/package.json\""
+   ]
+  },
+  {
+   "name": "version: installed, a directory with an extension above node_modules",
+   "args": [
+    "--version"
+   ],
+   "env": {
+    "COMFY_PARITY_INSTALL": "<ROOT>/g.d/node_modules/comfy-ai",
+    "COMFY_AI_UPDATES": "off"
+   },
+   "setup": [
+    "mkdir -p \"$(dirname \"<ROOT>/g.d/package.json\")\" && printf '%s' '{\"version\":\"7.0.0\"}' > \"<ROOT>/g.d/package.json\"",
+    "mkdir -p \"$(dirname \"<ROOT>/package.json\")\" && printf '%s' '{\"version\":\"6.0.0\"}' > \"<ROOT>/package.json\""
+   ]
+  },
+  {
+   "name": "version: installed, node_modules inside a name",
+   "args": [
+    "--version"
+   ],
+   "env": {
+    "COMFY_PARITY_INSTALL": "<ROOT>/my_node_modules_x/comfy-ai",
+    "COMFY_AI_UPDATES": "off"
+   },
+   "setup": [
+    "mkdir -p \"$(dirname \"<ROOT>/package.json\")\" && printf '%s' '{\"version\":\"6.0.0\"}' > \"<ROOT>/package.json\""
+   ]
+  },
+  {
+   "name": "version: installed, the last node_modules counts",
+   "args": [
+    "--version"
+   ],
+   "env": {
+    "COMFY_PARITY_INSTALL": "<ROOT>/a/node_modules/b/node_modules/comfy-ai",
+    "COMFY_AI_UPDATES": "off"
+   },
+   "setup": [
+    "mkdir -p \"$(dirname \"<ROOT>/a/node_modules/b/package.json\")\" && printf '%s' '{\"version\":\"8.0.0\"}' > \"<ROOT>/a/node_modules/b/package.json\"",
+    "mkdir -p \"$(dirname \"<ROOT>/a/package.json\")\" && printf '%s' '{\"version\":\"9.0.0\"}' > \"<ROOT>/a/package.json\""
+   ]
+  },
+  {
+   "name": "version: installed, package.json a directory",
+   "args": [
+    "--version"
+   ],
+   "env": {
+    "COMFY_PARITY_INSTALL": "<ROOT>/g/node_modules/comfy-ai",
+    "COMFY_AI_UPDATES": "off"
+   },
+   "setup": [
+    "mkdir -p \"<ROOT>/g/package.json\"",
+    "mkdir -p \"$(dirname \"<ROOT>/package.json\")\" && printf '%s' '{\"version\":\"6.0.0\"}' > \"<ROOT>/package.json\""
+   ]
+  },
+  {
+   "name": "version: installed, a package.json that is not JSON",
+   "args": [
+    "--version"
+   ],
+   "env": {
+    "COMFY_PARITY_INSTALL": "<ROOT>/g/node_modules/comfy-ai",
+    "COMFY_AI_UPDATES": "off"
+   },
+   "setup": [
+    "mkdir -p \"$(dirname \"<ROOT>/g/package.json\")\" && printf '%s' '{not json' > \"<ROOT>/g/package.json\""
+   ]
+  },
+  {
+   "name": "version: installed, a package.json with a byte order mark",
+   "args": [
+    "--version"
+   ],
+   "env": {
+    "COMFY_PARITY_INSTALL": "<ROOT>/g/node_modules/comfy-ai",
+    "COMFY_AI_UPDATES": "off"
+   },
+   "setup": [
+    "mkdir -p \"$(dirname \"<ROOT>/g/package.json\")\" && printf '%s' '﻿{\"version\":\"1.0.0\"}' > \"<ROOT>/g/package.json\""
+   ]
+  },
+  {
+   "name": "help: installed",
+   "args": [
+    "pair",
+    "--help"
+   ],
+   "env": {
+    "COMFY_PARITY_INSTALL": "<ROOT>/g/node_modules/comfy-ai",
+    "COMFY_AI_UPDATES": "off"
+   }
+  },
+  {
+   "name": "usage: installed",
+   "args": [
+    "nope"
+   ],
+   "env": {
+    "COMFY_PARITY_INSTALL": "<ROOT>/g/node_modules/comfy-ai",
+    "COMFY_AI_UPDATES": "off"
+   }
+  },
+  {
+   "name": "help: installed, translations beside it go back",
+   "args": [
+    "--help"
+   ],
+   "env": {
+    "LANG": "de_DE.UTF-8",
+    "COMFY_PARITY_INSTALL": "<ROOT>/g/node_modules/comfy-ai",
+    "COMFY_AI_UPDATES": "off"
+   },
+   "setup": [
+    "mkdir -p \"$(dirname \"<ROOT>/g/node_modules/locales/de.json\")\" && printf '%s' '{\"Show help\":\"Hilfe anzeigen\",\"Unknown argument: %s\":{\"one\":\"Unbekanntes Argument: %s\",\"other\":\"Unbekannte Argumente: %s\"}}' > \"<ROOT>/g/node_modules/locales/de.json\""
+   ],
+   "handback": "translations beside dist/cli.js: yargs speaks the locale's language"
+  },
+  {
+   "name": "usage: installed, translations beside it go back",
+   "args": [
+    "nope"
+   ],
+   "env": {
+    "LANG": "de_DE.UTF-8",
+    "COMFY_PARITY_INSTALL": "<ROOT>/g/node_modules/comfy-ai",
+    "COMFY_AI_UPDATES": "off"
+   },
+   "setup": [
+    "mkdir -p \"$(dirname \"<ROOT>/g/node_modules/locales/de.json\")\" && printf '%s' '{\"Show help\":\"Hilfe anzeigen\",\"Unknown argument: %s\":{\"one\":\"Unbekanntes Argument: %s\",\"other\":\"Unbekannte Argumente: %s\"}}' > \"<ROOT>/g/node_modules/locales/de.json\""
+   ],
+   "handback": "translations beside dist/cli.js: yargs speaks the locale's language"
+  },
+  {
+   "name": "version: installed, translations beside it",
+   "args": [
+    "--version"
+   ],
+   "env": {
+    "LANG": "de_DE.UTF-8",
+    "COMFY_PARITY_INSTALL": "<ROOT>/g/node_modules/comfy-ai",
+    "COMFY_AI_UPDATES": "off"
+   },
+   "setup": [
+    "mkdir -p \"$(dirname \"<ROOT>/g/node_modules/locales/de.json\")\" && printf '%s' '{\"Show help\":\"Hilfe anzeigen\",\"Unknown argument: %s\":{\"one\":\"Unbekanntes Argument: %s\",\"other\":\"Unbekannte Argumente: %s\"}}' > \"<ROOT>/g/node_modules/locales/de.json\""
+   ]
   },
   {
    "name": "serve --port 0 is handed back (the daemon is not ported)",
@@ -253,21 +1498,6 @@
      "127.0.0.1:<PORT>"
     ]
    ]
-  },
-  {
-   "name": "tail is handed back",
-   "args": [
-    "tail"
-   ],
-   "handback": "tail is not ported"
-  },
-  {
-   "name": "attach is handed back",
-   "args": [
-    "attach"
-   ],
-   "handback": "attach is not ported",
-   "stdin": ""
   },
   {
    "name": "startup: .env in the directory",
@@ -3752,6 +4982,1150 @@
    "env": {
     "COMFY_PARITY_DIR": "<ROOT>/scene",
     "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"id\":\"tab-1\",\"title\":\"Tab\",\"pair\":\"PAIR\"}],\"claim\":\"PAIR\",\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"tab-1\\\",\\n  \\\"token\\\": \\\"@TOKEN@\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"Tab\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: events of every kind",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"user\\\",\\\"text\\\":\\\"hi there\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"line one\\\\nline two\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"partial \\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"ls -la\\\",\\\"stdout\\\":\\\"a\\\\nb\\\",\\\"stderr\\\":\\\"warn\\\",\\\"exitCode\\\":2}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"true\\\",\\\"stdout\\\":\\\"\\\",\\\"stderr\\\":\\\"\\\",\\\"exitCode\\\":0}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"x\\\",\\\"stderr\\\":\\\"only err\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\",\\\"isStreaming\\\":true}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\",\\\"isStreaming\\\":false}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"nope\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":\\\"unknown session: s1\\\"}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: on a terminal",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"user\\\",\\\"text\\\":\\\"hi there\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"line one\\\\nline two\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"partial \\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"ls -la\\\",\\\"stdout\\\":\\\"a\\\\nb\\\",\\\"stderr\\\":\\\"warn\\\",\\\"exitCode\\\":2}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"true\\\",\\\"stdout\\\":\\\"\\\",\\\"stderr\\\":\\\"\\\",\\\"exitCode\\\":0}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"x\\\",\\\"stderr\\\":\\\"only err\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\",\\\"isStreaming\\\":true}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\",\\\"isStreaming\\\":false}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"nope\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":\\\"unknown session: s1\\\"}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "tty": true,
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "tail: stderr a terminal",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"nope\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":\\\"unknown session: s1\\\"}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "tty": "stderr",
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "tail: names the session",
+   "args": [
+    "tail",
+    "other"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"x\\\"}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: the token in the query, encoded",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"a b/é+&=?\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\"\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: no token",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\"\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: COMFY_AI_DAEMON when the state names none",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_AI_DAEMON": "http://127.0.0.1:@PORT@",
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"t\\\"\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: the state's daemon over COMFY_AI_DAEMON",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_AI_DAEMON": "http://127.0.0.1:1",
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: through localhost",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"t\\\",\\n  \\\"daemonUrl\\\": \\\"http://localhost:@PORT@\\\"\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: no paired session",
+   "args": [
+    "tail"
+   ]
+  },
+  {
+   "name": "tail: no paired session, on a terminal",
+   "args": [
+    "tail"
+   ],
+   "tty": true,
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "tail: a sessionId that is empty",
+   "args": [
+    "tail"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/.config/comfy-ai/state.json\")\" && printf '%s' '{\"sessionId\":\"\"}' > \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "tail: nothing listens",
+   "args": [
+    "tail"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/.config/comfy-ai/state.json\")\" && printf '%s' '{\"sessionId\":\"s1\",\"daemonUrl\":\"http://127.0.0.1:1\"}' > \"<HOME>/.config/comfy-ai/state.json\""
+   ]
+  },
+  {
+   "name": "tail: nothing listens, a session named",
+   "args": [
+    "tail",
+    "s9"
+   ]
+  },
+  {
+   "name": "tail: the upgrade refused",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"refuse\":{\"status\":401,\"body\":\"invalid token\"}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: the daemon closes: it listens on",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"before\\\"}}\",\"!close 1000 bye\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: the daemon drops the connection: it listens on",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"before\\\"}}\",\"!wait 100\",\"!terminate\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: frames it ignores",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"not json\",\"null\",\"[]\",\"5\",\"\\\"event\\\"\",\"{\\\"v\\\":2,\\\"type\\\":\\\"event\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\",\"{\\\"type\\\":\\\"event\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\",\"{\\\"v\\\":\\\"1\\\",\\\"type\\\":\\\"event\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"sessions\\\",\\\"sessions\\\":[]}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"x\\\",\\\"stdout\\\":\\\"no\\\"}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"Event\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"the one\\\"}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: an event as a binary frame",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"!binary {\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"bin é\\\"}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: the daemon's error messages",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":\\\"plain\\\"}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":5}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":[1,[2,null]]}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":{\\\"a\\\":1}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":null}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\"}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":\\\"a\\\\nb %s %d\\\"}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: events of every kind",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"user\\\",\\\"text\\\":\\\"hi there\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"line one\\\\nline two\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"partial \\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"ls -la\\\",\\\"stdout\\\":\\\"a\\\\nb\\\",\\\"stderr\\\":\\\"warn\\\",\\\"exitCode\\\":2}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"true\\\",\\\"stdout\\\":\\\"\\\",\\\"stderr\\\":\\\"\\\",\\\"exitCode\\\":0}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"x\\\",\\\"stderr\\\":\\\"only err\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\",\\\"isStreaming\\\":true}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\",\\\"isStreaming\\\":false}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"nope\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":\\\"unknown session: s1\\\"}\"]},\"limit\":3000,\"stdin\":[{\"line\":\"\",\"wait\":1500}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: on a terminal",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"user\\\",\\\"text\\\":\\\"hi there\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"line one\\\\nline two\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"partial \\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"ls -la\\\",\\\"stdout\\\":\\\"a\\\\nb\\\",\\\"stderr\\\":\\\"warn\\\",\\\"exitCode\\\":2}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"true\\\",\\\"stdout\\\":\\\"\\\",\\\"stderr\\\":\\\"\\\",\\\"exitCode\\\":0}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"x\\\",\\\"stderr\\\":\\\"only err\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\",\\\"isStreaming\\\":true}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\",\\\"isStreaming\\\":false}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"nope\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":\\\"unknown session: s1\\\"}\"]},\"limit\":3000,\"stdin\":[{\"line\":\"\",\"wait\":1500}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "tty": "stdout,stderr",
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "attach: stderr a terminal",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"nope\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":\\\"unknown session: s1\\\"}\"]},\"limit\":3000,\"stdin\":[{\"line\":\"\",\"wait\":1500}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "tty": "stderr",
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "attach: names the session",
+   "args": [
+    "attach",
+    "other"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"x\\\"}}\"]},\"limit\":3000,\"stdin\":[{\"line\":\"\",\"wait\":1500}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: the token in the query, encoded",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"a b/é+&=?\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\"\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\"]},\"limit\":3000,\"stdin\":[{\"line\":\"\",\"wait\":1500}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: no token",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\"\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\"]},\"limit\":3000,\"stdin\":[{\"line\":\"\",\"wait\":1500}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: COMFY_AI_DAEMON when the state names none",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_AI_DAEMON": "http://127.0.0.1:@PORT@",
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"t\\\"\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\"]},\"limit\":3000,\"stdin\":[{\"line\":\"\",\"wait\":1500}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: the state's daemon over COMFY_AI_DAEMON",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_AI_DAEMON": "http://127.0.0.1:1",
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\"]},\"limit\":3000,\"stdin\":[{\"line\":\"\",\"wait\":1500}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: through localhost",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"t\\\",\\n  \\\"daemonUrl\\\": \\\"http://localhost:@PORT@\\\"\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\"]},\"limit\":3000,\"stdin\":[{\"line\":\"\",\"wait\":1500}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: no paired session",
+   "args": [
+    "attach"
+   ],
+   "stdin": ""
+  },
+  {
+   "name": "attach: no paired session, on a terminal",
+   "args": [
+    "attach"
+   ],
+   "tty": true,
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "attach: a sessionId that is empty",
+   "args": [
+    "attach"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/.config/comfy-ai/state.json\")\" && printf '%s' '{\"sessionId\":\"\"}' > \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "stdin": ""
+  },
+  {
+   "name": "attach: nothing listens",
+   "args": [
+    "attach"
+   ],
+   "setup": [
+    "mkdir -p \"$(dirname \"<HOME>/.config/comfy-ai/state.json\")\" && printf '%s' '{\"sessionId\":\"s1\",\"daemonUrl\":\"http://127.0.0.1:1\"}' > \"<HOME>/.config/comfy-ai/state.json\""
+   ],
+   "stdin": ""
+  },
+  {
+   "name": "attach: nothing listens, a session named",
+   "args": [
+    "attach",
+    "s9"
+   ],
+   "stdin": ""
+  },
+  {
+   "name": "attach: the upgrade refused",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"refuse\":{\"status\":401,\"body\":\"invalid token\"}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "stdin": ""
+  },
+  {
+   "name": "attach: the daemon closes: it listens on",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"before\\\"}}\",\"!close 1000 bye\"]},\"limit\":3000,\"stdin\":[{\"line\":\"\",\"wait\":1500}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: the daemon drops the connection: it listens on",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"before\\\"}}\",\"!wait 100\",\"!terminate\"]},\"limit\":3000,\"stdin\":[{\"line\":\"\",\"wait\":1500}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: frames it ignores",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"not json\",\"null\",\"[]\",\"5\",\"\\\"event\\\"\",\"{\\\"v\\\":2,\\\"type\\\":\\\"event\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\",\"{\\\"type\\\":\\\"event\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\",\"{\\\"v\\\":\\\"1\\\",\\\"type\\\":\\\"event\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"sessions\\\",\\\"sessions\\\":[]}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"evalResult\\\",\\\"opId\\\":\\\"x\\\",\\\"stdout\\\":\\\"no\\\"}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"Event\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"the one\\\"}}\"]},\"limit\":3000,\"stdin\":[{\"line\":\"\",\"wait\":1500}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: an event as a binary frame",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"!binary {\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"bin é\\\"}}\"]},\"limit\":3000,\"stdin\":[{\"line\":\"\",\"wait\":1500}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: the daemon's error messages",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":\\\"plain\\\"}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":5}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":[1,[2,null]]}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":{\\\"a\\\":1}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":null}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\"}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":\\\"a\\\\nb %s %d\\\"}\"]},\"limit\":3000,\"stdin\":[{\"line\":\"\",\"wait\":1500}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: texts of every JSON type",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":5,\\\"text\\\":null}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":[1,[2,[3]],null],\\\"text\\\":{\\\"a\\\":1}}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":true,\\\"text\\\":-0.5}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":1e+21}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":[]}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":{\\\"valueOf\\\":1}}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: numbers as JavaScript writes them",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":0.30000000000000004}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":1459077941253781.25}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":1e-7}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":-0}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":1e300,\\\"exitCode\\\":123456789012345678901234}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: tool events of every shape",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"s\\\",\\\"stdout\\\":0,\\\"stderr\\\":false,\\\"exitCode\\\":null}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"s\\\",\\\"stdout\\\":[],\\\"stderr\\\":[[]],\\\"exitCode\\\":1}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"s\\\",\\\"stdout\\\":{\\\"x\\\":1},\\\"stderr\\\":7}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":[\\\"a\\\",\\\"b\\\"],\\\"stdout\\\":\\\"o\\\\n\\\",\\\"stderr\\\":\\\"e\\\\n\\\",\\\"exitCode\\\":\\\"3\\\"}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: state and clear of every shape",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\",\\\"isStreaming\\\":0}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\",\\\"isStreaming\\\":\\\"\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\",\\\"isStreaming\\\":\\\"no\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\",\\\"isStreaming\\\":[]}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\",\\\"isStreaming\\\":null}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\",\\\"text\\\":\\\"x\\\"}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: kinds it does not know",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"Message\\\",\\\"text\\\":\\\"x\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":[\\\"clear\\\"]}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":null}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":5}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":\\\"text\\\"}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":true}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":[1]}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"de\\\\u006cta\\\",\\\"text\\\":\\\"escaped kind\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\\ud800\\\"}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: text that JSON escapes, and non-ASCII",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"quotes \\\\\\\" and \\\\\\\\ backslash\\\\ttab\\\\u0001\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"é 😀 漢字     ﻿\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"%s\\\",\\\"text\\\":\\\"%d %% %o %j %c\\\"}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: lone surrogates",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"x\\\\ud800y\\\\udc00\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"\\\\udfff\\\",\\\"text\\\":\\\"\\\\ud83d\\\"}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: a key given twice",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"first\\\",\\\"text\\\":\\\"second\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"nope\\\",\\\"kind\\\":\\\"clear\\\"}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: keys every object has",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"constructor\\\",\\\"text\\\":\\\"toString\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":{\\\"constructor\\\":1}}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: arrays nested 1000 levels deep",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[5]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: a payload nested 100000 levels deep elsewhere",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\",\\\"deep\\\":@NEST:100000@}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: 2 MB of text",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"@REPEAT:200000:0123456789@\\\"}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
+   ],
+   "capture": "files",
+   "tty": false
+  },
+  {
+   "name": "tail: events of every kind, both streams a terminal",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"user\\\",\\\"text\\\":\\\"hi there\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"line one\\\\nline two\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"partial \\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"ls -la\\\",\\\"stdout\\\":\\\"a\\\\nb\\\",\\\"stderr\\\":\\\"warn\\\",\\\"exitCode\\\":2}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"true\\\",\\\"stdout\\\":\\\"\\\",\\\"stderr\\\":\\\"\\\",\\\"exitCode\\\":0}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"tool\\\",\\\"script\\\":\\\"x\\\",\\\"stderr\\\":\\\"only err\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\",\\\"isStreaming\\\":true}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\",\\\"isStreaming\\\":false}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"state\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"nope\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":\\\"unknown session: s1\\\"}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "tty": "stdout,stderr",
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "tail: NO_COLOR on a terminal",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "NO_COLOR": "1",
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"nope\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":\\\"unknown session: s1\\\"}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "tty": true,
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "tail: FORCE_COLOR",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "FORCE_COLOR": "1",
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"nope\\\"}}\",\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":\\\"unknown session: s1\\\"}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: a session id with a line break, on a terminal",
+   "args": [
+    "tail",
+    "a\nb"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "tty": true,
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "tail: a session id that JSON escapes",
+   "args": [
+    "tail",
+    "q\"\\é"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\"]},\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: stdout a terminal goes back",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\"]},\"limit\":3000}"
+   },
+   "tty": "stdout",
+   "handback": "stdout a terminal and stderr not: bun decides the colour by TERM and more",
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "tail: the daemon URL in upper case goes back",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"t\\\",\\n  \\\"daemonUrl\\\": \\\"http://LOCALHOST:@PORT@\\\"\\n}\\n\",\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "handback": "URL parsing beyond the plain spelling"
+  },
+  {
+   "name": "tail: a token that is a number goes back",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": 5,\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\"\\n}\\n\",\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "handback": "a state file this port does not read"
+  },
+  {
+   "name": "tail: wss goes back",
+   "args": [
+    "tail",
+    "s1"
+   ],
+   "env": {
+    "COMFY_AI_DAEMON": "wss://127.0.0.1:1"
+   },
+   "handback": "https: TLS is not ported"
+  },
+  {
+   "name": "tail: a proxy variable goes back",
+   "args": [
+    "tail",
+    "s1"
+   ],
+   "env": {
+    "HTTPS_PROXY": "http://127.0.0.1:1"
+   },
+   "handback": "bun's fetch and WebSocket may use a proxy"
+  },
+  {
+   "name": "tail: interrupted",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"id\":\"tab-1\",\"title\":\"Tab\",\"pair\":\"PAIR\",\"onSubscribe\":[{\"kind\":\"delta\",\"text\":\"from the tab\"},{\"kind\":\"state\",\"isStreaming\":false}]}],\"claim\":\"PAIR\",\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"tab-1\\\",\\n  \\\"token\\\": \\\"@TOKEN@\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\"\\n}\\n\",\"interrupt\":\"event\"}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "skip": {
+    "win32": "a signal: Windows has none to send"
+   }
+  },
+  {
+   "name": "tail: through the TypeScript daemon",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"id\":\"tab-1\",\"title\":\"Tab\",\"pair\":\"PAIR\",\"onSubscribe\":[{\"kind\":\"message\",\"role\":\"user\",\"text\":\"typed in the tab\"},{\"kind\":\"tool\",\"script\":\"ls\",\"stdout\":\"x\\n\",\"exitCode\":0},{\"kind\":\"clear\"}]}],\"claim\":\"PAIR\",\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"tab-1\\\",\\n  \\\"token\\\": \\\"@TOKEN@\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"Tab\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"limit\":4000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: a session the TypeScript daemon does not know",
+   "args": [
+    "tail",
+    "nope"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"id\":\"tab-1\",\"title\":\"Tab\",\"pair\":\"PAIR\"}],\"claim\":\"PAIR\",\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"tab-1\\\",\\n  \\\"token\\\": \\\"@TOKEN@\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"Tab\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"limit\":3000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: another tab, with the paired token",
+   "args": [
+    "tail",
+    "tab-2"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"id\":\"tab-1\",\"title\":\"Tab\",\"pair\":\"PAIR\"},{\"id\":\"tab-2\",\"title\":\"Two\",\"onSubscribe\":[{\"kind\":\"delta\",\"text\":\"two\"}]}],\"claim\":\"PAIR\",\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"tab-1\\\",\\n  \\\"token\\\": \\\"@TOKEN@\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"Tab\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"limit\":4000}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "tail: a token whose tab has closed",
+   "args": [
+    "tail"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"id\":\"tab-1\",\"title\":\"Tab\",\"pair\":\"PAIR\"}],\"claim\":\"PAIR\",\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"tab-1\\\",\\n  \\\"token\\\": \\\"@TOKEN@\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"Tab\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"closeTabs\":true}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: lines sent, events printed",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"hello from the tab\\\"}}\"],\"send\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"got it\\\"}}\"]},\"stdin\":[{\"line\":\"hello\\n\",\"wait\":300},{\"line\":\"second line\\n\",\"wait\":200}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: lines trimmed, blank ones not sent",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"hello from the tab\\\"}}\"],\"send\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"got it\\\"}}\"]},\"stdin\":[{\"line\":\"  \\n\\n 　 \\n\\t\\r\\n\",\"wait\":300},{\"line\":\" spaced \\t\\r\\n\"},{\"line\":\"﻿bom﻿\\n\"},{\"line\":\" nbsp \\n\"}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: a CR inside a line stays",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"hello from the tab\\\"}}\"],\"send\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"got it\\\"}}\"]},\"stdin\":[{\"line\":\"a\\rb\\n\",\"wait\":300},{\"line\":\"c\\r\\r\\n\"}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: text that JSON escapes",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"hello from the tab\\\"}}\"],\"send\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"got it\\\"}}\"]},\"stdin\":[{\"line\":\"he said \\\"hi\\\" \\\\ \\u0001 é 😀   x\\n\",\"wait\":300}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: the last line without a line end",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"hello from the tab\\\"}}\"],\"send\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"got it\\\"}}\"]},\"stdin\":[{\"line\":\"one\\n\",\"wait\":300},{\"line\":\"last\"}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: a line in pieces",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"hello from the tab\\\"}}\"],\"send\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"got it\\\"}}\"]},\"stdin\":[{\"line\":\"pie\",\"wait\":300},{\"line\":\"ces\\nand \",\"wait\":200},{\"line\":\"more\\n\"}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: many lines at once",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"hello from the tab\\\"}}\"],\"send\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"got it\\\"}}\"]},\"stdin\":[{\"line\":\"line 0\\nline 1\\nline 2\\nline 3\\nline 4\\nline 5\\nline 6\\nline 7\\nline 8\\nline 9\\nline 10\\nline 11\\nline 12\\nline 13\\nline 14\\nline 15\\nline 16\\nline 17\\nline 18\\nline 19\\nline 20\\nline 21\\nline 22\\nline 23\\nline 24\\nline 25\\nline 26\\nline 27\\nline 28\\nline 29\\nline 30\\nline 31\\nline 32\\nline 33\\nline 34\\nline 35\\nline 36\\nline 37\\nline 38\\nline 39\\nline 40\\nline 41\\nline 42\\nline 43\\nline 44\\nline 45\\nline 46\\nline 47\\nline 48\\nline 49\\n\",\"wait\":300}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: bytes that are not UTF-8",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"hello from the tab\\\"}}\"],\"send\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"got it\\\"}}\"]},\"stdin\":[{\"hex\":\"61ff620a\",\"wait\":300},{\"hex\":\"c3280a\"},{\"hex\":\"e282\"},{\"hex\":\"0a\"},{\"hex\":\"f0908080f09080\"},{\"hex\":\"0a\"},{\"hex\":\"eda080eda0bd0a\"}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: a long line",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"hello from the tab\\\"}}\"],\"send\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"got it\\\"}}\"]},\"stdin\":[{\"line\":\"@REPEAT:20000:0123456789@\\n\",\"wait\":300}]}"
+   },
+   "after": [
+    "cut -c1-300 \"<ROOT>/scene/log\"; wc -c < \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: no input",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"hello from the tab\\\"}}\"],\"send\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"got it\\\"}}\"]},\"stdin\":[]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: an empty input",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"hello from the tab\\\"}}\"],\"send\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"got it\\\"}}\"]},\"stdin\":[{\"line\":\"\"}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: the daemon closes, input goes on",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"clear\\\"}}\",\"!close 1000 bye\"]},\"stdin\":[{\"line\":\"unheard\\n\",\"wait\":600}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: the daemon's error for each send",
+   "args": [
+    "attach",
+    "nope"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"send\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"error\\\",\\\"message\\\":\\\"unknown session: nope\\\"}\"]},\"stdin\":[{\"line\":\"a\\n\",\"wait\":300},{\"line\":\"b\\n\",\"wait\":200}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: on a terminal, typed",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"ready\\\"}}\"],\"send\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"got it\\\"}}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "tty": true,
+   "stdin": [
+    [
+     "ready",
+     "hello\n"
+    ],
+    [
+     "got it",
+     "  second  \n"
+    ],
+    [
+     "got it",
+     "\u0004"
+    ]
+   ],
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "attach: on a terminal, a line ended by Ctrl+D",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"s1\\\",\\n  \\\"token\\\": \\\"tok-1\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"One\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"on\":{\"subscribe\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"delta\\\",\\\"text\\\":\\\"ready\\\"}}\"],\"send\":[\"{\\\"v\\\":1,\\\"type\\\":\\\"event\\\",\\\"sessionId\\\":\\\"s1\\\",\\\"payload\\\":{\\\"kind\\\":\\\"message\\\",\\\"role\\\":\\\"assistant\\\",\\\"text\\\":\\\"got it\\\"}}\"]}}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "tty": true,
+   "stdin": [
+    [
+     "ready",
+     "no newline\u0004"
+    ],
+    [
+     "no newline",
+     "\u0004"
+    ]
+   ],
+   "skip": {
+    "win32": "a terminal: the parity runner has none on Windows"
+   }
+  },
+  {
+   "name": "attach: interrupted",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"id\":\"tab-1\",\"title\":\"Tab\",\"pair\":\"PAIR\",\"onSubscribe\":[{\"kind\":\"delta\",\"text\":\"from the tab\"}]}],\"claim\":\"PAIR\",\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"tab-1\\\",\\n  \\\"token\\\": \\\"@TOKEN@\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\"\\n}\\n\",\"interrupt\":\"event\",\"stdin\":[{\"line\":\"\",\"wait\":5000}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ],
+   "skip": {
+    "win32": "a signal: Windows has none to send"
+   }
+  },
+  {
+   "name": "attach: through the TypeScript daemon",
+   "args": [
+    "attach"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"id\":\"tab-1\",\"title\":\"Tab\",\"pair\":\"PAIR\",\"onSubscribe\":[{\"kind\":\"delta\",\"text\":\"subscribed\"}],\"onSend\":[{\"kind\":\"message\",\"role\":\"assistant\",\"text\":\"answered\"}]}],\"claim\":\"PAIR\",\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"tab-1\\\",\\n  \\\"token\\\": \\\"@TOKEN@\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"Tab\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"stdin\":[{\"line\":\"first\\n\",\"wait\":500},{\"line\":\"second\\n\",\"after\":\"send\",\"wait\":300},{\"line\":\"  \\n\",\"after\":\"send\",\"count\":2,\"wait\":300}]}"
+   },
+   "after": [
+    "cat \"<ROOT>/scene/log\""
+   ]
+  },
+  {
+   "name": "attach: a session the TypeScript daemon does not know",
+   "args": [
+    "attach",
+    "nope"
+   ],
+   "env": {
+    "COMFY_PARITY_DIR": "<ROOT>/scene",
+    "COMFY_PARITY_SCENE": "{\"real\":true,\"tabs\":[{\"id\":\"tab-1\",\"title\":\"Tab\",\"pair\":\"PAIR\"}],\"claim\":\"PAIR\",\"statePath\":\"<HOME>/.config/comfy-ai/state.json\",\"stateText\":\"{\\n  \\\"sessionId\\\": \\\"tab-1\\\",\\n  \\\"token\\\": \\\"@TOKEN@\\\",\\n  \\\"daemonUrl\\\": \\\"@DAEMON@\\\",\\n  \\\"title\\\": \\\"Tab\\\",\\n  \\\"pairedAt\\\": 1700000000000\\n}\\n\",\"stdin\":[{\"line\":\"x\\n\",\"wait\":500}]}"
    },
    "after": [
     "cat \"<ROOT>/scene/log\""

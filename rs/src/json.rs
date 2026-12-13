@@ -473,7 +473,10 @@ fn increment(digits: &str) -> Option<String> {
     None
 }
 
-/// `String(value)`, or `None` for arrays nested deeper than `MAX_NEST`.
+/// `String(value)`, or `None` where it throws or goes too deep: arrays
+/// nested deeper than `MAX_NEST`, and an object with a key `toString` of its
+/// own, which JSON makes a value that cannot be called (String() then tries
+/// valueOf, which gives the object back, and throws a TypeError).
 pub fn js_string(value: &Value) -> Option<String> {
     js_string_at(value, 0)
 }
@@ -484,6 +487,7 @@ fn js_string_at(value: &Value, depth: usize) -> Option<String> {
         Value::Bool(b) => b.to_string(),
         Value::Num(n) => number_text(*n),
         Value::Str(s) => s.text.clone(),
+        Value::Obj(entries) if entries.iter().any(|(k, _)| k.lone.is_none() && k.text == "toString") => return None,
         Value::Obj(_) => "[object Object]".into(),
         // Array.prototype.join: null and undefined items are empty.
         Value::Arr(items) => {
