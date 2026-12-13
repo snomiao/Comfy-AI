@@ -27,23 +27,31 @@ if [ -n "${COMFY_PARITY_UMASK-}" ]; then
   unset COMFY_PARITY_UMASK
 fi
 if [ -n "${COMFY_PARITY_INSTALL-}" ]; then
-  case "$1 ${2-}" in
-    "bun "*dist/cli.js) source=$(dirname "$(dirname "$2")") ;;
-    *) source=${COMFY_AI_PACKAGE_ROOT:?COMFY_PARITY_INSTALL needs COMFY_AI_PACKAGE_ROOT for the binary} ;;
+  # The TypeScript is `bun <checkout>/dist/cli.js`: the parity runner gives
+  # the entry as a full path, with backslashes on Windows.
+  js=no
+  case "$1" in
+    bun | bun.exe | */bun | */bun.exe | *'\bun.exe')
+      case "${2-}" in
+        dist/cli.js | 'dist\cli.js') js=yes source=. ;;
+        */dist/cli.js | *'\dist\cli.js') js=yes source=${2%?dist?cli.js} ;;
+      esac
+      ;;
   esac
+  if [ "$js" = no ]; then
+    source=${COMFY_AI_PACKAGE_ROOT:?COMFY_PARITY_INSTALL needs COMFY_AI_PACKAGE_ROOT for the binary}
+  fi
   mkdir -p "$COMFY_PARITY_INSTALL/dist"
   cp "$source/dist/cli.js" "$COMFY_PARITY_INSTALL/dist/cli.js"
   cp "$source/package.json" "$COMFY_PARITY_INSTALL/package.json"
-  case "$1 ${2-}" in
-    "bun "*dist/cli.js)
-      shift 2
-      set -- bun "$COMFY_PARITY_INSTALL/dist/cli.js" "$@"
-      ;;
-    *)
-      COMFY_AI_PACKAGE_ROOT=$COMFY_PARITY_INSTALL
-      export COMFY_AI_PACKAGE_ROOT
-      ;;
-  esac
+  if [ "$js" = yes ]; then
+    runtime=$1
+    shift 2
+    set -- "$runtime" "$COMFY_PARITY_INSTALL/dist/cli.js" "$@"
+  else
+    COMFY_AI_PACKAGE_ROOT=$COMFY_PARITY_INSTALL
+    export COMFY_AI_PACKAGE_ROOT
+  fi
   unset COMFY_PARITY_INSTALL
 fi
 if [ -n "${COMFY_PARITY_CWD-}" ]; then
