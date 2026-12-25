@@ -1,3 +1,9 @@
+## [1.5.1](https://github.com/snomiao/Comfy-AI/compare/v1.5.0...v1.5.1) (2026-12-25)
+
+### Bug Fixes
+
+* updates go by your own settings, not those of the directory comfy-ai runs in ([#10](https://github.com/snomiao/Comfy-AI/issues/10)) ([1bdbf0d](https://github.com/snomiao/Comfy-AI/commit/1bdbf0d000da77b6329823ee2c03d29da7ec1d76))
+
 ## [1.5.0](https://github.com/snomiao/Comfy-AI/compare/v1.4.0...v1.5.0) (2026-12-13)
 
 ### Features
