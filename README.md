@@ -138,10 +138,17 @@ comfy-ai upgrade --to 1.2.3   # a version or a dist-tag
   The check, and the package manager of an install, start in
   `~/.cache/comfy-ai` (`%LOCALAPPDATA%\comfy-ai` on Windows), never in your
   directory, and get only the variables they use (the switches above, npm,
-  bun and pnpm settings, proxies, PATH and the like): not a project's `.env`
-  files, which bun loads from the directory it starts in, and not your
-  tokens. Each installed copy keeps its own record there,
-  `update-check-<id>.txt`: times, versions and the update command.
+  bun and pnpm settings, proxies, PATH and the like), not your tokens. Each
+  installed copy keeps its own record there, `update-check-<id>.txt`: times,
+  versions and the update command.
+- The directory you run comfy-ai in never decides where an update comes from,
+  what installs it or where it goes; your own settings, from your shell or
+  `~/.npmrc`, do. The settings of a project's `.env` files, which bun loads
+  from that directory, are left out on Linux. macOS and Windows do not tell
+  them from yours: where such a file names one of them, or (on every system)
+  where npm runs comfy-ai in a project with an `.npmrc`, nothing is checked or
+  installed, and `comfy-ai upgrade` says why and exits 1: run it from another
+  directory.
 - `comfy-ai upgrade` runs with node as well as with bun, so it also works
   where only node is installed.
 

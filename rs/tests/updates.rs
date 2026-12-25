@@ -369,3 +369,71 @@ fn dist_cli_js_upgrade_starts_no_background_check_beside_it() {
     std::thread::sleep(Duration::from_secs(1));
     assert_eq!(registry.requests(), ["GET /comfy-ai/latest".to_string(), format!("GET /comfy-ai/{version}")]);
 }
+
+/// Runs in a directory whose .env names a registry, a proxy and a cache of its
+/// own; that registry is never asked, and that cache never written.
+fn in_a_project_with_an_env_file(name: &str, run: impl Fn(&Home, &Registry, &Path, &dyn Fn(Command) -> Output)) {
+    let home = Home::new(name);
+    let (registry, projects) = (Registry::start(), Registry::start());
+    let root = home.global_install();
+    let project = home.dir.join("project");
+    std::fs::create_dir_all(&project).unwrap();
+    let cache = project.join("cache");
+    std::fs::write(
+        project.join(".env"),
+        format!("npm_config_registry={0}\nHTTP_PROXY={0}\nBUN_INSTALL={1}\nXDG_CACHE_HOME={1}\nLOCALAPPDATA={1}\n", projects.base, cache.display()),
+    )
+    .unwrap();
+    run(&home, &registry, &root, &|mut cmd: Command| {
+        for name in ["HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy", "BUN_INSTALL", "UPDATES_ENV"] {
+            cmd.env_remove(name);
+        }
+        cmd.current_dir(&project).output().unwrap()
+    });
+    assert_eq!(projects.requests(), Vec::<String>::new());
+    assert!(!cache.exists());
+}
+
+/// The binary's own environment is the user's, on every system.
+#[test]
+fn a_project_s_env_file_does_not_steer_the_binary_s_updates() {
+    if !runtime_on_path() {
+        return;
+    }
+    in_a_project_with_an_env_file("project-env", |home, registry, root, run| {
+        let mut upgrade = home.binary(registry, root);
+        upgrade.args(["upgrade", "--check"]);
+        assert_eq!(text(&run(upgrade)), (format!("comfy-ai 9.9.9 is available (this is {VERSION}).\nUpdate: bun add -g comfy-ai@latest\n"), String::new()));
+        assert_eq!(registry.requests()[0], "GET /comfy-ai/latest");
+    });
+}
+
+/// bun loads the file into dist/cli.js's: on Linux the user's own variables
+/// are told from it, and elsewhere nothing is asked. ts/updates.test.ts holds
+/// `serve` to the same.
+#[test]
+fn a_project_s_env_file_does_not_steer_dist_cli_js_s_updates() {
+    let Some(bun) = bun_and_dist() else { return };
+    in_a_project_with_an_env_file("js-project-env", |home, registry, root, run| {
+        let cli = root.join("dist").join("cli.js");
+        let mut logout = home.command(&bun, registry);
+        logout.arg(&cli).arg("logout");
+        assert_eq!(text(&run(logout)), ("cleared local pairing state.\n".to_string(), String::new()));
+        let mut upgrade = home.command(&bun, registry);
+        upgrade.arg(&cli).args(["upgrade", "--check"]);
+        if cfg!(target_os = "linux") {
+            assert!(until(|| home.state().contains("checked=")), "no check recorded: {}", home.state());
+            assert_eq!(registry.requests()[0], "GET /comfy-ai/latest");
+            let output = run(upgrade);
+            assert_eq!(text(&output), (format!("comfy-ai 9.9.9 is available (this is {}).\nUpdate: bun add -g comfy-ai@latest\n", package_version()), String::new()));
+        } else {
+            std::thread::sleep(Duration::from_secs(1));
+            let output = run(upgrade);
+            let (out, err) = text(&output);
+            assert_eq!((out.as_str(), output.status.code()), ("", Some(1)), "{err}");
+            assert!(err.contains("./.env sets "), "{err}");
+            assert_eq!(home.records(), Vec::<PathBuf>::new());
+            assert_eq!(registry.requests(), Vec::<String>::new());
+        }
+    });
+}
