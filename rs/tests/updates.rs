@@ -369,3 +369,44 @@ fn dist_cli_js_upgrade_starts_no_background_check_beside_it() {
     std::thread::sleep(Duration::from_secs(1));
     assert_eq!(registry.requests(), ["GET /comfy-ai/latest".to_string(), format!("GET /comfy-ai/{version}")]);
 }
+
+/// In a directory whose .env names a registry, a proxy and a cache of its own:
+/// the binary hands `logout` to dist/cli.js there (bun loads the file) and
+/// answers `upgrade` itself. Neither goes by the file. ts/updates.test.ts
+/// holds dist/cli.js alone, and `serve`, to the same.
+#[test]
+fn a_project_s_env_file_does_not_steer_an_update() {
+    if !runtime_on_path() {
+        return;
+    }
+    let home = Home::new("project-env");
+    let (registry, projects) = (Registry::start(), Registry::start());
+    let root = home.global_install();
+    let project = home.dir.join("project");
+    std::fs::create_dir_all(&project).unwrap();
+    let cache = project.join("cache");
+    std::fs::write(
+        project.join(".env"),
+        format!("npm_config_registry={0}\nHTTP_PROXY={0}\nBUN_INSTALL={1}\nXDG_CACHE_HOME={1}\nLOCALAPPDATA={1}\n", projects.base, cache.display()),
+    )
+    .unwrap();
+    let binary = || {
+        let mut cmd = home.binary(&registry, &root);
+        for name in ["HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy", "BUN_INSTALL", "UPDATES_ENV"] {
+            cmd.env_remove(name);
+        }
+        cmd.current_dir(&project);
+        cmd
+    };
+    if bun_and_dist().is_some() {
+        let output = binary().arg("logout").output().unwrap();
+        assert_eq!(text(&output), ("cleared local pairing state.\n".to_string(), String::new()));
+    }
+    // The binary's own environment is the user's, on every system.
+    let output = binary().args(["upgrade", "--check"]).output().unwrap();
+    assert_eq!(text(&output), (format!("comfy-ai 9.9.9 is available (this is {VERSION}).\nUpdate: bun add -g comfy-ai@latest\n"), String::new()));
+    assert!(until(|| home.state().contains("checked=")), "no check recorded: {}", home.state());
+    assert!(registry.requests().contains(&"GET /comfy-ai/latest".to_string()), "{:?}", registry.requests());
+    assert_eq!(projects.requests(), Vec::<String>::new());
+    assert!(!cache.exists());
+}
